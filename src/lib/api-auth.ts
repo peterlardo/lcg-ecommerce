@@ -47,7 +47,7 @@ export function seesOnlyOwnOrders(role: string | undefined): boolean {
 /** Portée B2B stricte : seules les commandes rattachées à un client B2B.
  *  `{}` pour tous les autres rôles. À combiner en AND dans un `where`. */
 export function b2bOrderScope(role: string | undefined): Prisma.OrderWhereInput {
-  return isComptable(role) ? { b2bClientId: { not: null } } : {}
+  return isComptable(role) ? { client: { is: { type: "B2B" } } } : {}
 }
 
 /** Statuts qu'un COMPTABLE peut appliquer : ni confirmation (débite le stock)
@@ -89,7 +89,13 @@ export type { PermissionAction }
  * Retourne true si l'accès à cette commande doit être refusé (404).
  */
 export function isRestrictedOrder(
-  order: { notes: string | null; userId: string | null; b2bClientId?: string | null; cashierId?: string | null },
+  order: {
+    notes: string | null
+    userId: string | null
+    clientId?: string | null
+    client?: { type?: string | null } | null
+    cashierId?: string | null
+  },
   role: string | undefined,
   selfId: string | undefined
 ): boolean {
@@ -97,7 +103,7 @@ export function isRestrictedOrder(
   if (seesAllOrders(role)) return false
   if (!role || !selfId) return true
   // Responsable comptable : uniquement les commandes des clients B2B.
-  if (isComptable(role)) return !order.b2bClientId
+  if (isComptable(role)) return order.client?.type !== "B2B"
   if (order.userId && order.userId === selfId) return false
   // Une caissière à qui la commande a été transmise peut la lire.
   if (order.cashierId && order.cashierId === selfId) return false

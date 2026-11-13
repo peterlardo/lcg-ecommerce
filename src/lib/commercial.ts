@@ -134,7 +134,7 @@ export async function creanceLines(user: SessionUser, now: Date = new Date()): P
         client: {
           select: {
             companyName: true, tradeName: true, contactName: true, firstName: true, lastName: true, creditLimit: true,
-            type: true,
+            type: true, isPartner: true,
             commercial: { select: { name: true } },
             b2bContracts: { where: { status: "ACTIVE" }, orderBy: { startsAt: "desc" }, take: 1, select: { paymentTermsDays: true } },
           },
@@ -150,8 +150,14 @@ export async function creanceLines(user: SessionUser, now: Date = new Date()): P
       orderBy: { createdAt: "asc" },
       select: {
         id: true, orderNumber: true, customerName: true, customerPhone: true, customerEmail: true,
-        total: true, createdAt: true, b2bClientId: true, partnerId: true,
-        partner: { select: { id: true, name: true, companyName: true } },
+        total: true, createdAt: true, clientId: true,
+        client: {
+          select: {
+            id: true, type: true, isPartner: true, isActive: true,
+            companyName: true, tradeName: true, contactName: true, firstName: true, lastName: true,
+            phone: true, email: true,
+          },
+        },
       },
     }),
   ])
@@ -213,15 +219,18 @@ export async function creanceLines(user: SessionUser, now: Date = new Date()): P
       const paid = round2(sums.paid)
       const pending = round2(sums.pending)
       const balance = round2(Math.max(0, o.total - paid - pending))
-      const isPartner = Boolean(o.partnerId || o.partner)
-      const partnerName = o.partner?.name || o.partner?.companyName || o.customerName || "Partenaire"
+      const c = o.client
+      const isPartner = c?.isPartner === true
+      const clientName = c
+        ? clientDisplayName(c)
+        : (o.customerName || o.customerPhone || o.customerEmail || "Client comptoir")
       return {
         id: o.id,
         kind: "order" as const,
         clientType: (isPartner ? "PARTENAIRE" : "ORDINAIRE") as CreanceClientType,
         reference: o.orderNumber,
-        clientId: isPartner ? (o.partnerId ?? o.partner?.id ?? null) : (o.b2bClientId ?? null),
-        clientName: isPartner ? partnerName : (o.customerName || o.customerPhone || o.customerEmail || "Client comptoir"),
+        clientId: o.clientId ?? c?.id ?? null,
+        clientName,
         total: o.total,
         credited: 0,
         paid,

@@ -1,4 +1,5 @@
-export interface PartnerLike {
+export interface PartnerClientLike {
+  isPartner?: boolean | null
   discountPercent?: number | null
 }
 
@@ -31,6 +32,17 @@ export function preferredPriceOf(
   return partnerPrices[variantId]
 }
 
+export function partnerPriceFor(
+  client: PartnerClientLike | null | undefined,
+  variantId: string,
+  publicPrice: number,
+  prices?: Record<string, number> | Map<string, number> | null
+): number {
+  if (!client?.isPartner) return publicPrice
+  const preferred = preferredPriceOf(prices, variantId)
+  return preferred ?? applyPartnerDiscount(publicPrice, client.discountPercent)
+}
+
 /**
  * Reprixise un panier selon le partenaire selectionne.
  * - tarif preferentiel du produit s'il existe, sinon remise (%) du partenaire
@@ -39,17 +51,18 @@ export function preferredPriceOf(
  */
 export function repriceCart<T extends CartLine>(
   cart: T[],
-  partner: (PartnerLike & { prices?: Record<string, number> | Map<string, number> }) | null,
+  client: (PartnerClientLike & { prices?: Record<string, number> | Map<string, number> }) | null,
   publicPriceOf: (variantId: string) => number | undefined,
   partnerPrices?: Record<string, number> | Map<string, number> | null
 ): T[] {
-  const priceMap = partnerPrices ?? partner?.prices
+  const priceMap = partnerPrices ?? client?.prices
   return cart.map((line) => {
     const publicPrice = publicPriceOf(line.variantId)
     if (publicPrice === undefined) return line
-    if (!partner) return { ...line, price: publicPrice }
-    const preferred = preferredPriceOf(priceMap, line.variantId)
-    const next = preferred ?? applyPartnerDiscount(publicPrice, partner.discountPercent)
-    return { ...line, price: next }
+    if (!client) return { ...line, price: publicPrice }
+    return { ...line, price: partnerPriceFor(client, line.variantId, publicPrice, priceMap) }
   })
 }
+
+/** @deprecated compat transitoire : utiliser PartnerClientLike */
+export type PartnerLike = PartnerClientLike
