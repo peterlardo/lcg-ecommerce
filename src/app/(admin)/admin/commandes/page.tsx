@@ -65,8 +65,8 @@ interface Order {
   pointOfSale?: { name: string } | null
   cashierId?: string | null
   cashierName?: string | null
-  partnerId?: string | null
-  partnerName?: string | null
+  clientId?: string | null
+  client?: { id: string; type?: string; isPartner?: boolean; name?: string } | null
 }
 
 const orderStatusLabel = (order: Order): string =>
@@ -129,13 +129,15 @@ function formatDate(iso: string): string {
   return `${d.toLocaleDateString("fr-FR")} à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
 }
 
-const EMPTY_ORDER_FORM = { customerName: "", customerPhone: "", customerEmail: "", address: "", district: "", paymentMethod: "CASH_ON_DELIVERY", notes: "", deliveryMode: "DELIVERY", deliveryZoneId: "", scheduledDate: "", partnerId: "" }
+const EMPTY_ORDER_FORM = { customerName: "", customerPhone: "", customerEmail: "", address: "", district: "", paymentMethod: "CASH_ON_DELIVERY", notes: "", deliveryMode: "DELIVERY", deliveryZoneId: "", scheduledDate: "", clientId: "" }
 
-/** Partenaire et ses prix spéciaux (saisis une seule fois, écran Partenaires). */
+/** Client partenaire (unifié, B2B/B2C) et ses prix spéciaux. */
 interface PartnerOption {
   id: string
   name: string
+  type?: string
   phone: string | null
+  isPartner?: boolean
   discountPercent: number
 }
 
@@ -380,20 +382,20 @@ export default function CommandesPage() {
     setDraftItems((prev) => prev.filter((_, i) => i !== index))
   }
 
-  // Prix d'un format pour la commande : prix spécial du partenaire choisi, sinon prix public moins sa remise
+  // Prix d'un format pour la commande : prix spécial du client partenaire choisi, sinon prix public moins sa remise
   // (même règle que la page Ventes ; le serveur recalcule de son côté)
-  const selectedPartner = partners.find((p) => p.id === form.partnerId) ?? null
+  const selectedPartner = partners.find((p) => p.id === form.clientId) ?? null
   const unitPriceOf = (variant: { id: string; price: number }): number =>
     selectedPartner
       ? partnerPrices[variant.id] ?? applyPartnerDiscount(variant.price, selectedPartner.discountPercent)
       : variant.price
 
-  const choosePartner = async (partnerId: string) => {
-    const partner = partners.find((p) => p.id === partnerId) ?? null
+  const choosePartner = async (clientId: string) => {
+    const partner = partners.find((p) => p.id === clientId) ?? null
     setPartnerPrices({})
     setForm((prev) => ({
       ...prev,
-      partnerId,
+      clientId,
       customerName: prev.customerName || partner?.name || "",
       customerPhone: prev.customerPhone || partner?.phone || "",
     }))
@@ -451,7 +453,7 @@ export default function CommandesPage() {
           ...form,
           address: pickup ? "Retrait sur place" : form.address,
           deliveryZoneId: pickup ? null : form.deliveryZoneId,
-          partnerId: form.partnerId || null,
+          clientId: form.clientId || null,
           source: "OPERATOR",
           items,
           ...(orderPointId ? { pointOfSaleId: orderPointId } : {}),
@@ -614,12 +616,12 @@ export default function CommandesPage() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="break-words text-xs sm:text-sm font-medium text-gray-700">{order.customerName}</p>
-                    {order.partnerName && (
+                    {order.client?.isPartner && (
                       <span
-                        title="Partenaire lié à cette commande"
+                        title="Client partenaire lié à cette commande"
                         className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"
                       >
-                        Partenaire : {order.partnerName}
+                        Partenaire : {order.client.name || order.customerName}
                       </span>
                     )}
                   </div>
@@ -937,27 +939,26 @@ export default function CommandesPage() {
             </div>
 
             <form onSubmit={handleCreateOrder} className="p-4 sm:p-6 space-y-4 sm:space-y-5">
-              {/* partenaire : ses prix spéciaux s'appliquent aux articles (saisis une seule fois, écran Partenaires) */}
+              {/* client partenaire unifié : ses prix spéciaux s'appliquent aux articles */}
               {partners.length > 0 && (
                 <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-                  <label htmlFor="order-partner" className="block text-xs font-semibold text-amber-900 uppercase tracking-wider mb-1.5">Partenaire (prix spéciaux)</label>
+                  <label htmlFor="order-partner" className="block text-xs font-semibold text-amber-900 uppercase tracking-wider mb-1.5">Client partenaire (prix spéciaux)</label>
                   <select
                     id="order-partner"
-                    value={form.partnerId}
+                    value={form.clientId}
                     onChange={(e) => choosePartner(e.target.value)}
                     className="w-full min-h-11 px-3 py-2.5 text-base sm:text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
                   >
-                    <option value="">Aucun — prix public</option>
+                    <option value="">Aucun - prix public</option>
                     {partners.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name}{p.discountPercent ? ` (remise ${p.discountPercent} %)` : ""}
+                        {p.name}{p.type ? ` (${p.type})` : ""}{p.discountPercent ? ` · remise ${p.discountPercent} %` : ""}
                       </option>
                     ))}
                   </select>
                   {selectedPartner && (
                     <p className="mt-1 text-xs text-amber-900">
-                      Prix spéciaux de {selectedPartner.name} appliqués aux articles
-                      {selectedPartner.discountPercent ? `, sinon prix public moins ${selectedPartner.discountPercent} %` : ", sinon prix public"}.
+                      Client partenaire sélectionné : {selectedPartner.name}. Prix spéciaux ClientPrice appliqués, sinon prix public moins remise.
                     </p>
                   )}
                 </div>

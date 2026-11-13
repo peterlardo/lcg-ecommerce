@@ -4,16 +4,22 @@ import { useSession } from "next-auth/react"
 import { hasPermission } from "@/lib/permissions"
 import { Handshake, Plus, Search, Trash2, X, Loader2, Power, PowerOff, Save } from "lucide-react"
 
-
-interface Partner {
+interface PartnerClient {
   id: string
   name: string
+  type: "B2B" | "B2C" | string
   companyName: string | null
+  tradeName: string | null
+  contactName: string | null
+  firstName: string | null
+  lastName: string | null
   phone: string | null
   email: string | null
   address: string | null
   notes: string | null
+  category: string | null
   isActive: boolean
+  isPartner: boolean
   discountPercent: number
 }
 
@@ -30,10 +36,16 @@ const btnDanger =
 const emptyForm = {
   name: "",
   companyName: "",
+  tradeName: "",
+  contactName: "",
+  firstName: "",
+  lastName: "",
   phone: "",
   email: "",
   address: "",
   notes: "",
+  type: "B2C" as "B2B" | "B2C",
+  discountPercent: "0",
 }
 
 export default function PartenairesPage() {
@@ -42,14 +54,14 @@ export default function PartenairesPage() {
   const canCreate = hasPermission(session?.user, ["partenaires"], "create")
   const canDelete = hasPermission(session?.user, ["partenaires"], "delete")
 
-  const [partners, setPartners] = useState<Partner[]>([])
+  const [partners, setPartners] = useState<PartnerClient[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [activeFilter, setActiveFilter] = useState<"all" | "active" | "inactive">("all")
+  const [typeFilter, setTypeFilter] = useState<"all" | "B2B" | "B2C">("all")
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [selected, setSelected] = useState<Partner | null>(null)
+  const [selected, setSelected] = useState<PartnerClient | null>(null)
   const [form, setForm] = useState(emptyForm)
-  const [discount, setDiscount] = useState("0")
   const [showCreate, setShowCreate] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
@@ -67,7 +79,6 @@ export default function PartenairesPage() {
       setError("Impossible de charger les partenaires.")
     }
   }, [])
-
 
   useEffect(() => {
     const init = async () => {
@@ -92,18 +103,23 @@ export default function PartenairesPage() {
         setError("Partenaire introuvable.")
         return
       }
-      const p: Partner = await res.json()
+      const p: PartnerClient = await res.json()
       setSelected(p)
       setSelectedId(id)
       setForm({
         name: p.name ?? "",
         companyName: p.companyName ?? "",
+        tradeName: p.tradeName ?? "",
+        contactName: p.contactName ?? "",
+        firstName: p.firstName ?? "",
+        lastName: p.lastName ?? "",
         phone: p.phone ?? "",
         email: p.email ?? "",
         address: p.address ?? "",
         notes: p.notes ?? "",
+        type: p.type === "B2B" ? "B2B" : "B2C",
+        discountPercent: String(p.discountPercent ?? 0),
       })
-      setDiscount(String(p.discountPercent ?? 0))
       setError("")
     } catch {
       setError("Impossible de charger le partenaire.")
@@ -115,30 +131,37 @@ export default function PartenairesPage() {
     return partners.filter((p) => {
       if (activeFilter === "active" && !p.isActive) return false
       if (activeFilter === "inactive" && p.isActive) return false
+      if (typeFilter !== "all" && p.type !== typeFilter) return false
       if (!q) return true
-      return (
-        p.name.toLowerCase().includes(q) ||
-        (p.companyName ?? "").toLowerCase().includes(q) ||
-        (p.phone ?? "").includes(q)
-      )
+      const hay = [p.name, p.companyName, p.tradeName, p.contactName, p.firstName, p.lastName, p.phone, p.email]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+      return hay.includes(q)
     })
-  }, [partners, search, activeFilter])
+  }, [partners, search, activeFilter, typeFilter])
 
   async function createPartner() {
     setSaving(true)
     setError("")
     try {
+      const isB2B = form.type === "B2B"
       const res = await fetch("/api/partenaires", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name,
-          companyName: form.companyName || undefined,
+          type: form.type,
+          name: form.name || form.companyName || [form.firstName, form.lastName].filter(Boolean).join(" "),
+          companyName: (isB2B ? form.companyName || form.name : form.companyName) || undefined,
+          tradeName: form.tradeName || undefined,
+          contactName: form.contactName || undefined,
+          firstName: !isB2B ? form.firstName || undefined : undefined,
+          lastName: !isB2B ? form.lastName || undefined : undefined,
           phone: form.phone || undefined,
           email: form.email || undefined,
           address: form.address || undefined,
           notes: form.notes || undefined,
-          discountPercent: Number(discount) || 0,
+          discountPercent: Number(form.discountPercent) || 0,
         }),
       })
       const data = await res.json().catch(() => null)
@@ -148,10 +171,9 @@ export default function PartenairesPage() {
       }
       setShowCreate(false)
       setForm(emptyForm)
-      setDiscount("0")
       await loadPartners()
       await loadDetail(data.id)
-      setToast("Partenaire créé.")
+      setToast("Client partenaire créé.")
     } catch {
       setError("Erreur réseau.")
     } finally {
@@ -164,17 +186,23 @@ export default function PartenairesPage() {
     setSaving(true)
     setError("")
     try {
+      const isB2B = form.type === "B2B"
       const res = await fetch(`/api/partenaires/${selected.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name,
-          companyName: form.companyName || null,
+          type: form.type,
+          name: form.name || form.companyName || [form.firstName, form.lastName].filter(Boolean).join(" "),
+          companyName: (isB2B ? form.companyName || form.name : form.companyName) || null,
+          tradeName: form.tradeName || null,
+          contactName: form.contactName || null,
+          firstName: !isB2B ? form.firstName || null : null,
+          lastName: !isB2B ? form.lastName || null : null,
           phone: form.phone || null,
           email: form.email || null,
           address: form.address || null,
           notes: form.notes || null,
-          discountPercent: Number(discount) || 0,
+          discountPercent: Number(form.discountPercent) || 0,
         }),
       })
       const data = await res.json().catch(() => null)
@@ -184,13 +212,13 @@ export default function PartenairesPage() {
       }
       await loadPartners()
       await loadDetail(selected.id)
-      setToast("Fiche mise à jour.")    } catch {
+      setToast("Fiche mise à jour.")
+    } catch {
       setError("Erreur réseau.")
     } finally {
       setSaving(false)
     }
   }
-
 
   async function toggleActive() {
     if (!selected) return
@@ -218,7 +246,7 @@ export default function PartenairesPage() {
 
   async function removePartner() {
     if (!selected) return
-    if (!window.confirm(`Supprimer le partenaire « ${selected.name} » ?`)) return
+    if (!window.confirm(`Retirer le statut partenaire de « ${selected.name} » ?`)) return
     setSaving(true)
     try {
       const res = await fetch(`/api/partenaires/${selected.id}`, { method: "DELETE" })
@@ -230,9 +258,8 @@ export default function PartenairesPage() {
       setSelected(null)
       setSelectedId(null)
       setForm(emptyForm)
-      setDiscount("0")
       await loadPartners()
-      setToast("Partenaire supprimé.")
+      setToast("Statut partenaire retiré.")
     } catch {
       setError("Erreur réseau.")
     } finally {
@@ -247,7 +274,7 @@ export default function PartenairesPage() {
           <Handshake className="h-5 w-5 text-primary-600" /> Partenaires
         </h1>
         {canCreate && (
-          <button onClick={() => { setForm(emptyForm); setDiscount("0"); setShowCreate(true) }} className={btnPrimary}>
+          <button onClick={() => { setForm(emptyForm); setShowCreate(true) }} className={btnPrimary}>
             <Plus className="h-4 w-4" /> Nouveau partenaire
           </button>
         )}
@@ -266,43 +293,73 @@ export default function PartenairesPage() {
       {showCreate && (
         <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">Nouveau partenaire</h2>
+            <h2 className="text-sm font-semibold text-gray-900">Nouveau client partenaire</h2>
             <button onClick={() => setShowCreate(false)} className="p-2 min-h-[44px] min-w-[44px]" aria-label="Annuler">
               <X className="h-4 w-4" />
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className={labelCls}>Nom *</label>
-              <input className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <label className={labelCls}>Type</label>
+              <select className={inputCls} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as "B2B" | "B2C" })}>
+                <option value="B2C">B2C (particulier)</option>
+                <option value="B2B">B2B (entreprise)</option>
+              </select>
             </div>
             <div>
-              <label className={labelCls}>Société</label>
-              <input className={inputCls} value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
+              <label className={labelCls}>Nom affiché *</label>
+              <input className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={form.type === "B2B" ? "Raison sociale" : "Nom / prénom"} />
             </div>
+            {form.type === "B2B" ? (
+              <>
+                <div>
+                  <label className={labelCls}>Raison sociale</label>
+                  <input className={inputCls} value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
+                </div>
+                <div>
+                  <label className={labelCls}>Enseigne</label>
+                  <input className={inputCls} value={form.tradeName} onChange={(e) => setForm({ ...form, tradeName: e.target.value })} />
+                </div>
+                <div>
+                  <label className={labelCls}>Contact</label>
+                  <input className={inputCls} value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} />
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <label className={labelCls}>Prénom</label>
+                  <input className={inputCls} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
+                </div>
+                <div>
+                  <label className={labelCls}>Nom</label>
+                  <input className={inputCls} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
+                </div>
+              </>
+            )}
             <div>
               <label className={labelCls}>Téléphone</label>
               <input className={inputCls} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600">Email</label>
+              <label className={labelCls}>Email</label>
               <input className={inputCls} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600">Adresse</label>
+            <div className="sm:col-span-2">
+              <label className={labelCls}>Adresse</label>
               <input className={inputCls} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600">Notes</label>
+              <label className={labelCls}>Remise (%)</label>
+              <input className={inputCls} type="number" min={0} max={100} value={form.discountPercent} onChange={(e) => setForm({ ...form, discountPercent: e.target.value })} />
+            </div>
+            <div className="sm:col-span-3">
+              <label className={labelCls}>Notes</label>
               <input className={inputCls} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
             </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600">Remise (%)</label>
-              <input className={inputCls} type="number" min={0} max={100} value={discount} onChange={(e) => setDiscount(e.target.value)} />
-            </div>
           </div>
-          <button onClick={createPartner} disabled={saving || !form.name.trim()} className={btnPrimary}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Créer
+          <button onClick={createPartner} disabled={saving || (!form.name.trim() && !form.companyName.trim() && !form.firstName.trim() && !form.lastName.trim())} className={btnPrimary}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Créer le partenaire
           </button>
         </div>
       )}
@@ -322,10 +379,18 @@ export default function PartenairesPage() {
             <button
               key={key}
               onClick={() => setActiveFilter(key)}
-              className={
-                "min-h-[44px] px-4 text-sm font-medium " +
-                (activeFilter === key ? "bg-primary-600 text-white" : "bg-white text-gray-600")
-              }
+              className={"min-h-[44px] px-4 text-sm font-medium " + (activeFilter === key ? "bg-primary-600 text-white" : "bg-white text-gray-600")}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex rounded-lg border border-gray-300 overflow-hidden">
+          {([["all", "Tous types"], ["B2B", "B2B"], ["B2C", "B2C"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setTypeFilter(key)}
+              className={"min-h-[44px] px-4 text-sm font-medium " + (typeFilter === key ? "bg-primary-600 text-white" : "bg-white text-gray-600")}
             >
               {label}
             </button>
@@ -340,29 +405,26 @@ export default function PartenairesPage() {
               <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
             </div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-sm text-gray-500">Aucun partenaire.</div>
+            <div className="p-6 text-sm text-gray-500">Aucun client partenaire.</div>
           ) : (
             filtered.map((p) => (
               <button
                 key={p.id}
                 onClick={() => void loadDetail(p.id)}
-                className={
-                  "w-full text-left px-4 py-3 min-h-[56px] flex items-center justify-between gap-2 " +
-                  (selectedId === p.id ? "bg-primary-50" : "hover:bg-gray-50")
-                }
+                className={"w-full text-left px-4 py-3 min-h-[56px] flex items-center justify-between gap-2 " + (selectedId === p.id ? "bg-primary-50" : "hover:bg-gray-50")}
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-gray-900 truncate">{p.name}</div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-gray-900 truncate">{p.name}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.type === "B2B" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>
+                      {p.type}
+                    </span>
+                  </div>
                   <div className="text-xs text-gray-500 truncate">
-                    {[p.companyName, p.phone].filter(Boolean).join(" · ") || "—"}
+                    {[p.companyName && p.companyName !== p.name ? p.companyName : null, p.phone, `Remise ${p.discountPercent}%`].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </div>
-                <span
-                  className={
-                    "shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium " +
-                    (p.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600")
-                  }
-                >
+                <span className={"shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium " + (p.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600")}>
                   {p.isActive ? "Actif" : "Inactif"}
                 </span>
               </button>
@@ -372,18 +434,52 @@ export default function PartenairesPage() {
 
         <div className="rounded-xl border border-gray-200 bg-white p-4">
           {!selected ? (
-            <div className="text-sm text-gray-500 py-8 text-center">Sélectionnez un partenaire pour afficher sa fiche.</div>
+            <div className="text-sm text-gray-500 py-8 text-center">Sélectionnez un client partenaire pour afficher sa fiche.</div>
           ) : (
             <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${form.type === "B2B" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>{form.type}</span>
+                <span className="text-xs text-gray-500">Client unifié (remise & prix spéciaux via ClientPrice)</span>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className={labelCls}>Nom</label>
-                  <input className={inputCls} disabled={!canEdit} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                  <label className={labelCls}>Type</label>
+                  <select className={inputCls} disabled={!canEdit} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as "B2B" | "B2C" })}>
+                    <option value="B2C">B2C</option>
+                    <option value="B2B">B2B</option>
+                  </select>
                 </div>
                 <div>
-                  <label className={labelCls}>Société</label>
-                  <input className={inputCls} disabled={!canEdit} value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
+                  <label className={labelCls}>Nom affiché</label>
+                  <input className={inputCls} disabled={!canEdit} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 </div>
+                {form.type === "B2B" ? (
+                  <>
+                    <div>
+                      <label className={labelCls}>Raison sociale</label>
+                      <input className={inputCls} disabled={!canEdit} value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Enseigne</label>
+                      <input className={inputCls} disabled={!canEdit} value={form.tradeName} onChange={(e) => setForm({ ...form, tradeName: e.target.value })} />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className={labelCls}>Contact</label>
+                      <input className={inputCls} disabled={!canEdit} value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label className={labelCls}>Prénom</label>
+                      <input className={inputCls} disabled={!canEdit} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Nom</label>
+                      <input className={inputCls} disabled={!canEdit} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
+                    </div>
+                  </>
+                )}
                 <div>
                   <label className={labelCls}>Téléphone</label>
                   <input className={inputCls} disabled={!canEdit} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
@@ -402,15 +498,15 @@ export default function PartenairesPage() {
                 </div>
               </div>
               {canEdit && (
-                <button onClick={saveInfo} disabled={saving || !form.name.trim()} className={btnPrimary}>
+                <button onClick={saveInfo} disabled={saving || (!form.name.trim() && !form.companyName.trim() && !form.firstName.trim() && !form.lastName.trim())} className={btnPrimary}>
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Enregistrer la fiche
                 </button>
               )}
 
               <div>
-                <h3 className="text-sm font-semibold text-gray-900 mb-2">Remise partenaires</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Remise partenaire</h3>
                 <p className="text-xs text-gray-500 mb-2">
-                  Pourcentage de remise appliqué aux prix publics lors des ventes à ce partenaire. Les prix sont arrondis au multiple de 25 FCFA. Utilisé seulement pour les produits sans tarif préférentiel (définis depuis l&apos;onglet Partenaires de la page Vente).
+                  Pourcentage appliqué aux prix publics (arrondi au multiple de 25 FCFA), sauf tarif préférentiel produit (ClientPrice) défini depuis l&apos;onglet Partenaires de la page Vente.
                 </p>
                 <div className="max-w-[160px]">
                   <label className={labelCls}>Remise (%)</label>
@@ -421,8 +517,8 @@ export default function PartenairesPage() {
                     step={1}
                     disabled={!canEdit}
                     className={inputCls}
-                    value={discount}
-                    onChange={(e) => setDiscount(e.target.value)}
+                    value={form.discountPercent}
+                    onChange={(e) => setForm({ ...form, discountPercent: e.target.value })}
                   />
                 </div>
               </div>
@@ -435,7 +531,7 @@ export default function PartenairesPage() {
                   </button>
                   {canDelete && (
                     <button onClick={removePartner} disabled={saving} className={btnDanger}>
-                      <Trash2 className="h-4 w-4" /> Supprimer
+                      <Trash2 className="h-4 w-4" /> Retirer le statut partenaire
                     </button>
                   )}
                 </div>

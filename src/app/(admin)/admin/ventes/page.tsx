@@ -33,19 +33,23 @@ interface PointOfSale {
 
 interface B2BClient {
   id: string
-  externalId: number
   name: string
   category: string
   phone: string
-  status: string
+  status?: string
+  type?: string
+  isPartner?: boolean
+  discountPercent?: number
 }
 
 interface Partner {
   id: string
   name: string
-  companyName: string | null
-  phone: string | null
+  companyName?: string | null
+  phone?: string | null
+  type?: string
   isActive: boolean
+  isPartner?: boolean
   discountPercent: number
 }
 
@@ -212,7 +216,7 @@ export default function VentesPage() {
   const [expandedSale, setExpandedSale] = useState<string | null>(null)
   const [historyPage, setHistoryPage] = useState(1)
   const HISTORY_PER_PAGE = 15
-  const [pendingPayment, setPendingPayment] = useState<{ transactionId: string; reference: string; provider: string; paymentMethod: string; amountReceived: number; items: SaleCartItem[]; customerName: string; customerPhone: string; pointOfSaleId: string; notes: string; partnerId?: string | null } | null>(null)
+  const [pendingPayment, setPendingPayment] = useState<{ transactionId: string; reference: string; provider: string; paymentMethod: string; amountReceived: number; items: SaleCartItem[]; customerName: string; customerPhone: string; pointOfSaleId: string; notes: string; clientId?: string | null } | null>(null)
   const [pollingStatus, setPollingStatus] = useState<string | null>(null)
   const [todayStr] = useState(() => new Date().toISOString().slice(0, 10))
 
@@ -592,8 +596,8 @@ export default function VentesPage() {
                 amountReceived: pendingPayment.amountReceived,
                 pointOfSaleId: pendingPayment.pointOfSaleId,
                 notes: `Paiement ${pendingPayment.provider} - ${pendingPayment.transactionId}`,
-                partnerId: pendingPayment.partnerId || undefined,
-                items: pendingPayment.items.map((item) => (pendingPayment.partnerId ? { variantId: item.variantId, quantity: item.quantity, unitPrice: item.price } : { variantId: item.variantId, quantity: item.quantity })),
+                clientId: pendingPayment.clientId || undefined,
+                items: pendingPayment.items.map((item) => (pendingPayment.clientId ? { variantId: item.variantId, quantity: item.quantity, unitPrice: item.price } : { variantId: item.variantId, quantity: item.quantity })),
               }),
             })
             if (saleRes.ok) {
@@ -761,7 +765,7 @@ export default function VentesPage() {
           customerPhone,
           pointOfSaleId,
           notes,
-          partnerId: selectedPartner?.id || null,
+          clientId: selectedPartner?.id || selectedB2bClient?.id || null,
         })
         const reste = Math.max(0, Math.round((total - amountReceived) * 100) / 100)
         setSuccess(`Paiement initié ${isMobile ? `- En attente de confirmation (${provider === "MTN_MOMO" ? "MTN MoMo" : "Airtel Money"})` : "- Veuillez compléter le paiement par carte"}${reste > 0.005 ? ` (acompte ${formatPrice(amountReceived)}, créance ${formatPrice(reste)})` : ""}`)
@@ -778,14 +782,14 @@ export default function VentesPage() {
         return
       }
 
+      const unifiedClientId = selectedPartner?.id || selectedB2bClient?.id || undefined
       const res = await fetch("/api/sales", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName,
           customerPhone,
-          b2bClientId: selectedB2bClient?.id || undefined,
-          partnerId: selectedPartner?.id || undefined,
+          clientId: unifiedClientId,
           paymentMethod: paymentMethodToApi[paymentMethod] || "CASH_ON_DELIVERY",
           amountReceived,
           pointOfSaleId,
