@@ -36,6 +36,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         pointOfSale: { select: { id: true, name: true, code: true } },
         user: { select: { id: true, name: true } },
         cashier: { select: { id: true, name: true } },
+        client: { select: { id: true, type: true, companyName: true, tradeName: true, contactName: true, firstName: true, lastName: true, isPartner: true } },
       },
     })
     if (!order) return NextResponse.json({ error: "Commande introuvable" }, { status: 404 })
@@ -112,7 +113,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         select: {
           items: true, paymentStatus: true, status: true,
           orderNumber: true, source: true, pointOfSaleId: true,
-          notes: true, userId: true, b2bClientId: true,
+          notes: true, userId: true, clientId: true, cashierId: true,
+          client: { select: { type: true } },
         },
       })
 
@@ -350,7 +352,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       where: { id },
       select: {
         id: true, orderNumber: true, status: true, paymentStatus: true, ticketGenerated: true,
-        source: true, customerName: true, total: true, pointOfSaleId: true, b2bClientId: true,
+        source: true, customerName: true, total: true, pointOfSaleId: true, clientId: true,
+        client: { select: { type: true } },
         items: { select: { variantId: true, quantity: true } },
       },
     })
@@ -362,7 +365,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     ])
 
     if (restoreStock) {
-      if (order.b2bClientId) {
+      if (order.client?.type === "B2B") {
         return NextResponse.json(
           { error: `${order.orderNumber} est rattachée à un client B2B : elle se supprime depuis les bons B2B.` },
           { status: 409 }

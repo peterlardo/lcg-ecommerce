@@ -3,20 +3,30 @@ import { OPERATEUR_ACCUEIL_ROLE, requireManagementAccess } from "@/lib/api-auth"
 import { getPrisma } from "@/lib/prisma"
 import { getCurrentUser } from "@/lib/auth"
 import { CASHIER_ROLES } from "@/lib/permissions"
+import { clientDisplayName } from "@/lib/commercial"
 
 export const dynamic = "force-dynamic"
 
-// Lecture alignée sur le POST de /api/sales : les rôles qui vendent au comptoir
-// doivent pouvoir choisir un partenaire et lire sa grille de prix.
 const PARTNER_READ_ROLES = ["ADMIN", "STOCK_MANAGER", OPERATEUR_ACCUEIL_ROLE, ...CASHIER_ROLES]
 
-const partnerSummary = {
+const partnerSelect = {
   id: true,
-  name: true,
   companyName: true,
+  tradeName: true,
+  contactName: true,
+  firstName: true,
+  lastName: true,
+  email: true,
   phone: true,
+  address: true,
+  notes: true,
   isActive: true,
+  isPartner: true,
   discountPercent: true,
+  type: true,
+  category: true,
+  externalB2bId: true,
+  b2bStatus: true,
 } as const
 
 export async function GET(request: NextRequest) {
@@ -28,25 +38,30 @@ export async function GET(request: NextRequest) {
   const active = searchParams.get("active")
 
   try {
-  const prisma = getPrisma()
-  const partners = await prisma.partner.findMany({
-    where: {
-      ...(active === "1" ? { isActive: true } : {}),
-      ...(q
-        ? {
-            OR: [
-              { name: { contains: q, mode: "insensitive" as const } },
-              { companyName: { contains: q, mode: "insensitive" as const } },
-              { phone: { contains: q } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: { name: "asc" },
-    select: partnerSummary,
-  })
+    const prisma = getPrisma()
+    const partners = await prisma.client.findMany({
+      where: {
+        isPartner: true,
+        ...(active === "1" ? { isActive: true } : {}),
+        ...(q
+          ? {
+              OR: [
+                { companyName: { contains: q, mode: "insensitive" } },
+                { tradeName: { contains: q, mode: "insensitive" } },
+                { contactName: { contains: q, mode: "insensitive" } },
+                { firstName: { contains: q, mode: "insensitive" } },
+                { lastName: { contains: q, mode: "insensitive" } },
+                { email: { contains: q, mode: "insensitive" } },
+                { phone: { contains: q } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ companyName: "asc" }, { tradeName: "asc" }, { contactName: "asc" }],
+      select: partnerSelect,
+    })
 
-  return NextResponse.json(partners)
+    return NextResponse.json(partners.map((p) => ({ ...p, name: clientDisplayName(p) })))
   } catch (error) {
     console.error("GET /api/partenaires error", error)
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
@@ -66,27 +81,41 @@ export async function POST(request: NextRequest) {
   }
 
   const name = typeof body.name === "string" ? body.name.trim() : ""
-  if (!name) {
+  const companyName = typeof body.companyName === "string" ? body.companyName.trim() : ""
+  if (!name && !companyName) {
     return NextResponse.json({ error: "Le nom du partenaire est requis" }, { status: 400 })
   }
 
   const str = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null)
+  const type = body.type === "B2B" ? "B2B" : "B2C"
 
-  const prisma = getPrisma()
-  const partner = await prisma.partner.create({
-    data: {
-      name,
-      companyName: str(body.companyName),
-      phone: str(body.phone),
-      email: str(body.email),
-      address: str(body.address),
-      notes: str(body.notes),
-      discountPercent: Math.max(0, Math.min(100, Math.trunc(Number(body.discountPercent) || 0))),
-      isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
-      createdById: user?.id ?? null,
-    },
-    select: partnerSummary,
-  })
+  try {
+    const prisma = getPrisma()
+    const partner = await prisma.client.create({
+      data: {
+        type,
+        companyName: companyName || name || null,
+        tradeName: str(body.tradeName),
+        contactName: str(body.contactName),
+        firstName: str(body.firstName),
+        lastName: str(body.lastName),
+        phone: str(body.phone),
+        email: str(body.email),
+        address: str(body.address),
+        notes: str(body.notes),
+        category: str(body.category),
+        discountPercent: Math.max(0, Math.min(100, Math.trunc(Number(body.discountPercent) || 0))),
+        isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
+        isPartner: true,
+        b2bStatus: type === "B2B" ? "ACTIF" : null,
+        commercialId: user?.id ?? null,
+      },
+      select: partnerSelect,
+    })
 
-  return NextResponse.json(partner, { status: 201 })
+    return NextResponse.json({ ...partner, name: clientDisplayName(partner) }, { status: 201 })
+  } catch (error) {
+    console.error("POST /api/partenaires error", error)
+    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
+  }
 }

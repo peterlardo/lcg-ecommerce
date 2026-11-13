@@ -9,12 +9,17 @@ import { canAssignClients } from "@/lib/permissions"
 async function geocodeAndStore(clientId: string, address: string | null, city: string | null) {
   const query = [address, city].filter(Boolean).join(", ")
   if (!query) return
-  const pt = await geocodeAddress(query)
-  if (pt) {
-    await getPrisma().client.update({
-      where: { id: clientId },
-      data: { latitude: pt.lat, longitude: pt.lng },
-    })
+  try {
+    const pt = await geocodeAddress(query)
+    if (pt) {
+      await getPrisma().client.update({
+        where: { id: clientId },
+        data: { latitude: pt.lat, longitude: pt.lng },
+      })
+    }
+  } catch (error) {
+    // le géocodage est un complément : son échec ne doit pas faire échouer la création
+    console.error("geocodeAndStore error:", error)
   }
 }
 

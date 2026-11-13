@@ -91,8 +91,8 @@ export async function GET(request: Request) {
         cashierId: true,
         sentToCashierAt: true,
         cashier: { select: { id: true, name: true } },
-        partnerId: true,
-        partner: { select: { name: true } },
+        clientId: true,
+        client: { select: { id: true, type: true, companyName: true, tradeName: true, contactName: true, firstName: true, lastName: true, isPartner: true } },
         createdAt: true,
         items: {
           select: {
@@ -177,8 +177,16 @@ export async function GET(request: Request) {
         pointOfSale: o.pointOfSale ?? null,
         cashierId: o.cashierId ?? null,
         cashierName: o.cashier?.name ?? null,
-        partnerId: o.partnerId ?? null,
-        partnerName: o.partner?.name ?? null,
+        clientId: o.clientId ?? null,
+        client: o.client
+          ? {
+              id: o.client.id,
+              type: o.client.type,
+              isPartner: o.client.isPartner,
+              name: o.client.companyName || o.client.tradeName || o.client.contactName || [o.client.firstName, o.client.lastName].filter(Boolean).join(" ") || "Client",
+            }
+          : null,
+
       }))
     )
   } catch (error) {
@@ -244,18 +252,23 @@ export async function POST(request: Request) {
       }
     }
 
-    // Partenaire (prix spéciaux saisis une seule fois, écran Partenaires) : réservé au personnel qui peut
-    // lire les partenaires, comme à la page Ventes ; le site public ne peut pas en demander.
-    let partnerId: string | null = null
-    if (typeof body.partnerId === "string" && body.partnerId) {
-      const denied = operator ? await requireManagementAccess(["ADMIN", "STOCK_MANAGER", ...CASHIER_ROLES], [["partenaires"], "view"]) : true
-      if (denied) return NextResponse.json({ error: "Les prix partenaires ne sont pas autorisés pour ce profil" }, { status: 403 })
-      partnerId = body.partnerId
+    const requestedClientId = typeof body.clientId === "string" && body.clientId ? body.clientId : null
+    let clientId: string | null = null
+    if (requestedClientId) {
+      const client = await getPrisma().client.findUnique({ where: { id: requestedClientId }, select: { id: true, isActive: true, isPartner: true } })
+      if (!client || !client.isActive) {
+        return NextResponse.json({ error: "Client introuvable ou inactif" }, { status: 400 })
+      }
+      if (client.isPartner) {
+        const denied = operator ? await requireManagementAccess(["ADMIN", "STOCK_MANAGER", ...CASHIER_ROLES], [["partenaires"], "view"]) : true
+        if (denied) return NextResponse.json({ error: "Les prix partenaires ne sont pas autorisés pour ce profil" }, { status: 403 })
+      }
+      clientId = client.id
     }
 
     const input: OrderInput = {
       orderNumber: body.orderNumber || generateOrderNumber(),
-      partnerId,
+      clientId,
       userId: operatorId,
       customerName: String(body.customerName),
       customerEmail: String(body.customerEmail || ""),

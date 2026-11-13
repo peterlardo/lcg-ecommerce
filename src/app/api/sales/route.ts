@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { getPrisma } from "@/lib/prisma";
-import { requireManagementAccess, getUserPointOfSaleIds, seesAllOrders } from "@/lib/api-auth"
+import { getPrisma } from "@/lib/prisma"
+import { requireManagementAccess, getUserPointOfSaleIds, seesAllOrders, b2bOrderScope } from "@/lib/api-auth"
 import { auth } from "@/lib/auth"
 import { generateOrderNumber } from "@/lib/utils"
 import {
@@ -10,7 +10,8 @@ import {
 } from "@/lib/stock-service"
 import { CASHIER_ROLES, isCashierRole } from "@/lib/permissions"
 import { logActivity } from "@/lib/activity"
-import { applyPartnerDiscount } from "@/lib/partner-cart"
+import { applyPartnerDiscount, partnerPriceFor } from "@/lib/partner-cart"
+import { clientDisplayName } from "@/lib/commercial"
 
 const PAYMENT_METHODS = ["CASH_ON_DELIVERY", "MOBILE_MONEY", "CARD"] as const
 
@@ -29,8 +30,7 @@ interface SaleRequestBody {
   paymentMethod?: string
   notes?: string
   pointOfSaleId?: string
-  b2bClientId?: string
-  partnerId?: string
+  clientId?: string
   /** Montant encaissé maintenant (FCFA). Défaut = total (vente soldée). < total => créance ordinaire. */
   amountReceived?: number
   items?: SaleItemInput[]
@@ -70,19 +70,15 @@ export async function GET() {
   const sales = await getPrisma().order.findMany({
     where: {
       AND: [
-        // Une vente = une vente saisie au comptoir, ou une commande encaissée à la caisse (ticket établi).
-        // Sans la seconde, tout le parcours opérateur d'accueil -> caissière manquait à l'historique.
         { OR: [{ notes: { startsWith: "Vente comptoir" } }, { ticketGenerated: true }] },
         isComptableRole
-          ? // Filtre strict B2B : le comptable ne voit que les ventes rattachées à un client B2B.
-            { b2bClientId: { not: null } }
+          ? b2bOrderScope(session?.user?.role)
           : seesAll
             ? posIds !== null
               ? { pointOfSaleId: posIds.length > 0 ? { in: posIds } : { in: [] } }
               : {}
             : isCashierRole(session?.user?.role)
-              ? // la caissière : ses ventes et les commandes qu'un opérateur lui a transmises
-                { OR: [{ userId: selfId }, { cashierId: selfId }] }
+              ? { OR: [{ userId: selfId }, { cashierId: selfId }] }
               : { userId: selfId },
       ],
     },
@@ -90,6 +86,7 @@ export async function GET() {
       pointOfSale: { select: { id: true, name: true, code: true } },
       user: { select: { id: true, name: true } },
       cashier: { select: { id: true, name: true } },
+      client: { select: { id: true, type: true, companyName: true, tradeName: true, contactName: true, firstName: true, lastName: true, isPartner: true } },
       items: { include: { variant: { include: { product: true } } } },
     },
     orderBy: { createdAt: "desc" },
@@ -117,32 +114,36 @@ export async function GET() {
       const pendingPay = pendingByOrder.get(sale.id) ?? 0
       const balance = Math.max(0, Math.round((sale.total - paid - pendingPay) * 100) / 100)
       return {
-      id: sale.id,
-      orderNumber: sale.orderNumber,
-      customerName: sale.customerName || "Client comptoir",
-      customerPhone: sale.customerPhone || "",
-      paymentMethod: sale.paymentMethod,
-      paymentStatus: sale.paymentStatus,
-      status: sale.status,
-      total: sale.total,
-      amountReceived: paid,
-      balance,
-      notes: sale.notes,
-      createdAt: sale.createdAt.toISOString(),
-      seller: sale.user ? { id: sale.user.id, name: sale.user.name } : null,
-      // caissière qui a encaissé une commande transmise par un opérateur
-      cashier: sale.cashier ? { id: sale.cashier.id, name: sale.cashier.name } : null,
-      pointOfSale: sale.pointOfSale,
-      items: sale.items.map((item) => ({
-        id: item.id,
-        name: item.variant?.product?.name ?? "Produit",
-        format: item.variant?.format ?? "",
-        unit: item.variant?.unit ?? null,
-        quantity: item.quantity,
-        price: item.price,
-        total: item.total,
-      })),
-    }})
+        id: sale.id,
+        orderNumber: sale.orderNumber,
+        customerName: sale.customerName || "Client comptoir",
+        customerPhone: sale.customerPhone || "",
+        paymentMethod: sale.paymentMethod,
+        paymentStatus: sale.paymentStatus,
+        status: sale.status,
+        total: sale.total,
+        amountReceived: paid,
+        balance,
+        notes: sale.notes,
+        createdAt: sale.createdAt.toISOString(),
+        seller: sale.user ? { id: sale.user.id, name: sale.user.name } : null,
+        cashier: sale.cashier ? { id: sale.cashier.id, name: sale.cashier.name } : null,
+        pointOfSale: sale.pointOfSale,
+        clientId: sale.clientId ?? sale.client?.id ?? null,
+        clientName: sale.client ? clientDisplayName(sale.client) : null,
+        clientType: sale.client?.type ?? null,
+        isPartner: sale.client?.isPartner ?? false,
+        items: sale.items.map((item) => ({
+          id: item.id,
+          name: item.variant?.product?.name ?? "Produit",
+          format: item.variant?.format ?? "",
+          unit: item.variant?.unit ?? null,
+          quantity: item.quantity,
+          price: item.price,
+          total: item.total,
+        })),
+      }
+    })
   )
 }
 
@@ -186,30 +187,51 @@ export async function POST(request: Request) {
     })
     const variantMap = new Map(variants.map((v) => [v.id, v]))
 
-    // Partenaire + tarif preferentiel par produit (avec repli sur la remise %)
-    const partnerId = typeof body.partnerId === "string" && body.partnerId ? body.partnerId : null
-    let partner: { id: string; name: string; discountPercent: number } | null = null
-    let partnerPrices = new Map<string, number>()
-    if (partnerId) {
-      const found = await getPrisma().partner.findFirst({
-        where: { id: partnerId, isActive: true },
-        select: { id: true, name: true, discountPercent: true, prices: { select: { variantId: true, price: true } } },
+    const requestedClientId = typeof body.clientId === "string" && body.clientId ? body.clientId : null
+
+    let saleClient: { id: string; name: string; isPartner: boolean; discountPercent: number; type: string } | null = null
+    let clientPrices = new Map<string, number>()
+
+    if (requestedClientId) {
+      const found = await getPrisma().client.findFirst({
+        where: { id: requestedClientId, isActive: true },
+        select: {
+          id: true,
+          type: true,
+          companyName: true,
+          tradeName: true,
+          contactName: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          isPartner: true,
+          discountPercent: true,
+          prices: { select: { variantId: true, price: true } },
+        },
       })
-      if (!found) return NextResponse.json({ error: "Partenaire introuvable ou inactif." }, { status: 400 })
-      partner = { id: found.id, name: found.name, discountPercent: found.discountPercent }
-      partnerPrices = new Map(found.prices.map((p) => [p.variantId, p.price]))
+      if (!found) return NextResponse.json({ error: "Client introuvable ou inactif." }, { status: 400 })
+      saleClient = {
+        id: found.id,
+        name: clientDisplayName(found),
+        isPartner: found.isPartner,
+        discountPercent: found.discountPercent,
+        type: found.type,
+      }
+      clientPrices = new Map(found.prices.map((p) => [p.variantId, p.price]))
     }
 
-    // Prix appliqué par ligne : avec partenaire → tarif preferentiel du produit ?? prix remisé (%)
-    // ?? prix public ; sans partenaire → prix public
     const pricedItems = items.map((item) => {
       const variant = variantMap.get(item.variantId)
       if (!variant) throw new Error("Produit introuvable")
       const publicPrice = variant.price
-      const preferred = partner ? partnerPrices.get(item.variantId) : undefined
-      const discounted = partner ? applyPartnerDiscount(publicPrice, partner.discountPercent) : undefined
       const requested = item.unitPrice
-      const applied = partner ? (requested ?? preferred ?? discounted ?? publicPrice) : publicPrice
+      const discounted = saleClient?.isPartner
+        ? partnerPriceFor({ isPartner: saleClient.isPartner, discountPercent: saleClient.discountPercent }, item.variantId, publicPrice, clientPrices)
+        : undefined
+      const preferred = saleClient?.isPartner ? clientPrices.get(item.variantId) : undefined
+      const applied = saleClient?.isPartner
+        ? (requested ?? preferred ?? discounted ?? publicPrice)
+        : (requested ?? publicPrice)
       return { variant, quantity: item.quantity, applied, publicPrice }
     })
 
@@ -232,11 +254,10 @@ export async function POST(request: Request) {
         data: {
           orderNumber,
           userId: sellerId,
-          customerName: body.customerName?.trim() || "Client comptoir",
+          customerName: body.customerName?.trim() || (saleClient?.name ?? "Client comptoir"),
           customerEmail: body.customerEmail?.trim() || "",
           customerPhone: body.customerPhone?.trim() || "",
-          b2bClientId: body.b2bClientId || null,
-          partnerId: partner?.id || null,
+          clientId: saleClient?.id || null,
           paymentMethod: method,
           paymentStatus: isPaid ? "PAID" : "PENDING",
           status: "DELIVERED",
@@ -276,8 +297,6 @@ export async function POST(request: Request) {
       }
 
       for (const item of items) {
-        // Stock physiquement au point de vente : c'est la seule source. Le
-        // vendeur ne detient aucun stock reserve, tout est preleve ici.
         const fifoResult = await consumePointOfSaleStockTx(tx, {
           variantId: item.variantId,
           pointOfSaleId,
@@ -300,7 +319,6 @@ export async function POST(request: Request) {
       return createdOrder
     })
 
-    // Journaliser si un prix ≠ public a été appliqué
     const adjusted = pricedItems.filter((it) => it.applied !== it.publicPrice)
     if (adjusted.length) {
       await logActivity({
@@ -308,11 +326,10 @@ export async function POST(request: Request) {
         action: "ajustement-prix",
         entity: "Order",
         entityId: order.id,
-        summary: `Vente ${order.orderNumber}${partner ? ` (partenaire ${partner.name})` : ""} : ${adjusted.length} ligne(s) à prix ajusté (${adjusted.map((i) => `${i.variant.format}: ${i.publicPrice}->${i.applied}`).join(", ")})`,
+        summary: `Vente ${order.orderNumber}${saleClient ? ` (${saleClient.name})` : ""} : ${adjusted.length} ligne(s) à prix ajusté (${adjusted.map((i) => `${i.variant.format}: ${i.publicPrice}->${i.applied}`).join(", ")})`,
       })
     }
 
-    // Renvoyer aussi le montant reçu et le solde (créance si partiel)
     const rawReceivedResp = Number(body.amountReceived)
     const amountReceivedResp = Number.isFinite(rawReceivedResp)
       ? Math.min(order.total, Math.max(0, Math.round(rawReceivedResp * 100) / 100))
@@ -334,6 +351,7 @@ export async function POST(request: Request) {
         amountReceived: amountReceivedResp,
         balance: balanceResp,
         createdAt: order.createdAt.toISOString(),
+        clientId: saleClient?.id ?? null,
         items: order.items.map((item) => ({
           id: item.id,
           name: item.variant?.product?.name ?? "Produit",

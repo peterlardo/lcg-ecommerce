@@ -35,6 +35,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         items: true,
         delivery: true,
         pointOfSale: { select: { id: true, name: true, code: true } },
+        client: { select: { type: true } },
       },
     })
     if (!order) return NextResponse.json({ error: "Commande introuvable" }, { status: 404 })

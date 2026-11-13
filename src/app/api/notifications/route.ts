@@ -84,7 +84,7 @@ export async function GET() {
           orderVisible,
           // Filtre strict B2B : le comptable n'est notifié que des commandes
           // rattachées à un client B2B.
-          isComptableRole ? { b2bClientId: { not: null } } : {},
+          isComptableRole ? { client: { is: { type: "B2B" } } } : {},
         ],
       },
       select: {
@@ -125,7 +125,7 @@ export async function GET() {
         delivery: { scheduledDate: { gte: tomorrowStart, lt: tomorrowEnd } },
         status: { notIn: ["OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
         ...(seesAll ? {} : orderVisible),
-        ...(isComptableRole ? { b2bClientId: { not: null } } : {}),
+        ...(isComptableRole ? { client: { is: { type: "B2B" } } } : {}),
       },
       select: {
         id: true,
@@ -145,7 +145,7 @@ export async function GET() {
       where: {
         AND: [
           seesAll ? {} : orderVisible,
-          isComptableRole ? { b2bClientId: { not: null } } : {},
+          isComptableRole ? { client: { is: { type: "B2B" } } } : {},
           {
             OR: [
               { status: "CONFIRMED" },
