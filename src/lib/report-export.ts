@@ -608,8 +608,8 @@ export function exportProductionPDF(data: ProductionData | null | undefined, fic
       if (p.lines.length > 0) {
         autoTable(doc, {
           startY: y,
-          head: [["Produit", "Code", "Equipe/Machine/Quart", "Produit", "Rejete", "Conforme", "Operateur"]],
-          body: p.lines.map((l) => [l.productName, l.productCode || "-", [l.machine, l.shift].filter(Boolean).join(" / ") || "-", String(l.producedQty), String(l.rejectedQty), String(l.conformQty), l.operator || "-"]),
+          head: [["N° lot", "Produit", "Equipe/Machine/Quart", "Produit", "Rejete", "Conforme", "Operateur"]],
+          body: p.lines.map((l) => [l.lotNumber || "-", l.productName, [l.machine, l.shift].filter(Boolean).join(" / ") || "-", String(l.producedQty), String(l.rejectedQty), String(l.conformQty), l.operator || "-"]),
           styles: { fontSize: 7.5, textColor: [40, 40, 40] },
           headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
         })
@@ -690,8 +690,8 @@ export function exportProductionExcel(data: ProductionData | null | undefined, f
     const prog: (string | number)[][] = [["Date", "Fiche", "Responsable", "Controle qualite", "Equipe/quart", "Equipe derivee", "Emballages vides", "Eau m3", "Elec. kWh", "Groupe L", "Arret min", "Panne min", "Conforme", "Rejete", "Produit", "Incidents"],
       ...fiches.programs.map((p) => [p.date, p.sheetNumber || "", p.manager || "", p.qualityControl || "", p.shifts || "", p.team.join(", "), p.consommables.emptyPackaging ?? "", p.consommables.waterM3 ?? "", p.consommables.electricityKwh ?? "", p.consommables.generatorLiters ?? "", p.consommables.outageMinutes ?? "", p.consommables.machineDowntimeMinutes ?? "", p.totals.conform, p.totals.rejected, p.totals.produced, p.incidents || ""])]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(prog), "Programmes")
-    const lignes: (string | number)[][] = [["Date", "Fiche", "Produit", "Code", "Quart", "Machine", "Heure debut", "Heure fin", "Produit", "Rejete", "Conforme", "Unite", "Operateur", "Qualite", "Notes"],
-      ...fiches.programs.flatMap((p) => p.lines.map((l) => [p.date, p.sheetNumber || "", l.productName, l.productCode || "", l.shift || "", l.machine || "", l.startTime || "", l.endTime || "", l.producedQty, l.rejectedQty, l.conformQty, l.unit || "", l.operator || "", l.qualityStatus || "", l.notes || ""]))]
+    const lignes: (string | number)[][] = [["Date", "Fiche", "N° lot", "Produit", "Code", "Quart", "Machine", "Heure debut", "Heure fin", "Produit", "Rejete", "Conforme", "Unite", "Operateur", "Qualite", "Notes"],
+      ...fiches.programs.flatMap((p) => p.lines.map((l) => [p.date, p.sheetNumber || "", l.lotNumber || "", l.productName, l.productCode || "", l.shift || "", l.machine || "", l.startTime || "", l.endTime || "", l.producedQty, l.rejectedQty, l.conformQty, l.unit || "", l.operator || "", l.qualityStatus || "", l.notes || ""]))]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lignes), "Lots et equipes")
   }
 

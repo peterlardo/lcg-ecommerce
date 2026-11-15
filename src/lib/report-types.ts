@@ -183,18 +183,22 @@ export interface ProductionDayPoint {
 export interface FicheProductionLineDetail {
   id?: string
   productName: string
-  productCode: string
-  shift: string | null
-  machine: string | null
-  startTime: string | null
-  endTime: string | null
+  productCode?: string | null
+  shift?: string | null
+  machine?: string | null
+  startTime?: string | null
+  endTime?: string | null
   producedQty: number
   rejectedQty: number
   conformQty: number
-  unit: string
-  operator: string | null
-  qualityStatus: string | null
-  notes: string | null
+  unit?: string | null
+  operator?: string | null
+  qualityStatus?: string | null
+  notes?: string | null
+  lotNumber?: string | null
+  isCancelled?: boolean
+  durationMinutes?: number | null
+  rejectionRate?: number | null
 }
 
 export interface FicheProductionProgram {

@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server"
 import { getPrisma } from "@/lib/prisma"
 import { requireManagementAccess } from "@/lib/api-auth"
-import { computeLineQty, durationMinutes, normalizeCode, parseISODate, strField, timeField, intField } from "@/lib/production-excel"
+import { computeLineQty, durationMinutes, parseISODate, strField, timeField, intField } from "@/lib/production-excel"
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const forbidden = await requireManagementAccess(undefined, [["production"], "create"])
@@ -14,7 +15,6 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const body = await request.json()
     const date = body?.date ? parseISODate(String(body.date)) : new Date(existing.date)
     if (!date) return NextResponse.json({ error: "Date invalide" }, { status: 400 })
-    const code = body?.productCode != null ? normalizeCode(String(body.productCode)) : existing.productCode
     const productName = body?.productName != null ? (strField(body.productName, 120) || existing.productName) : existing.productName
     const startTime = body?.startTime !== undefined ? timeField(body.startTime) : existing.startTime
     const endTime = body?.endTime !== undefined ? timeField(body.endTime) : existing.endTime

@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server"
 import { getPrisma } from "@/lib/prisma"
 import { requireManagementAccess } from "@/lib/api-auth"
-import { auth } from "@/lib/auth"
 import { dayLabelFr, daySheetNumberFor, parseISODate, strField, floatField, intField } from "@/lib/production-excel"
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 function aggregateByProduct(entries: any[], paramsList: any[]) {
   const map = new Map<string, any>()
   for (const p of paramsList) {
@@ -25,6 +26,7 @@ function aggregateByProduct(entries: any[], paramsList: any[]) {
     achievement: r.objective > 0 ? Math.round((r.conform / r.objective) * 1000) / 10 : null,
   }))
 }
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export async function GET(_req: Request, { params }: { params: Promise<{ date: string }> }) {
   const forbidden = await requireManagementAccess(undefined, [["production"], "view"])
@@ -32,7 +34,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ date: s
   const { date: dateParam } = await params
   const date = parseISODate(dateParam)
   if (!date) return NextResponse.json({ error: "Date invalide" }, { status: 400 })
-  const prisma = await getPrisma() as any
+  const prisma = (await getPrisma()) as any // eslint-disable-line @typescript-eslint/no-explicit-any
 
   const [daySheet, entries, paramsList] = await Promise.all([
     prisma.productionDaySheet.findUnique({ where: { date } }),
@@ -61,8 +63,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ date
   const { date: dateParam } = await params
   const date = parseISODate(dateParam)
   if (!date) return NextResponse.json({ error: "Date invalide" }, { status: 400 })
+  const { auth } = await import("@/lib/auth")
   const session = await auth()
-  const prisma = await getPrisma() as any
+  const prisma = (await getPrisma()) as any // eslint-disable-line @typescript-eslint/no-explicit-any
   try {
     const body = await request.json()
     const data = {

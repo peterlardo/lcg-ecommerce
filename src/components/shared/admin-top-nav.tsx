@@ -92,8 +92,11 @@ const navGroups = [
     links: [
       { href: "/admin/stock", label: "Stock", icon: Warehouse },
       { href: "/admin/etat-stock", label: "État de stock & caisse", icon: ClipboardCheck },
-      { href: "/admin/production", label: "Production", icon: Factory },
-      { href: "/admin/fiches-production", label: "Fiches de production", icon: FileSpreadsheet },
+      { href: "/admin/production-parametres", label: "Paramètres production", icon: ClipboardCheck },
+      { href: "/admin/registre-production", label: "Registre des lots", icon: FileSpreadsheet },
+      { href: "/admin/fiches-production", label: "Fiche du jour", icon: FileText },
+      { href: "/admin/synthese-production", label: "Synthèse du mois", icon: BarChart3 },
+      { href: "/admin/production", label: "Lots de production (stock)", icon: Factory },
       { href: "/admin/tracabilite", label: "Traçabilité", icon: ScanBarcode },
       { href: "/admin/livraisons", label: "Livraisons", icon: Truck },
       { href: "/admin/livreurs", label: "Livreurs", icon: Bike },
