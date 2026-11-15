@@ -238,7 +238,6 @@ model ProductVariant {
   productionLots    ProductionLot[]
   b2bDocumentItems  B2bDocumentItem[]
   contractItems     B2bContractItem[]
-  partnerPrices     PartnerPrice[]
   clientPrices      ClientPrice[]
 }
 
@@ -289,7 +288,6 @@ model Order {
   id              String         @id @default(cuid())
   orderNumber     String         @unique
   userId          String?
-  b2bClientId     String?
   clientId        String?
   customerName    String?
   customerEmail   String?
@@ -309,29 +307,24 @@ model Order {
   ticketGenerated Boolean        @default(false)
   cashierId       String?
   sentToCashierAt DateTime?
-  partnerId       String?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
   user         User?         @relation(fields: [userId], references: [id])
   cashier      User?         @relation("OrderCashier", fields: [cashierId], references: [id], onDelete: SetNull)
-  b2bClient    B2BClient?    @relation(fields: [b2bClientId], references: [id], onDelete: SetNull)
   client       Client?       @relation("ClientOrders", fields: [clientId], references: [id], onDelete: SetNull)
   address      Address?      @relation(fields: [addressId], references: [id])
   items        OrderItem[]
   delivery     Delivery?
   reservations Reservation[]
   pointOfSale  PointOfSale?  @relation(fields: [pointOfSaleId], references: [id], onDelete: SetNull)
-  partner      Partner?      @relation(fields: [partnerId], references: [id], onDelete: SetNull)
 
   @@index([pointOfSaleId, status])
   @@index([pointOfSaleId, createdAt])
   @@index([status])
   @@index([createdAt])
-  @@index([b2bClientId])
   @@index([clientId])
   @@index([cashierId])
-  @@index([partnerId])
 }
 
 model OrderItem {
@@ -348,42 +341,6 @@ model OrderItem {
   product Product        @relation(fields: [productId], references: [id])
   variant ProductVariant @relation(fields: [variantId], references: [id])
   lot     ProductionLot? @relation(fields: [lotId], references: [id], onDelete: SetNull)
-}
-
-model Partner {
-  id          String   @id @default(cuid())
-  name        String
-  companyName String?
-  phone       String?
-  email       String?
-  address     String?
-  notes       String?
-  isActive    Boolean  @default(true)
-  discountPercent Int      @default(0)
-  createdById String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  orders Order[]
-  prices PartnerPrice[]
-
-  @@index([isActive])
-  @@index([name])
-}
-
-model PartnerPrice {
-  id        String   @id @default(cuid())
-  partnerId String
-  variantId String
-  price     Float
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  partner Partner        @relation(fields: [partnerId], references: [id], onDelete: Cascade)
-  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-
-  @@unique([partnerId, variantId])
-  @@index([partnerId])
-  @@index([variantId])
 }
 
 model ClientPrice {
@@ -637,31 +594,6 @@ model Reservation {
   order         Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
   pointOfSale   PointOfSale?      @relation(fields: [pointOfSaleId], references: [id], onDelete: SetNull)
   zone          DeliveryZone?     @relation(fields: [zoneId], references: [id], onDelete: SetNull)
-}
-
-model B2BClient {
-  id         String   @id @default(cuid())
-  externalId Int      @unique
-  name       String
-  category   String
-  phone      String
-  status     String   @default("Validé")
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  address       String?
-  city          String?
-  latitude      Float?
-  longitude     Float?
-  geoSource     String?
-  geoConfidence String?
-  geoVerified   Boolean @default(false)
-
-  orders Order[]
-
-  @@index([latitude, longitude])
-  @@index([geoVerified])
 }
 
 enum ClientType {
