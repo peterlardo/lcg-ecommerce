@@ -1,11 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Banknote, ChevronDown, CreditCard, HandCoins, Minus, Plus, Printer, ReceiptText, RefreshCw, Search, Smartphone, Trash2 } from "lucide-react"
+import { Banknote, ChevronDown, CreditCard, HandCoins, Minus, Plus, Printer, ReceiptText, RefreshCw, Search, Smartphone, Trash2, X } from "lucide-react"
 import { formatPrice } from "@/lib/utils"
 import { buildTicketHtml, printTicketWindow } from "@/lib/ticket-template"
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock-threshold"
-import { repriceCart, applyPartnerDiscount, preferredPriceOf } from "@/lib/partner-cart"
+import { repriceCart, partnerPriceFor, type PartnerClientLike } from "@/lib/partner-cart"
 import { OrderPaymentDialog } from "@/components/admin/order-payment-dialog"
 import { CreancesPanel } from "@/components/admin/creances-panel"
 
@@ -31,26 +31,23 @@ interface PointOfSale {
   isActive: boolean
 }
 
-interface B2BClient {
+interface UnifiedClient extends PartnerClientLike {
   id: string
-  name: string
-  category: string
-  phone: string
-  status?: string
+  name?: string
+  companyName?: string | null
+  tradeName?: string | null
+  contactName?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
   type?: string
+  category?: string
+  isActive?: boolean
   isPartner?: boolean
   discountPercent?: number
-}
-
-interface Partner {
-  id: string
-  name: string
-  companyName?: string | null
-  phone?: string | null
-  type?: string
-  isActive: boolean
-  isPartner?: boolean
-  discountPercent: number
+  externalB2bId?: string | null
 }
 
 interface CatalogVariant {
@@ -69,6 +66,15 @@ interface CatalogProduct {
 interface PosStock { variantId: string; quantity: number; lotsAvailable: number }
 
 interface PosStockApiItem { variantId: string; quantity: number; lotsAvailable?: number }
+
+const clientLabel = (c: UnifiedClient) =>
+  c.name ||
+  c.companyName ||
+  c.tradeName ||
+  [c.firstName, c.lastName].filter(Boolean).join(" ") ||
+  c.contactName ||
+  c.phone ||
+  c.id
 
 interface SaleReceipt {
   orderNumber: string
@@ -174,14 +180,11 @@ export default function VentesPage() {
   const [customerName, setCustomerName] = useState("")
   const [customerPhone, setCustomerPhone] = useState("")
   const [pointOfSaleId, setPointOfSaleId] = useState("")
-  const [b2bClients, setB2bClients] = useState<B2BClient[]>([])
-  const [selectedB2bClient, setSelectedB2bClient] = useState<B2BClient | null>(null)
+  const [saleClients, setSaleClients] = useState<UnifiedClient[]>([])
+  const [selectedClient, setSelectedClient] = useState<UnifiedClient | null>(null)
   const [clientSearch, setClientSearch] = useState("")
   const [showClientDropdown, setShowClientDropdown] = useState(false)
-  const [partners, setPartners] = useState<Partner[]>([])
-  const [selectedPartner, setSelectedPartner] = useState<Partner | null>(null)
-  const [partnerSearch, setPartnerSearch] = useState("")
-  const [showPartnerDropdown, setShowPartnerDropdown] = useState(false)
+  const [partners, setPartners] = useState<UnifiedClient[]>([])
   const [priceDraft, setPriceDraft] = useState<Record<string, string>>({})
   const [partnerPrices, setPartnerPrices] = useState<Record<string, number>>({})
   const [notes, setNotes] = useState("")
@@ -196,7 +199,7 @@ export default function VentesPage() {
     return Number.isFinite(n) ? Math.min(total, Math.max(0, Math.round(n * 100) / 100)) : total
   })()
   const balanceDue = Math.max(0, Math.round((total - amountReceived) * 100) / 100)
-  const [pricePartner, setPricePartner] = useState<Partner | null>(null)
+  const [pricePartner, setPricePartner] = useState<UnifiedClient | null>(null)
   const [pricePartnerSearch, setPricePartnerSearch] = useState("")
   const [showPricePartnerDropdown, setShowPricePartnerDropdown] = useState(false)
   const [catalog, setCatalog] = useState<CatalogProduct[]>([])
@@ -268,6 +271,19 @@ export default function VentesPage() {
     popup.print()
   }
 
+  const mergeSaleClients = (b2b: unknown, partnerList: unknown): UnifiedClient[] => {
+    const byId = new Map<string, UnifiedClient>()
+    const add = (item: unknown) => {
+      if (!item || typeof item !== "object") return
+      const c = item as UnifiedClient
+      if (!c.id) return
+      byId.set(c.id, { ...byId.get(c.id), ...c })
+    }
+    if (Array.isArray(b2b)) b2b.forEach(add)
+    if (Array.isArray(partnerList)) partnerList.forEach(add)
+    return Array.from(byId.values())
+  }
+
   const loadProducts = useCallback(async () => {
     try {
       const [res, pointsRes, b2bRes, partnersRes] = await Promise.all([
@@ -284,14 +300,10 @@ export default function VentesPage() {
         const comptoir = points.find((point) => point.code === "PDV-COMPTOIR" && point.isActive)
         setPointOfSaleId((current) => current || comptoir?.id || points.find((point) => point.isActive)?.id || "")
       }
-      if (b2bRes.ok) {
-        const b2bData = await b2bRes.json()
-        if (Array.isArray(b2bData)) setB2bClients(b2bData)
-      }
-      if (partnersRes.ok) {
-        const partnersData = await partnersRes.json()
-        if (Array.isArray(partnersData)) setPartners(partnersData)
-      }
+      const b2bData = b2bRes.ok ? await b2bRes.json() : []
+      const partnersData = partnersRes.ok ? await partnersRes.json() : []
+      if (Array.isArray(partnersData)) setPartners(partnersData as UnifiedClient[])
+      setSaleClients(mergeSaleClients(b2bData, partnersData))
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de chargement")
     } finally {
@@ -318,13 +330,11 @@ export default function VentesPage() {
           const comptoir = points.find((point) => point.code === "PDV-COMPTOIR" && point.isActive)
           setPointOfSaleId((current) => current || comptoir?.id || points.find((point) => point.isActive)?.id || "")
         }
-        if (b2bRes.ok) {
-          const b2bData = await b2bRes.json()
-          if (Array.isArray(b2bData)) setB2bClients(b2bData)
-        }
-        if (partnersRes.ok) {
-          const partnersData = await partnersRes.json()
-          if (Array.isArray(partnersData)) setPartners(partnersData)
+        const b2bData = b2bRes.ok ? await b2bRes.json() : []
+        const partnersData = partnersRes.ok ? await partnersRes.json() : []
+        if (!controller.signal.aborted) {
+          if (Array.isArray(partnersData)) setPartners(partnersData as UnifiedClient[])
+          setSaleClients(mergeSaleClients(b2bData, partnersData))
         }
       } catch (err) {
         if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Erreur de chargement")
@@ -336,30 +346,30 @@ export default function VentesPage() {
     return () => controller.abort()
   }, [])
 
-  const filteredB2bClients = useMemo(() => {
-    if (!clientSearch.trim()) return b2bClients
+  const filteredSaleClients = useMemo(() => {
+    if (!clientSearch.trim()) return saleClients
     const term = clientSearch.toLowerCase()
-    return b2bClients.filter((c) => c.name.toLowerCase().includes(term) || c.phone.includes(term) || c.category.toLowerCase().includes(term))
-  }, [b2bClients, clientSearch])
+    return saleClients.filter((c) => {
+      const label = clientLabel(c).toLowerCase()
+      return (
+        label.includes(term) ||
+        (c.phone ?? "").includes(term) ||
+        (c.category ?? "").toLowerCase().includes(term) ||
+        (c.type ?? "").toLowerCase().includes(term)
+      )
+    })
+  }, [saleClients, clientSearch])
 
-  const filteredPartners = useMemo(() => {
-    if (!partnerSearch.trim()) return partners
-    const term = partnerSearch.toLowerCase()
-    return partners.filter(
-      (p) =>
-        p.name.toLowerCase().includes(term) ||
-        (p.companyName ?? "").toLowerCase().includes(term) ||
-        (p.phone ?? "").includes(term)
-    )
-  }, [partners, partnerSearch])
+  const publicPriceOf = (variantId: string): number | undefined =>
+    variants.find((v) => v.id === variantId)?.price
 
-  const partnerPriceOf = (partner: Partner | null, variantId: string): number | undefined => {
-    if (!partner) return undefined
-    const preferred = preferredPriceOf(partnerPrices, variantId)
-    if (preferred !== undefined) return preferred
+  const pricingClient = selectedClient?.isPartner ? selectedClient : null
+
+  const partnerPriceOf = (variantId: string): number | undefined => {
+    if (!pricingClient) return undefined
     const publicPrice = publicPriceOf(variantId)
     if (publicPrice === undefined) return undefined
-    return applyPartnerDiscount(publicPrice, partner.discountPercent)
+    return partnerPriceFor(pricingClient, variantId, publicPrice, partnerPrices)
   }
 
   const loadPartnerPrices = useCallback(async (partnerId: string): Promise<Record<string, number>> => {
@@ -379,25 +389,29 @@ export default function VentesPage() {
     }
   }, [])
 
-  const selectPartner = async (partner: Partner) => {
-    setSelectedPartner(partner)
-    setPartnerSearch("")
-    setShowPartnerDropdown(false)
+  const selectClient = async (client: UnifiedClient) => {
+    setSelectedClient(client)
+    setClientSearch("")
+    setShowClientDropdown(false)
     setPriceDraft({})
-    setCustomerName((current) => current || partner.name)
-    setCustomerPhone((current) => current || partner.phone || "")
-    const prices = await loadPartnerPrices(partner.id)
-    setPartnerPrices(prices)
-    // Ré-prixer : tarif préférentiel produit, sinon remise (%), sinon prix public
-    setCart((current) => repriceCart(current, partner, publicPriceOf, prices))
+    const label = clientLabel(client)
+    if (label) setCustomerName(label)
+    setCustomerPhone(client.phone || "")
+    if (client.isPartner) {
+      const prices = await loadPartnerPrices(client.id)
+      setPartnerPrices(prices)
+      setCart((current) => repriceCart(current, client, publicPriceOf, prices))
+    } else {
+      setPartnerPrices({})
+      setCart((current) => repriceCart(current, null, publicPriceOf))
+    }
   }
 
-  const clearPartner = () => {
-    setSelectedPartner(null)
-    setPartnerSearch("")
+  const clearClient = () => {
+    setSelectedClient(null)
+    setClientSearch("")
     setPriceDraft({})
     setPartnerPrices({})
-    // Repasser au prix public
     setCart((current) => repriceCart(current, null, publicPriceOf))
   }
 
@@ -426,7 +440,7 @@ export default function VentesPage() {
     }
   }, [setCatalog, setCatalogLoading, setRetiredPrices])
 
-  const selectPricePartner = (partner: Partner) => {
+  const selectPricePartner = (partner: UnifiedClient) => {
     setPricePartner(partner)
     setPricePartnerSearch("")
     setShowPricePartnerDropdown(false)
@@ -483,7 +497,7 @@ export default function VentesPage() {
     const term = pricePartnerSearch.toLowerCase()
     return partners.filter(
       (p) =>
-        p.name.toLowerCase().includes(term) ||
+        clientLabel(p).toLowerCase().includes(term) ||
         (p.companyName ?? "").toLowerCase().includes(term) ||
         (p.phone ?? "").includes(term)
     )
@@ -654,9 +668,6 @@ export default function VentesPage() {
     )
   }, [products, posStocks, pointOfSaleId])
 
-  const publicPriceOf = (variantId: string): number | undefined =>
-    variants.find((v) => v.id === variantId)?.price
-
   const filteredVariants = variants.filter((variant) => {
     if (variant.stock <= 0) return false
     const term = search.toLowerCase()
@@ -681,7 +692,7 @@ export default function VentesPage() {
           variantId: variant.id,
           productName: variant.productName,
           format: variant.format,
-          price: selectedPartner ? (partnerPriceOf(selectedPartner, variant.id) ?? variant.price) : variant.price,
+          price: pricingClient ? (partnerPriceOf(variant.id) ?? variant.price) : variant.price,
           stock: variant.sellable,
           quantity: 1,
         },
@@ -765,24 +776,24 @@ export default function VentesPage() {
           customerPhone,
           pointOfSaleId,
           notes,
-          clientId: selectedPartner?.id || selectedB2bClient?.id || null,
+          clientId: selectedClient?.id || null,
         })
         const reste = Math.max(0, Math.round((total - amountReceived) * 100) / 100)
         setSuccess(`Paiement initié ${isMobile ? `- En attente de confirmation (${provider === "MTN_MOMO" ? "MTN MoMo" : "Airtel Money"})` : "- Veuillez compléter le paiement par carte"}${reste > 0.005 ? ` (acompte ${formatPrice(amountReceived)}, créance ${formatPrice(reste)})` : ""}`)
         setCart([])
         setCustomerName("")
         setCustomerPhone("")
-        setSelectedB2bClient(null)
+        setSelectedClient(null)
         setClientSearch("")
-        setSelectedPartner(null)
-        setPartnerSearch("")
+        setPartnerPrices({})
+        setPriceDraft({})
         setNotes("")
         setAmountReceivedInput("")
         setAmountTouched(false)
         return
       }
 
-      const unifiedClientId = selectedPartner?.id || selectedB2bClient?.id || undefined
+      const unifiedClientId = selectedClient?.id || undefined
       const res = await fetch("/api/sales", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -794,7 +805,7 @@ export default function VentesPage() {
           amountReceived,
           pointOfSaleId,
           notes,
-          items: cart.map((item) => (selectedPartner ? { variantId: item.variantId, quantity: item.quantity, unitPrice: item.price } : { variantId: item.variantId, quantity: item.quantity })),
+          items: cart.map((item) => (pricingClient ? { variantId: item.variantId, quantity: item.quantity, unitPrice: item.price } : { variantId: item.variantId, quantity: item.quantity })),
         }),
       })
 
@@ -807,11 +818,10 @@ export default function VentesPage() {
       setCart([])
       setCustomerName("")
       setCustomerPhone("")
-      setSelectedB2bClient(null)
+      setSelectedClient(null)
       setClientSearch("")
-      setSelectedPartner(null)
-      setPartnerSearch("")
       setPriceDraft({})
+      setPartnerPrices({})
       setNotes("")
       setAmountReceivedInput("")
       setAmountTouched(false)
@@ -1078,89 +1088,73 @@ export default function VentesPage() {
                   <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm sm:text-base" placeholder="Ex: Mabiala Jean" />
                 </label>
                 <div className="relative">
-                  <label className="block   font-medium text-gray-600">Client B2B</label>
-                  <input
-                    value={selectedB2bClient ? selectedB2bClient.name : clientSearch}
-                    onChange={(e) => {
-                      setClientSearch(e.target.value)
-                      setSelectedB2bClient(null)
-                      setCustomerPhone("")
-                      setShowClientDropdown(true)
-                    }}
-                    onFocus={() => setShowClientDropdown(true)}
-                    onBlur={() => setTimeout(() => setShowClientDropdown(false), 200)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs sm:text-sm"
-                    placeholder="Rechercher un client B2B..."
-                  />
-                  {showClientDropdown && filteredB2bClients.length > 0 && (
-                    <div className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
-                      {filteredB2bClients.map((client) => (
-                        <button
-                          key={client.id}
-                          type="button"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            setSelectedB2bClient(client)
-                            setCustomerName(client.name)
-                            setCustomerPhone(client.phone)
-                            setClientSearch("")
-                            setShowClientDropdown(false)
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-primary/5 border-b border-gray-50 last:border-0"
-                        >
-                          <p className="font-medium text-gray-900">{client.name}</p>
-                          <p className="text-xs text-gray-500">{client.category} · {client.phone}</p>
-                        </button>
-                      ))}
+                  <label className="block   font-medium text-gray-600">Client (B2B / partenaire)</label>
+                  <div className="relative mt-1">
+                    <input
+                      value={selectedClient ? clientLabel(selectedClient) : clientSearch}
+                      onChange={(e) => {
+                        setClientSearch(e.target.value)
+                        if (selectedClient) {
+                          setSelectedClient(null)
+                          setPriceDraft({})
+                          setPartnerPrices({})
+                          setCart((current) => repriceCart(current, null, publicPriceOf))
+                        }
+                        setCustomerPhone("")
+                        setShowClientDropdown(true)
+                      }}
+                      onFocus={() => setShowClientDropdown(true)}
+                      onBlur={() => setTimeout(() => setShowClientDropdown(false), 200)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-20 text-xs sm:text-sm"
+                      placeholder="Rechercher un client (B2B ou partenaire)..."
+                    />
+                    {selectedClient && (
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={clearClient}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 hover:text-gray-800"
+                      >
+                        <X className="h-3.5 w-3.5" /> Retirer
+                      </button>
+                    )}
+                  </div>
+                  {selectedClient && (
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                      {selectedClient.externalB2bId || selectedClient.category || selectedClient.type ? (
+                        <span className="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 font-medium text-blue-700">B2B{selectedClient.category ? ` · ${selectedClient.category}` : selectedClient.type ? ` · ${selectedClient.type}` : ""}</span>
+                      ) : null}
+                      {selectedClient.isPartner ? (
+                        <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800">
+                          Partenaire{typeof selectedClient.discountPercent === "number" ? ` · remise ${selectedClient.discountPercent}%` : ""}
+                        </span>
+                      ) : null}
                     </div>
                   )}
-                </div>
-                <div className="relative">
-                  <label className="block   font-medium text-gray-600">Partenaire (prix négociés)</label>
-                  <input
-                    value={selectedPartner ? selectedPartner.name : partnerSearch}
-                    onChange={(e) => {
-                      setPartnerSearch(e.target.value)
-                      if (selectedPartner) {
-                        // Effacement par saisie : repasser le panier au prix public
-                        setSelectedPartner(null)
-                        setPriceDraft({})
-                        setCart((current) => repriceCart(current, null, publicPriceOf))
-                      }
-                      setShowPartnerDropdown(true)
-                    }}
-                    onFocus={() => setShowPartnerDropdown(true)}
-                    onBlur={() => setTimeout(() => setShowPartnerDropdown(false), 200)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs sm:text-sm"
-                    placeholder="Rechercher un partenaire..."
-                  />
-                  {selectedPartner && (
-                    <button
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={clearPartner}
-                      className="absolute right-2 top-7 rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-500 hover:bg-gray-200 hover:text-gray-700"
-                    >
-                      Retirer
-                    </button>
-                  )}
-                  {showPartnerDropdown && !selectedPartner && filteredPartners.length > 0 && (
+                  {showClientDropdown && !selectedClient && filteredSaleClients.length > 0 && (
                     <div className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
-                      {filteredPartners.map((partner) => (
-                        <button
-                          key={partner.id}
-                          type="button"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            selectPartner(partner)
-                            setShowPartnerDropdown(false)
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-primary/5 border-b border-gray-50 last:border-0"
-                        >
-                          <p className="font-medium text-gray-900">{partner.name}</p>
-                          <p className="text-xs text-gray-500">{partner.companyName || ""}{partner.companyName && partner.phone ? " · " : ""}{partner.phone || ""}</p>
-                        </button>
-                      ))}
+                      {filteredSaleClients.map((client) => {
+                        const label = clientLabel(client)
+                        const isB2B = !!(client.externalB2bId || client.category)
+                        return (
+                          <button
+                            key={client.id}
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => void selectClient(client)}
+                            className="w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-primary/5 border-b border-gray-50 last:border-0"
+                          >
+                            <p className="font-medium text-gray-900 flex flex-wrap items-center gap-1.5">
+                              <span>{label}</span>
+                              {isB2B && <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">B2B</span>}
+                              {client.isPartner && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">Partenaire</span>}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {[client.phone, client.type || client.category, client.isPartner && typeof client.discountPercent === "number" ? `Remise ${client.discountPercent}%` : null].filter(Boolean).join(" · ")}
+                            </p>
+                          </button>
+                        )
+                      })}
                     </div>
                   )}
                 </div>
@@ -1191,7 +1185,7 @@ export default function VentesPage() {
                         <span className="min-w-8 text-center text-xs sm:text-sm font-semibold">{item.quantity}</span>
                         <button onClick={() => updateQuantity(item.variantId, item.quantity + 1)} className="p-1.5 text-gray-500"><Plus className="h-3.5 w-3.5" /></button>
                       </div>
-                      {selectedPartner ? (
+                      {pricingClient ? (
                         <div className="flex items-center gap-2">
                           <input
                             type="number"
@@ -1531,9 +1525,9 @@ export default function VentesPage() {
               {pricePartner ? (
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-gray-900">{pricePartner.name}</p>
+                    <p className="truncate text-sm font-semibold text-gray-900">{clientLabel(pricePartner)}</p>
                     <p className="truncate text-xs text-gray-500">
-                      {pricePartner.companyName || pricePartner.phone || `Remise ${pricePartner.discountPercent}%`}
+                      {pricePartner.companyName || pricePartner.phone || `Remise ${pricePartner.discountPercent ?? 0}%`}
                     </p>
                   </div>
                   <button type="button" onClick={() => { setPricePartner(null); setCatalog([]); setCatalogDraft({}) }} className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-gray-500 hover:bg-white">
@@ -1563,7 +1557,7 @@ export default function VentesPage() {
                           className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-gray-50"
                         >
                           <span className="min-w-0">
-                            <span className="block truncate text-sm font-medium text-gray-900">{partner.name}</span>
+                            <span className="block truncate text-sm font-medium text-gray-900">{clientLabel(partner)}</span>
                             <span className="block truncate text-xs text-gray-500">{partner.companyName || partner.phone || ""}</span>
                           </span>
                           <span className="shrink-0 text-xs text-gray-400">Remise {partner.discountPercent}%</span>

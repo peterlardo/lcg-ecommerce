@@ -131,8 +131,8 @@ function formatDate(iso: string): string {
 
 const EMPTY_ORDER_FORM = { customerName: "", customerPhone: "", customerEmail: "", address: "", district: "", paymentMethod: "CASH_ON_DELIVERY", notes: "", deliveryMode: "DELIVERY", deliveryZoneId: "", scheduledDate: "", clientId: "" }
 
-/** Client partenaire (unifié, B2B/B2C) et ses prix spéciaux. */
-interface PartnerOption {
+/** Client partenaire (unifi�, B2B/B2C) et ses prix sp�ciaux. */
+interface PartnerClientOption {
   id: string
   name: string
   type?: string
@@ -155,7 +155,7 @@ export default function CommandesPage() {
   const [draftItems, setDraftItems] = useState<DraftItem[]>([{ productId: "", variantId: "", quantity: 1 }])
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState("")
-  const [partners, setPartners] = useState<PartnerOption[]>([])
+  const [partnerClients, setPartnerClients] = useState<PartnerClientOption[]>([])
   const [partnerPrices, setPartnerPrices] = useState<Record<string, number>>({})
   const [users, setUsers] = useState<{ id: string; name: string; role: string; email: string; isActive?: boolean }[]>([])
   const [assigning, setAssigning] = useState<string | null>(null)
@@ -202,10 +202,10 @@ export default function CommandesPage() {
           const cashiersRes = await fetch("/api/cashiers", { signal: controller.signal })
           if (!controller.signal.aborted && cashiersRes.ok) setCashiers(await cashiersRes.json())
         } catch {}
-        // partenaires actifs : seulement pour les profils qui y ont accès (sinon le choix n'apparaît pas)
+        // clients partenaires actifs (unifiés) : seulement pour les profils qui y ont accès
         try {
           const partnersRes = await fetch("/api/partenaires?active=1", { signal: controller.signal })
-          if (!controller.signal.aborted && partnersRes.ok) setPartners(await partnersRes.json())
+          if (!controller.signal.aborted && partnersRes.ok) setPartnerClients(await partnersRes.json())
         } catch {}
       } catch (error) {
         if (!controller.signal.aborted) console.error("Erreur chargement commandes:", error)
@@ -382,16 +382,16 @@ export default function CommandesPage() {
     setDraftItems((prev) => prev.filter((_, i) => i !== index))
   }
 
-  // Prix d'un format pour la commande : prix spécial du client partenaire choisi, sinon prix public moins sa remise
+  // Prix d'un format : prix spécial ClientPrice du client partenaire (isPartner) choisi, sinon prix public moins sa remise
   // (même règle que la page Ventes ; le serveur recalcule de son côté)
-  const selectedPartner = partners.find((p) => p.id === form.clientId) ?? null
+  const selectedPartnerClient = partnerClients.find((p) => p.id === form.clientId) ?? null
   const unitPriceOf = (variant: { id: string; price: number }): number =>
-    selectedPartner
-      ? partnerPrices[variant.id] ?? applyPartnerDiscount(variant.price, selectedPartner.discountPercent)
+    selectedPartnerClient?.isPartner
+      ? partnerPrices[variant.id] ?? applyPartnerDiscount(variant.price, selectedPartnerClient.discountPercent)
       : variant.price
 
-  const choosePartner = async (clientId: string) => {
-    const partner = partners.find((p) => p.id === clientId) ?? null
+  const choosePartnerClient = async (clientId: string) => {
+    const partner = partnerClients.find((p) => p.id === clientId) ?? null
     setPartnerPrices({})
     setForm((prev) => ({
       ...prev,
@@ -399,7 +399,7 @@ export default function CommandesPage() {
       customerName: prev.customerName || partner?.name || "",
       customerPhone: prev.customerPhone || partner?.phone || "",
     }))
-    if (!partner) return
+    if (!partner?.isPartner) return
     try {
       const res = await fetch(`/api/partenaires/${partner.id}/prix`)
       if (!res.ok) return
@@ -940,25 +940,25 @@ export default function CommandesPage() {
 
             <form onSubmit={handleCreateOrder} className="p-4 sm:p-6 space-y-4 sm:space-y-5">
               {/* client partenaire unifié : ses prix spéciaux s'appliquent aux articles */}
-              {partners.length > 0 && (
+              {partnerClients.length > 0 && (
                 <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
                   <label htmlFor="order-partner" className="block text-xs font-semibold text-amber-900 uppercase tracking-wider mb-1.5">Client partenaire (prix spéciaux)</label>
                   <select
                     id="order-partner"
                     value={form.clientId}
-                    onChange={(e) => choosePartner(e.target.value)}
+                    onChange={(e) => choosePartnerClient(e.target.value)}
                     className="w-full min-h-11 px-3 py-2.5 text-base sm:text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
                   >
                     <option value="">Aucun - prix public</option>
-                    {partners.map((p) => (
+                    {partnerClients.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}{p.type ? ` (${p.type})` : ""}{p.discountPercent ? ` · remise ${p.discountPercent} %` : ""}
                       </option>
                     ))}
                   </select>
-                  {selectedPartner && (
+                  {selectedPartnerClient?.isPartner && (
                     <p className="mt-1 text-xs text-amber-900">
-                      Client partenaire sélectionné : {selectedPartner.name}. Prix spéciaux ClientPrice appliqués, sinon prix public moins remise.
+                      Client partenaire sélectionné : {selectedPartnerClient.name}. Prix spéciaux ClientPrice appliqués, sinon prix public moins remise.
                     </p>
                   )}
                 </div>

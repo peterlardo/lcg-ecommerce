@@ -34,9 +34,13 @@ interface Commercial {
   zoneRadiusKm: number | null
 }
 
-interface B2BClient {
+interface ClientB2B {
   id: string
   type: "B2B"
+  isPartner?: boolean
+  discountPercent?: number
+  b2bStatus?: string | null
+  externalB2bId?: number | null
   companyName: string | null
   tradeName: string | null
   contactName: string | null
@@ -56,7 +60,7 @@ interface B2BClient {
 
 interface ZoneData {
   zone: { name: string | null; lat: number | null; lng: number | null; radiusKm: number }
-  clients: B2BClient[]
+  clients: ClientB2B[]
 }
 
 /** Réponse de /api/clients/zone?scope=all : tous les clients B2B géolocalisés de la portée. */
@@ -69,7 +73,7 @@ interface AllClientsMap {
 /** Centre de Brazzaville : vue de départ avant le cadrage sur les clients. */
 const BRAZZAVILLE = { lat: -4.2634, lng: 15.2429 }
 
-function displayName(c: B2BClient): string {
+function displayName(c: ClientB2B): string {
   return c.companyName || c.tradeName || c.contactName || "(sans nom)"
 }
 
@@ -82,14 +86,14 @@ export default function ClientsB2BPage() {
   const [commerciaux, setCommerciaux] = useState<Commercial[]>([])
   const [selectedId, setSelectedId] = useState("")
   const [zoneData, setZoneData] = useState<ZoneData | null>(null)
-  const [allClients, setAllClients] = useState<B2BClient[]>([])
+  const [allClients, setAllClients] = useState<ClientB2B[]>([])
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState("")
   const [error, setError] = useState("")
   const [toast, setToast] = useState("")
 
   const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState<B2BClient | null>(null)
+  const [editing, setEditing] = useState<ClientB2B | null>(null)
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState({
     companyName: "",
@@ -105,7 +109,7 @@ export default function ClientsB2BPage() {
   })
 
   const [detailOpen, setDetailOpen] = useState(false)
-  const [detailClient, setDetailClient] = useState<B2BClient | null>(null)
+  const [detailClient, setDetailClient] = useState<ClientB2B | null>(null)
 
   // Carte de tous les clients B2B (demande du 2026-10-23), indépendante du commercial sélectionné
   const [allMap, setAllMap] = useState<AllClientsMap | null>(null)
@@ -203,7 +207,7 @@ export default function ClientsB2BPage() {
     setModalOpen(true)
   }
 
-  function openEdit(c: B2BClient) {
+  function openEdit(c: ClientB2B) {
     setEditing(c)
     setForm({
       companyName: c.companyName || "",
@@ -271,7 +275,7 @@ export default function ClientsB2BPage() {
     }
   }
 
-  async function remove(c: B2BClient) {
+  async function remove(c: ClientB2B) {
     if (!confirm(`Supprimer le client B2B « ${displayName(c)} » ?`)) return
     try {
       const res = await fetch(`/api/clients/${c.id}`, { method: "DELETE" })
@@ -284,7 +288,7 @@ export default function ClientsB2BPage() {
     }
   }
 
-  function openDetail(c: B2BClient) {
+  function openDetail(c: ClientB2B) {
     setDetailClient(c)
     setDetailOpen(true)
   }
