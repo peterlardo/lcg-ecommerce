@@ -21,7 +21,7 @@ import {
   signedMovementQuantity,
 } from "./report-labels"
 
-type VentesData = Pick<ReportPayload, "summary" | "topProducts" | "paymentBreakdown30" | "daily7">
+type VentesData = Pick<ReportPayload, "summary" | "topProducts" | "paymentBreakdown30" | "daily7" | "salesDetails" | "salesDetailsTotal" | "salesByFormat" | "periodLabel">
 type StocksData = Pick<ReportPayload, "summary" | "stockByCategory" | "allStockVariants" | "stockAlerts">
 type ApproData = Pick<ReportPayload, "supplyByType" | "supplyMovements">
 /** Ce que l'écran affiche : les exports suivent les filtres appliqués. */
@@ -208,6 +208,21 @@ export function exportVentesPDF(data: VentesData) {
   })
   y = (doc as AutoTableDoc).lastAutoTable.finalY + 10
 
+  if ((data.salesByFormat?.length ?? 0) > 0) {
+    doc.setFontSize(13)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(31, 79, 163)
+    doc.text("Quantites vendues par format" + (data.periodLabel ? ` (${data.periodLabel})` : ""), 14, y); y += 2
+    autoTable(doc, {
+      startY: y,
+      head: [["Format", "Quantite", "Commandes", "Montant"]],
+      body: data.salesByFormat!.map((f) => [f.format, String(f.quantity), String(f.orders), fmt(f.revenue)]),
+      styles: { fontSize: 9, textColor: [40, 40, 40] },
+      headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+    })
+    y = (doc as AutoTableDoc).lastAutoTable.finalY + 10
+  }
+
   doc.setFontSize(13)
   doc.setFont("helvetica", "bold")
   doc.setTextColor(31, 79, 163)
@@ -219,6 +234,33 @@ export function exportVentesPDF(data: VentesData) {
     styles: { fontSize: 9, textColor: [40, 40, 40] },
     headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
   })
+  y = (doc as AutoTableDoc).lastAutoTable.finalY + 10
+
+  if ((data.salesDetails?.length ?? 0) > 0) {
+    if (y > 240) { doc.addPage(); addPageHeader(doc, "Rapport Ventes"); y = 30 }
+    doc.setFontSize(13)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(31, 79, 163)
+    doc.text("Detail des ventes", 14, y); y += 2
+    autoTable(doc, {
+      startY: y,
+      head: [["Date", "Produit", "Format", "Qte", "Montant", "Client", "Telephone", "Caissiere"]],
+      body: data.salesDetails.map((line) => [
+        dt(line.createdAt),
+        line.productName,
+        line.format,
+        String(line.quantity),
+        fmt(line.amount),
+        line.customerName ?? "-",
+        line.customerPhone ?? "-",
+        line.cashier ?? "-",
+      ]),
+      styles: { fontSize: 7.5, textColor: [40, 40, 40] },
+      headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+      margin: { top: 26, bottom: 20 },
+      didDrawPage: (hook: { pageNumber: number }) => { if (hook.pageNumber > 1) addPageHeader(doc, "Rapport Ventes") },
+    })
+  }
 
   finalizePDF(doc, "Rapport Ventes", "rapport-ventes-" + todayShort() + ".pdf")
 }
@@ -229,10 +271,31 @@ export function exportVentesExcel(data: VentesData) {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Resume")
   const top: (string | number)[][] = [["Produit", "Qte", "Revenu"], ...data.topProducts.map((p) => [p.name, p.quantity, p.revenue])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(top), "Top Produits")
+  if ((data.salesByFormat?.length ?? 0) > 0) {
+    const byFormat: (string | number)[][] = [["Format", "Quantite", "Commandes", "Montant"], ...data.salesByFormat!.map((f) => [f.format, f.quantity, f.orders, f.revenue])]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(byFormat), "Ventes par format")
+  }
   const pay: (string | number)[][] = [["Methode", "Transactions", "Total"], ...data.paymentBreakdown30.map((p) => [PAYMENT_METHOD_LBL[p.method] ?? p.method, p.count, p.total])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pay), "Paiements")
   const daily: (string | number)[][] = [["Jour", "Revenu", "Commandes"], ...data.daily7.map((d) => [d.name, d.revenu, d.commandes])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(daily), "CA 7j")
+  if ((data.salesDetails?.length ?? 0) > 0) {
+    const detail: (string | number)[][] = [
+      ["Date", "N° commande", "Produit", "Format", "Quantite", "Montant", "Client", "Telephone", "Caissiere"],
+      ...data.salesDetails.map((line) => [
+        dt(line.createdAt),
+        line.orderNumber,
+        line.productName,
+        line.format,
+        line.quantity,
+        line.amount,
+        line.customerName ?? "",
+        line.customerPhone ?? "",
+        line.cashier ?? "",
+      ]),
+    ]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detail), "Detail ventes")
+  }
   XLSX.writeFile(wb, "rapport-ventes-" + todayShort() + ".xlsx")
 }
 

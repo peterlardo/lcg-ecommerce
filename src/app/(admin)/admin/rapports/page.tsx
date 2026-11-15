@@ -318,7 +318,7 @@ export default function RapportsPage() {
   const salesDetailQueryTrim = salesDetailQuery.trim().toLowerCase()
   const salesDetailFiltered = salesDetailQueryTrim
     ? salesDetails.filter((line) =>
-        [line.productName, line.format, line.orderNumber, line.customerName, line.cashier].some((value) =>
+        [line.productName, line.format, line.orderNumber, line.customerName, line.customerPhone, line.cashier].some((value) =>
           (value ?? "").toLowerCase().includes(salesDetailQueryTrim),
         ),
       )
@@ -634,6 +634,21 @@ export default function RapportsPage() {
                   <div className="h-56"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data?.paymentBreakdown30 ?? []} dataKey="total" nameKey="method" innerRadius={40} outerRadius={65} paddingAngle={3}>{(data?.paymentBreakdown30 ?? []).map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip formatter={(v: TooltipValueType | undefined) => formatPrice(Number(v))} /></PieChart></ResponsiveContainer></div>
                 </section>
               </div>
+              {(data?.salesByFormat?.length ?? 0) > 0 && (
+                <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                  <h2 className="mb-4 flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-900"><Package className="h-4 w-4" /> Quantités vendues par format</h2>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                    {data!.salesByFormat!.map((row) => (
+                      <div key={row.format} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+                        <p className="truncate text-xs font-medium text-gray-500">{row.format}</p>
+                        <p className="mt-1 text-lg font-bold text-gray-900">{row.quantity.toLocaleString("fr-FR")} <span className="text-xs font-medium text-gray-500">u.</span></p>
+                        <p className="mt-1 text-xs text-gray-600">{formatPrice(row.revenue)}</p>
+                        <p className="text-[11px] text-gray-400">{row.orders} cmd(s)</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
               <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-900"><Package className="h-4 w-4" /> Détail des ventes</h2>
@@ -645,12 +660,12 @@ export default function RapportsPage() {
                     type="text"
                     value={salesDetailQuery}
                     onChange={(e) => { setSalesDetailQuery(e.target.value); setSalesDetailsAll(false) }}
-                    placeholder="Produit, format, client, caissière..."
+                    placeholder="Produit, format, client, téléphone, caissière..."
                     className="h-9 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm focus:border-primary focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
+                  <table className="w-full min-w-[720px] text-left text-xs sm:text-sm">
                     <thead>
                       <tr className="border-b border-gray-200 text-[11px] uppercase tracking-wide text-gray-500">
                         <th className="px-2 py-2 font-medium">Date</th>
@@ -659,6 +674,7 @@ export default function RapportsPage() {
                         <th className="px-2 py-2 text-right font-medium">Qté</th>
                         <th className="px-2 py-2 text-right font-medium">Montant</th>
                         <th className="px-2 py-2 font-medium">Client</th>
+                        <th className="px-2 py-2 font-medium">Téléphone</th>
                         <th className="px-2 py-2 font-medium">Caissière</th>
                       </tr>
                     </thead>
@@ -671,11 +687,12 @@ export default function RapportsPage() {
                           <td className="px-2 py-2 text-right font-semibold tabular-nums text-gray-900">{line.quantity}</td>
                           <td className="whitespace-nowrap px-2 py-2 text-right font-medium tabular-nums text-gray-900">{formatPrice(line.amount)}</td>
                           <td className="px-2 py-2 text-gray-700">{line.customerName || <span className="text-gray-400">—</span>}</td>
+                          <td className="whitespace-nowrap px-2 py-2 text-gray-700">{line.customerPhone || <span className="text-gray-400">—</span>}</td>
                           <td className="px-2 py-2 text-gray-700">{line.cashier || <span className="text-gray-400">—</span>}</td>
                         </tr>
                       ))}
                       {salesDetailShown.length === 0 && (
-                        <tr><td colSpan={7} className="px-2 py-8 text-center text-sm text-gray-400">Aucune vente sur la période.</td></tr>
+                        <tr><td colSpan={8} className="px-2 py-8 text-center text-sm text-gray-400">Aucune vente sur la période.</td></tr>
                       )}
                     </tbody>
                   </table>

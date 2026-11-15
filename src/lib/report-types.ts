@@ -275,6 +275,7 @@ export interface ProductionLotPoint {
   createdAt: string
   productName: string
   format: string
+  price?: number
   categoryName: string | null
   allocationCount: number
 }
@@ -441,6 +442,8 @@ export interface SaleDetailLine {
   /** Montant de cette ligne (quantité × prix). */
   amount: number
   customerName: string | null
+  /** Téléphone du client renseigné à l'établissement de la commande. */
+  customerPhone: string | null
   /** Caissière ayant encaissé (repli sur l'opérateur pour les ventes caisse). */
   cashier: string | null
 }
@@ -493,6 +496,16 @@ export interface ReportPayload {
   salesDetails: SaleDetailLine[]
   /** Nombre total de lignes de détail (avant plafond). */
   salesDetailsTotal: number
+  /** Ventes agrégées PAR FORMAT sur toute la période (sans plafond), triées par montant. */
+  salesByFormat?: SalesFormatRow[]
+}
+
+/** Une ligne d'agrégation « ventes par format » (1kg, 2kg, 5kg…). */
+export interface SalesFormatRow {
+  format: string
+  quantity: number
+  revenue: number
+  orders: number
 }
 
 /* ------------------------------------------------------------------ *

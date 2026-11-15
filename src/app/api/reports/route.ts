@@ -75,6 +75,7 @@ const orderSelect = {
   id: true,
   orderNumber: true,
   customerName: true,
+  customerPhone: true,
   status: true,
   paymentMethod: true,
   paymentStatus: true,
@@ -157,7 +158,7 @@ const lotSelect = {
   status: true,
   notes: true,
   createdAt: true,
-  variant: { select: { format: true, product: { select: { name: true, category: { select: { name: true } } } } } },
+  variant: { select: { format: true, price: true, product: { select: { name: true, category: { select: { name: true } } } } } },
   _count: { select: { allocations: true } },
 } as const
 
@@ -230,7 +231,10 @@ export async function GET(request: Request) {
 
     const now = new Date()
     const todayStart = startOfDay(now)
-    const { from: periodFrom, dayCount, label: periodLabel } = getPeriodRange(period, now, fromParam, toParam)
+    const { from: periodFrom, to: periodTo, dayCount, label: periodLabel } = getPeriodRange(period, now, fromParam, toParam)
+    // Sans borne de fin, une période personnalisée comptait aussi les commandes postérieures.
+    const periodEnd = new Date(periodTo)
+    periodEnd.setHours(23, 59, 59, 999)
 
     const sevenDaysAgo = new Date(todayStart)
     sevenDaysAgo.setDate(todayStart.getDate() - 6)
@@ -287,7 +291,7 @@ export async function GET(request: Request) {
         orderBy: { createdAt: "asc" },
       }),
       getPrisma().order.findMany({
-        where: { createdAt: { gte: periodFrom }, ...orderPosFilter },
+        where: { createdAt: { gte: periodFrom, lte: periodEnd }, ...orderPosFilter },
         select: orderSelect,
         orderBy: { createdAt: "asc" },
       }),
@@ -337,7 +341,7 @@ export async function GET(request: Request) {
         by: ["pointOfSaleId"],
         where: {
           AND: [
-            { createdAt: { gte: periodFrom }, status: { not: "CANCELLED" }, OR: [{ status: { in: [...REVENUE_STATUSES] } }, { paymentStatus: "PAID" }] },
+            { createdAt: { gte: periodFrom, lte: periodEnd }, status: { not: "CANCELLED" }, OR: [{ status: { in: [...REVENUE_STATUSES] } }, { paymentStatus: "PAID" }] },
             comparisonOrderFilter,
           ],
         },
@@ -656,9 +660,31 @@ export async function GET(request: Request) {
           quantity: i.quantity,
           amount: i.total,
           customerName: o.customerName,
+          customerPhone: o.customerPhone ?? null,
           cashier: o.cashier?.name ?? (o.source === "CAISSE" ? o.user?.name ?? null : null),
         })),
       )
+
+    // Ventes par format (1kg, 2kg, 5kg…) sur TOUS les ordres de la période —
+    // agrégation serveur dédiée, sans le plafond de 1000 lignes de salesDetails.
+    const salesByFormatMap = new Map<string, { format: string; quantity: number; revenue: number; orders: Set<string> }>()
+    for (const o of allOrders) {
+      if (o.status === "CANCELLED") continue
+      for (const i of o.items) {
+        const format = i.variant?.format ?? "-"
+        let entry = salesByFormatMap.get(format)
+        if (!entry) {
+          entry = { format, quantity: 0, revenue: 0, orders: new Set<string>() }
+          salesByFormatMap.set(format, entry)
+        }
+        entry.quantity += i.quantity
+        entry.revenue += i.total
+        entry.orders.add(o.orderNumber)
+      }
+    }
+    const salesByFormat = Array.from(salesByFormatMap.values())
+      .map((e) => ({ format: e.format, quantity: e.quantity, revenue: e.revenue, orders: e.orders.size }))
+      .sort((a, b) => b.revenue - a.revenue)
 
     return NextResponse.json({
       period,
@@ -705,7 +731,7 @@ export async function GET(request: Request) {
         id: l.id, lotNumber: l.lotNumber, initialQuantity: l.initialQuantity, remainingQuantity: l.remainingQuantity,
         productionDate: l.productionDate.toISOString(), expiryDate: l.expiryDate?.toISOString() ?? null,
         status: l.status, notes: l.notes, createdAt: l.createdAt.toISOString(),
-        productName: l.variant.product.name, format: l.variant.format,
+        productName: l.variant.product.name, format: l.variant.format, price: l.variant.price,
         categoryName: l.variant.product.category?.name ?? null,
         allocationCount: l._count.allocations,
       })),
@@ -719,6 +745,7 @@ export async function GET(request: Request) {
       recentMovements,
       salesDetails: salesDetailRows.slice(0, SALE_DETAIL_LIMIT),
       salesDetailsTotal: salesDetailRows.length,
+      salesByFormat,
       deliveries: deliveries.map((d) => ({ id: d.id, orderNumber: d.order?.orderNumber ?? "", customer: d.order?.customerName ?? "Client", status: d.status, address: d.address })),
     })
   } catch (error) {
