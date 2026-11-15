@@ -6,7 +6,7 @@ import {
   FileSpreadsheet, Package, RefreshCw, Search, ShoppingCart, TrendingUp, WalletCards,
 } from "lucide-react"
 import {
-  Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts"
 import type { TooltipValueType } from "recharts"
 import { formatPrice } from "@/lib/utils"
@@ -21,7 +21,7 @@ import {
   exportJourneePDF, exportJourneeExcel,
   exportGlobalPDF, exportGlobalExcel,
 } from "@/lib/report-export"
-import type { ReportPayload, JourneeReport, GlobalReport, OrdersReport } from "@/lib/report-types"
+import type { ReportPayload, JourneeReport, GlobalReport, OrdersReport, FicheProductionReport } from "@/lib/report-types"
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock-threshold"
 import { GlobalReportView } from "@/components/admin/global-report-view"
 import { OrdersReportView } from "@/components/admin/orders-report-view"
@@ -80,6 +80,10 @@ export default function RapportsPage() {
   const [ordersData, setOrdersData] = useState<OrdersReport | null>(null)
   const [ordersLoading, setOrdersLoading] = useState(false)
   const [ordersError, setOrdersError] = useState("")
+  // Onglet « Production » : fiches/programmes de production (jour/semaine/mois).
+  const [prodFichesData, setProdFichesData] = useState<FicheProductionReport | null>(null)
+  const [prodFichesLoading, setProdFichesLoading] = useState(false)
+  const [prodFichesError, setProdFichesError] = useState("")
   // Onglet « Ventes » : détail par article vendu (recherche + affichage étendu).
   const [salesDetailQuery, setSalesDetailQuery] = useState("")
   const [salesDetailsAll, setSalesDetailsAll] = useState(false)
@@ -248,6 +252,33 @@ export default function RapportsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, period, pos, fromDate, toDate])
 
+  const fetchProdFiches = async (signal?: AbortSignal) => {
+    try {
+      const params = periodParams(period, pos, fromDate, toDate)
+      const res = await fetch(`/api/reports/production-fiches?${params}`, { signal })
+      if (!res.ok) throw new Error("Impossible de charger le rapport des fiches de production")
+      setProdFichesData(await res.json())
+      setProdFichesError("")
+    } catch (err) {
+      if (!signal?.aborted) setProdFichesError(err instanceof Error ? err.message : "Erreur")
+    } finally {
+      if (!signal?.aborted) setProdFichesLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (tab !== "production") return
+    if (customPeriodIncomplete) return
+    const controller = new AbortController()
+    const init = async () => {
+      setProdFichesLoading(true)
+      await fetchProdFiches(controller.signal)
+    }
+    void init()
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, period, pos, fromDate, toDate])
+
   const s = data?.summary
   // Colonnes de stock par point de vente, quand le rapport couvre tous les points de vente.
   const posColumns = pos === "all" && (data?.pointsOfSale.length ?? 0) > 1 ? data!.pointsOfSale : []
@@ -255,13 +286,13 @@ export default function RapportsPage() {
   const exportPDF = () => {
     if (tab === "global") { if (globalData) exportGlobalPDF(globalData); return }
     if (tab === "journee") { if (dayData) exportJourneePDF(dayData); return }
+    if (tab === "production") { if (prodFichesData) exportProductionPDF(data, prodFichesData); return }
     if (!data) return
     switch (tab) {
       case "ventes": exportVentesPDF(data); break
       case "stocks": exportStocksPDF(data); break
       case "appro": exportApproPDF(data); break
       case "reservations": exportReservationsPDF(data); break
-      case "production": exportProductionPDF(data); break
       case "caisse": exportCaissePDF(data); break
       case "lots": exportLotsPDF(data); break
     }
@@ -270,13 +301,13 @@ export default function RapportsPage() {
   const exportExcel = () => {
     if (tab === "global") { if (globalData) exportGlobalExcel(globalData); return }
     if (tab === "journee") { if (dayData) exportJourneeExcel(dayData); return }
+    if (tab === "production") { if (prodFichesData) exportProductionExcel(data, prodFichesData); return }
     if (!data) return
     switch (tab) {
       case "ventes": exportVentesExcel(data); break
       case "stocks": exportStocksExcel(data); break
       case "appro": exportApproExcel(data); break
       case "reservations": exportReservationsExcel(data); break
-      case "production": exportProductionExcel(data); break
       case "caisse": exportCaisseExcel(data); break
       case "lots": exportLotsExcel(data); break
     }
@@ -303,15 +334,15 @@ export default function RapportsPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Rapports</h1>
           <p className="mt-1 text-sm text-gray-500">Tableaux de bord detailles par domaine.</p>
         </div>
-        <button onClick={() => (tab === "journee" ? refreshDay() : tab === "global" ? fetchGlobal() : tab === "commandes" ? (customPeriodIncomplete ? undefined : fetchOrders()) : load())} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50">
+        <button onClick={() => (tab === "journee" ? refreshDay() : tab === "global" ? fetchGlobal() : tab === "commandes" ? (customPeriodIncomplete ? undefined : fetchOrders()) : tab === "production" ? (customPeriodIncomplete ? undefined : fetchProdFiches()) : load())} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50">
           <RefreshCw className="h-4 w-4" /> Actualiser
         </button>
-        {!loading && tab !== "commandes" && (data || (tab === "global" && globalData)) && (
+        {!loading && tab !== "commandes" && (data || (tab === "global" && globalData) || (tab === "production" && prodFichesData)) && (
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={exportPDF} className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs sm:text-sm font-medium text-red-700 hover:bg-red-100 transition-colors">
+            <button onClick={exportPDF} disabled={tab === "production" && !prodFichesData} className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs sm:text-sm font-medium text-red-700 hover:bg-red-100 transition-colors disabled:opacity-50">
               <Download className="h-4 w-4" /> PDF
             </button>
-            <button onClick={exportExcel} className="inline-flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs sm:text-sm font-medium text-green-700 hover:bg-green-100 transition-colors">
+            <button onClick={exportExcel} disabled={tab === "production" && !prodFichesData} className="inline-flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs sm:text-sm font-medium text-green-700 hover:bg-green-100 transition-colors disabled:opacity-50">
               <FileSpreadsheet className="h-4 w-4" /> Excel
             </button>
           </div>
@@ -741,20 +772,84 @@ export default function RapportsPage() {
 
           {tab === "production" && (
             <div className="space-y-4 sm:space-y-6">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Total produit ({data?.periodLabel ?? "Mois"})</p><p className="mt-1 text-lg font-bold text-gray-900">{data?.productionSummary?.totalProduced ?? 0}</p></div>
-                <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Ordres</p><p className="mt-1 text-lg font-bold text-gray-900">{data?.productionSummary?.productionCount ?? 0}</p></div>
-                <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Entrees stock</p><p className="mt-1 text-lg font-bold text-blue-800">{data?.productionSummary?.totalIn ?? 0}</p></div>
-                <div className="rounded-xl border border-red-200 bg-red-50/50 p-4"><p className="text-xs font-medium text-red-700">Pertes</p><p className="mt-1 text-lg font-bold text-red-800">{data?.productionSummary?.totalLoss ?? 0}</p></div>
+              {customPeriodIncomplete ? (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-8 text-center text-xs sm:text-sm text-gray-500">Choisissez les dates de debut et de fin.</div>
+              ) : prodFichesError ? (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{prodFichesError}</div>
+              ) : !prodFichesData || prodFichesLoading ? (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-8 text-center text-xs sm:text-sm text-gray-500">Chargement des fiches de production...</div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Fiches</p><p className="mt-1 text-lg font-bold text-gray-900">{prodFichesData.summary.fiches}</p><p className="text-xs text-gray-500">{prodFichesData.summary.daysWithFiche} jour(s) / {prodFichesData.summary.daysInPeriod}</p></div>
+                    <div className="rounded-xl border border-green-200 bg-green-50/50 p-4"><p className="text-xs font-medium text-green-700">Conforme</p><p className="mt-1 text-lg font-bold text-green-800">{prodFichesData.summary.conform}</p></div>
+                    <div className="rounded-xl border border-red-200 bg-red-50/50 p-4"><p className="text-xs font-medium text-red-700">Rejete</p><p className="mt-1 text-lg font-bold text-red-800">{prodFichesData.summary.rejected}</p></div>
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Total produit</p><p className="mt-1 text-lg font-bold text-blue-800">{prodFichesData.summary.produced}</p></div>
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Produits / lots</p><p className="mt-1 text-lg font-bold text-gray-900">{prodFichesData.summary.lots}</p></div>
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Periode</p><p className="mt-1 text-sm font-bold text-gray-900">{prodFichesData.periodLabel}</p></div>
+                  </div>
+
+                  <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                    <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Evolution production (fiches) / jour</h2>
+                    <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={prodFichesData.byDay}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Legend /><Bar dataKey="conform" name="Conforme" fill="#0f766e" radius={[4, 4, 0, 0]} /><Bar dataKey="rejected" name="Rejete" fill="#ef4444" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  </section>
+
+                  {prodFichesData.byProduct.length > 0 && (
+                    <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                      <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Production par produit</h2>
+                      <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-xs sm:text-sm"><thead className="bg-gray-50/80"><tr><th className="px-2 py-2 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-gray-500">Produit</th><th className="px-2 py-2 sm:px-4 sm:py-2 text-right text-xs font-semibold uppercase text-gray-500">Lots</th><th className="px-2 py-2 sm:px-4 sm:py-2 text-right text-xs font-semibold uppercase text-gray-500">Produit</th><th className="px-2 py-2 sm:px-4 sm:py-2 text-right text-xs font-semibold uppercase text-gray-500">Rejete</th><th className="px-2 py-2 sm:px-4 sm:py-2 text-right text-xs font-semibold uppercase text-gray-500">Conforme</th></tr></thead><tbody className="divide-y divide-gray-100">{prodFichesData.byProduct.map((p) => <tr key={p.product}><td className="px-2 py-2 sm:px-4 sm:py-2 font-medium">{p.product}</td><td className="px-2 py-2 sm:px-4 sm:py-2 text-right">{p.lots}</td><td className="px-2 py-2 sm:px-4 sm:py-2 text-right">{p.produced}</td><td className="px-2 py-2 sm:px-4 sm:py-2 text-right text-red-700">{p.rejected}</td><td className="px-2 py-2 sm:px-4 sm:py-2 text-right font-semibold text-green-700">{p.conform}</td></tr>)}</tbody></table></div>
+                    </section>
+                  )}
+
+                  <section className="space-y-3 sm:space-y-4">
+                    <h2 className="text-xs sm:text-sm font-semibold text-gray-900">Programmes de production / jour</h2>
+                    {prodFichesData.programs.map((p) => (
+                      <div key={p.date} className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                          <div>
+                            <p className="font-semibold text-gray-900">{new Date(p.date).toLocaleDateString("fr-FR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</p>
+                            <p className="text-xs text-gray-500">{p.sheetNumber ? `Fiche ${p.sheetNumber}` : "Aucune fiche"}{p.status ? ` · ${p.status}` : ""}</p>
+                          </div>
+                          {p.sheetNumber ? (
+                            <div className="text-xs sm:text-sm text-gray-700"><span className="font-semibold text-green-700">Conforme {p.totals.conform}</span> · <span className="text-red-700">Rejete {p.totals.rejected}</span> · Produit {p.totals.produced}</div>
+                          ) : (
+                            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600">Jour sans fiche</span>
+                          )}
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs sm:text-sm">
+                          <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs font-semibold uppercase text-gray-500">Responsable</p><p className="mt-1 font-medium">{p.manager || "-"}</p><p className="text-gray-600">Controle qualite: {p.qualityControl || "-"}</p></div>
+                          <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs font-semibold uppercase text-gray-500">Equipe</p><p className="mt-1">{p.team.length ? p.team.join(", ") : (p.shifts || "-")}</p>{p.shifts && <p className="text-gray-600">Quart(s): {p.shifts}</p>}</div>
+                          <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs font-semibold uppercase text-gray-500">Consommables</p><p className="mt-1">Emballages: {p.consommables.emptyPackaging ?? "-"} · Eau: {p.consommables.waterM3 ?? "-"} m3</p><p>Elec.: {p.consommables.electricityKwh ?? "-"} kWh · Groupe: {p.consommables.generatorLiters ?? "-"} L</p><p className="text-gray-600">Arrets: {p.consommables.outageMinutes ?? "-"} min · Pannes: {p.consommables.machineDowntimeMinutes ?? "-"} min</p></div>
+                          <div className="rounded-lg bg-gray-50 p-3"><p className="text-xs font-semibold uppercase text-gray-500">Incidents / lots</p><p className="mt-1">{p.incidents || "Aucun incident"}</p><p className="text-gray-600">Lignes/lots: {p.totals.lines}</p></div>
+                        </div>
+                        {p.lines.length > 0 ? (
+                          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[720px] text-xs sm:text-sm"><thead className="bg-gray-50/80"><tr><th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Produit</th><th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Quart / Machine</th><th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Equipe</th><th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Produit</th><th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Rejete</th><th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Conforme</th><th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Qualite</th></tr></thead><tbody className="divide-y divide-gray-100">{p.lines.map((l, i) => <tr key={l.id || i}><td className="px-2 py-2"><p className="font-medium">{l.productName}</p><p className="text-xs text-gray-500">{l.productCode || "-"}{l.unit ? ` · ${l.unit}` : ""}</p></td><td className="px-2 py-2">{[l.shift, l.machine].filter(Boolean).join(" / ") || "-"}{(l.startTime || l.endTime) ? <p className="text-xs text-gray-500">{l.startTime || "?"} - {l.endTime || "?"}</p> : null}</td><td className="px-2 py-2">{l.operator || "-"}</td><td className="px-2 py-2 text-right">{l.producedQty}</td><td className="px-2 py-2 text-right text-red-700">{l.rejectedQty}</td><td className="px-2 py-2 text-right font-semibold text-green-700">{l.conformQty}</td><td className="px-2 py-2">{l.qualityStatus || "-"}{l.notes ? <p className="text-xs text-gray-500">{l.notes}</p> : null}</td></tr>)}</tbody></table></div>
+                        ) : (
+                          <p className="mt-3 text-xs sm:text-sm text-gray-500">Aucun lot/produit renseigne pour ce jour.</p>
+                        )}
+                      </div>
+                    ))}
+                  </section>
+                </>
+              )}
+
+              <div className="space-y-4 sm:space-y-6 pt-2 border-t border-gray-200">
+                <h2 className="text-sm font-semibold text-gray-900">Mouvements de stock (production)</h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Total produit ({data?.periodLabel ?? "Mois"})</p><p className="mt-1 text-lg font-bold text-gray-900">{data?.productionSummary?.totalProduced ?? 0}</p></div>
+                  <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Ordres</p><p className="mt-1 text-lg font-bold text-gray-900">{data?.productionSummary?.productionCount ?? 0}</p></div>
+                  <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Entrees stock</p><p className="mt-1 text-lg font-bold text-blue-800">{data?.productionSummary?.totalIn ?? 0}</p></div>
+                  <div className="rounded-xl border border-red-200 bg-red-50/50 p-4"><p className="text-xs font-medium text-red-700">Pertes</p><p className="mt-1 text-lg font-bold text-red-800">{data?.productionSummary?.totalLoss ?? 0}</p></div>
+                </div>
+                <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                  <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Production stock / jour</h2>
+                  <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.productionByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="quantity" fill="#0f766e" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                </section>
+                <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                  <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Derniers mouvements production</h2>
+                  <div className="space-y-2 max-h-80 overflow-y-auto">{(data?.productionMovements ?? []).map((m) => <div key={m.id} className="flex items-center justify-between rounded-lg bg-gray-50 px-2 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm"><div className="min-w-0"><p className="truncate font-medium">{m.productName} ({m.format})</p><p className="text-xs text-gray-500">{m.reason || "-"}</p></div><div className="flex items-center gap-2 sm:gap-3"><span className="font-bold">+{m.quantity}</span><span className="text-xs text-gray-500">{new Date(m.createdAt).toLocaleDateString("fr-FR")}</span></div></div>)}</div>
+                </section>
               </div>
-              <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
-                <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Production / jour</h2>
-                <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.productionByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="quantity" fill="#0f766e" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
-              </section>
-              <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
-                <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Dernieres productions</h2>
-                <div className="space-y-2 max-h-80 overflow-y-auto">{(data?.productionMovements ?? []).map((m) => <div key={m.id} className="flex items-center justify-between rounded-lg bg-gray-50 px-2 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm"><div className="min-w-0"><p className="truncate font-medium">{m.productName} ({m.format})</p><p className="text-xs text-gray-500">{m.reason || "-"}</p></div><div className="flex items-center gap-2 sm:gap-3"><span className="font-bold">+{m.quantity}</span><span className="text-xs text-gray-500">{new Date(m.createdAt).toLocaleDateString("fr-FR")}</span></div></div>)}</div>
-              </section>
             </div>
           )}
 

@@ -180,6 +180,85 @@ export interface ProductionDayPoint {
   quantity: number
 }
 
+export interface FicheProductionLineDetail {
+  id?: string
+  productName: string
+  productCode: string
+  shift: string | null
+  machine: string | null
+  startTime: string | null
+  endTime: string | null
+  producedQty: number
+  rejectedQty: number
+  conformQty: number
+  unit: string
+  operator: string | null
+  qualityStatus: string | null
+  notes: string | null
+}
+
+export interface FicheProductionProgram {
+  date: string
+  hasFiche?: boolean
+  sheetNumber: string | null
+  manager: string | null
+  qualityControl: string | null
+  shifts: string | null
+  status: string | null
+  incidents: string | null
+  consommables: {
+    emptyPackaging: number | null
+    waterM3: number | null
+    electricityKwh: number | null
+    generatorLiters: number | null
+    outageMinutes: number | null
+    machineDowntimeMinutes: number | null
+  }
+  team: string[]
+  lines: FicheProductionLineDetail[]
+  totals: { produced: number; rejected: number; conform: number; lines: number }
+}
+
+export interface FicheProductionProductPoint {
+  product: string
+  produced: number
+  rejected: number
+  conform: number
+  lots: number
+}
+
+export interface FicheProductionDayPoint {
+  name: string
+  date: string
+  produced: number
+  rejected: number
+  conform: number
+  hasFiche: boolean
+  sheetNumber: string | null
+}
+
+export interface FicheProductionSummary {
+  fiches: number
+  daysWithFiche: number
+  daysInPeriod: number
+  produced: number
+  rejected: number
+  conform: number
+  lots: number
+}
+
+export interface FicheProductionReport {
+  period: string
+  periodLabel: string
+  from: string
+  to: string
+  generatedAt: string
+  summary: FicheProductionSummary
+  byProduct: FicheProductionProductPoint[]
+  byDay: FicheProductionDayPoint[]
+  programs: FicheProductionProgram[]
+}
+
 export interface ProductionLotPoint {
   id: string
   lotNumber: string
@@ -296,6 +375,53 @@ export interface JourneeReport {
     totalGap: number
   }
   orders: JourneeOrder[]
+}
+
+// ─── RAPPORT COMPLET DES COMMANDES ────────────────────────────
+
+export interface OrdersReportItem {
+  productName: string
+  format: string
+  quantity: number
+  unitPrice: number
+  amount: number
+}
+
+/** Une commande émise sur la période, annulée ou non. */
+export interface OrdersReportLine {
+  id: string
+  orderNumber: string
+  createdAt: string
+  customerName: string | null
+  customerPhone: string | null
+  /** WEB | OPERATOR | RESERVATION | CAISSE... */
+  source: string
+  pointOfSale: string | null
+  /** Auteur de la commande. */
+  operator: string | null
+  cashier: string | null
+  status: string
+  paymentMethod: string | null
+  paymentStatus: string
+  items: OrdersReportItem[]
+  subtotal: number
+  deliveryFee: number
+  discountAmount: number
+  total: number
+  deliveryMode: string | null
+  deliveryStatus: string | null
+  deliveryAgent: string | null
+  scheduledDate: string | null
+}
+
+export interface OrdersReport {
+  /** Premier et dernier jour de la période (AAAA-MM-JJ, heure de Brazzaville). */
+  from: string
+  to: string
+  label: string
+  generatedAt: string
+  selectedPos: { id: string; name: string } | null
+  orders: OrdersReportLine[]
 }
 
 /** Une ligne de vente détaillée : UN article vendu (produit + format) rattaché à sa commande. */

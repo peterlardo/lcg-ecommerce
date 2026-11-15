@@ -3,7 +3,7 @@ import autoTable from "jspdf-autotable"
 import * as XLSX from "xlsx"
 import { LOGO_BADGE_BASE64 } from "./logo-badge-base64"
 import { drawCoverPage } from "./pdf-cover"
-import type { ReportPayload, JourneeReport, GlobalReport, GlobalDetails, OrdersReport, OrdersReportLine } from "./report-types"
+import type { ReportPayload, JourneeReport, GlobalReport, GlobalDetails, OrdersReport, OrdersReportLine, FicheProductionReport } from "./report-types"
 import { orderItemsText, type OrdersBreakdownRow, type OrdersDayRow, type OrdersSummary } from "./orders-report"
 import {
   B2B_DOC_LBL,
@@ -551,69 +551,162 @@ export function exportReservationsExcel(data: ReservationsData) {
 
 // ─── PRODUCTION ───────────────────────────────────────────────
 
-export function exportProductionPDF(data: ProductionData) {
+export function exportProductionPDF(data: ProductionData | null | undefined, fiches?: FicheProductionReport | null) {
   const doc = createDoc()
-  addCoverPage(doc, "Rapport Production", REPORT_VERSION)
+  addCoverPage(doc, fiches ? `Rapport Production — ${fiches.periodLabel}` : "Rapport Production", REPORT_VERSION)
   doc.addPage()
   addPageHeader(doc, "Rapport Production")
   let y = 30
 
-  const ps = data.productionSummary
-  doc.setFontSize(13)
-  doc.setFont("helvetica", "bold")
-  doc.setTextColor(31, 79, 163)
-  doc.text("Resume", 14, y); y += 8
-  doc.setFontSize(10)
-  doc.setFont("helvetica", "normal")
-  doc.setTextColor(60, 60, 60)
-  doc.text("Total produit (30j): " + ps.totalProduced, 14, y); y += 6
-  doc.text("Ordres: " + ps.productionCount, 14, y); y += 6
-  doc.text("Entrees stock: " + ps.totalIn, 14, y); y += 6
-  doc.text("Pertes: " + ps.totalLoss, 14, y); y += 12
+  if (fiches) {
+    const fs = fiches.summary
+    doc.setFontSize(13)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(31, 79, 163)
+    doc.text("Fiches de production", 14, y); y += 8
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "normal")
+    doc.setTextColor(60, 60, 60)
+    doc.text(`Periode: ${fiches.periodLabel}`, 14, y); y += 6
+    doc.text(`Fiches/jours: ${fs.fiches} / ${fs.daysWithFiche} (sur ${fs.daysInPeriod} j)`, 14, y); y += 6
+    doc.text(`Conforme: ${fs.conform}  |  Rejete: ${fs.rejected}  |  Produit: ${fs.produced}`, 14, y); y += 6
+    doc.text(`Produits/lots: ${fs.lots}`, 14, y); y += 10
 
-  doc.setFontSize(13)
-  doc.setFont("helvetica", "bold")
-  doc.setTextColor(31, 79, 163)
-  doc.text("Production / jour", 14, y); y += 2
-  autoTable(doc, {
-    startY: y,
-    head: [["Jour", "Quantite produite"]],
-    body: data.productionByDay.filter((d) => d.quantity > 0).map((d) => [d.name, String(d.quantity)]),
-    styles: { fontSize: 9, textColor: [40, 40, 40] },
-    headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
-  })
-  y = (doc as AutoTableDoc).lastAutoTable.finalY + 10
+    if (fiches.byProduct.length > 0) {
+      doc.setFont("helvetica", "bold"); doc.setTextColor(31, 79, 163)
+      doc.text("Par produit", 14, y); y += 2
+      autoTable(doc, {
+        startY: y,
+        head: [["Produit", "Lots", "Produit", "Rejete", "Conforme"]],
+        body: fiches.byProduct.map((p) => [p.product, String(p.lots), String(p.produced), String(p.rejected), String(p.conform)]),
+        styles: { fontSize: 8, textColor: [40, 40, 40] },
+        headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+      })
+      y = (doc as AutoTableDoc).lastAutoTable.finalY + 8
+    }
 
-  doc.setFontSize(13)
-  doc.setFont("helvetica", "bold")
-  doc.setTextColor(31, 79, 163)
-  doc.text("Mouvements production", 14, y); y += 2
-  autoTable(doc, {
-    startY: y,
-    head: [["Date", "Produit", "Format", "Qte", "Raison"]],
-    body: data.productionMovements.map((m) => [
-      new Date(m.createdAt).toLocaleDateString("fr-FR"), m.productName, m.format, "+" + m.quantity, m.reason || "-",
-    ]),
-    styles: { fontSize: 8, textColor: [40, 40, 40] },
-    headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
-  })
+    doc.setFont("helvetica", "bold"); doc.setTextColor(31, 79, 163)
+    doc.text("Par jour", 14, y); y += 2
+    autoTable(doc, {
+      startY: y,
+      head: [["Jour", "Fiche", "Produit", "Rejete", "Conforme"]],
+      body: fiches.byDay.map((d) => [d.date, d.hasFiche ? (d.sheetNumber || "Oui") : "Aucune", String(d.produced), String(d.rejected), String(d.conform)]),
+      styles: { fontSize: 8, textColor: [40, 40, 40] },
+      headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+    })
+    y = (doc as AutoTableDoc).lastAutoTable.finalY + 8
+
+    for (const p of fiches.programs) {
+      if (y > 250) { doc.addPage(); addPageHeader(doc, "Rapport Production"); y = 30 }
+      doc.setFontSize(11); doc.setFont("helvetica", "bold"); doc.setTextColor(31, 79, 163)
+      doc.text(`Programme ${p.date} ${p.sheetNumber ? `(${p.sheetNumber})` : ""}`, 14, y); y += 6
+      doc.setFontSize(9); doc.setFont("helvetica", "normal"); doc.setTextColor(60, 60, 60)
+      doc.text(`Responsable: ${p.manager || "-"}  |  Controle qualite: ${p.qualityControl || "-"}  |  Statut: ${p.status}`, 14, y); y += 5
+      doc.text(`Equipe/quart: ${p.shifts || "-"}${p.team.length ? `  |  Equipe: ${p.team.join(", ")}` : ""}`, 14, y); y += 5
+      doc.text(`Consommables: emballages ${p.consommables.emptyPackaging ?? "-"}, eau ${p.consommables.waterM3 ?? "-"} m3, elec. ${p.consommables.electricityKwh ?? "-"} kWh, groupe ${p.consommables.generatorLiters ?? "-"} L`, 14, y); y += 5
+      if (p.incidents) { doc.text(`Incidents: ${p.incidents}`, 14, y); y += 5 }
+      if (p.lines.length > 0) {
+        autoTable(doc, {
+          startY: y,
+          head: [["Produit", "Code", "Equipe/Machine/Quart", "Produit", "Rejete", "Conforme", "Operateur"]],
+          body: p.lines.map((l) => [l.productName, l.productCode || "-", [l.machine, l.shift].filter(Boolean).join(" / ") || "-", String(l.producedQty), String(l.rejectedQty), String(l.conformQty), l.operator || "-"]),
+          styles: { fontSize: 7.5, textColor: [40, 40, 40] },
+          headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+        })
+        y = (doc as AutoTableDoc).lastAutoTable.finalY + 6
+      } else {
+        doc.text("Aucune fiche/lot renseigne pour ce jour.", 14, y); y += 6
+      }
+    }
+  }
+
+  if (data) {
+    if (y > 240) { doc.addPage(); addPageHeader(doc, "Rapport Production"); y = 30 }
+    const ps = data.productionSummary
+    doc.setFontSize(13)
+    doc.setFont("helvetica", "bold")
+    doc.setTextColor(31, 79, 163)
+    doc.text("Mouvements de stock (production)", 14, y); y += 8
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "normal")
+    doc.setTextColor(60, 60, 60)
+    doc.text("Total produit: " + ps.totalProduced, 14, y); y += 6
+    doc.text("Ordres: " + ps.productionCount, 14, y); y += 6
+    doc.text("Entrees stock: " + ps.totalIn, 14, y); y += 6
+    doc.text("Pertes: " + ps.totalLoss, 14, y); y += 10
+
+    if ((data.productionByDay ?? []).some((d) => d.quantity > 0)) {
+      doc.setFont("helvetica", "bold"); doc.setTextColor(31, 79, 163)
+      doc.text("Production stock / jour", 14, y); y += 2
+      autoTable(doc, {
+        startY: y,
+        head: [["Jour", "Quantite produite"]],
+        body: data.productionByDay.filter((d) => d.quantity > 0).map((d) => [d.name, String(d.quantity)]),
+        styles: { fontSize: 9, textColor: [40, 40, 40] },
+        headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+      })
+      y = (doc as AutoTableDoc).lastAutoTable.finalY + 8
+    }
+
+    if ((data.productionMovements ?? []).length > 0) {
+      doc.setFont("helvetica", "bold"); doc.setTextColor(31, 79, 163)
+      doc.text("Derniers mouvements production", 14, y); y += 2
+      autoTable(doc, {
+        startY: y,
+        head: [["Date", "Produit", "Format", "Qte", "Raison"]],
+        body: data.productionMovements.map((m) => [
+          new Date(m.createdAt).toLocaleDateString("fr-FR"), m.productName, m.format, "+" + m.quantity, m.reason || "-",
+        ]),
+        styles: { fontSize: 8, textColor: [40, 40, 40] },
+        headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+      })
+    }
+  }
 
   finalizePDF(doc, "Rapport Production", "rapport-production-" + todayShort() + ".pdf")
 }
 
-export function exportProductionExcel(data: ProductionData) {
+export function exportProductionExcel(data: ProductionData | null | undefined, fiches?: FicheProductionReport | null) {
   const wb = XLSX.utils.book_new()
-  const ps = data.productionSummary
-  const summary: (string | number)[][] = [["Indicateur", "Valeur"], ["Total produit", ps.totalProduced], ["Ordres", ps.productionCount], ["Entrees stock", ps.totalIn], ["Pertes", ps.totalLoss]]
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Resume")
-  const daily: (string | number)[][] = [["Jour", "Quantite"], ...data.productionByDay.map((d) => [d.name, d.quantity])]
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(daily), "Par jour")
-  const mvts: (string | number)[][] = [["Date", "Produit", "Format", "Qte", "Raison"], ...data.productionMovements.map((m) => [new Date(m.createdAt).toLocaleDateString("fr-FR"), m.productName, m.format, m.quantity, m.reason || ""])]
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mvts), "Mouvements")
+
+  if (fiches) {
+    const fs = fiches.summary
+    const resume: (string | number)[][] = [
+      ["Indicateur", "Valeur"],
+      ["Periode", fiches.periodLabel],
+      ["Fiches", fs.fiches],
+      ["Jours avec fiche", fs.daysWithFiche],
+      ["Jours de la periode", fs.daysInPeriod],
+      ["Produit (fiches)", fs.produced],
+      ["Rejete", fs.rejected],
+      ["Conforme", fs.conform],
+      ["Produits/lots", fs.lots],
+    ]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Fiches resume")
+    const parJour: (string | number)[][] = [["Jour", "Date", "Fiche", "Produit", "Rejete", "Conforme"], ...fiches.byDay.map((d) => [d.name, d.date, d.hasFiche ? (d.sheetNumber || "Oui") : "Aucune", d.produced, d.rejected, d.conform])]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(parJour), "Fiches par jour")
+    const parProduit: (string | number)[][] = [["Produit", "Lots", "Produit", "Rejete", "Conforme"], ...fiches.byProduct.map((p) => [p.product, p.lots, p.produced, p.rejected, p.conform])]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(parProduit), "Fiches produits")
+    const prog: (string | number)[][] = [["Date", "Fiche", "Responsable", "Controle qualite", "Equipe/quart", "Equipe derivee", "Emballages vides", "Eau m3", "Elec. kWh", "Groupe L", "Arret min", "Panne min", "Conforme", "Rejete", "Produit", "Incidents"],
+      ...fiches.programs.map((p) => [p.date, p.sheetNumber || "", p.manager || "", p.qualityControl || "", p.shifts || "", p.team.join(", "), p.consommables.emptyPackaging ?? "", p.consommables.waterM3 ?? "", p.consommables.electricityKwh ?? "", p.consommables.generatorLiters ?? "", p.consommables.outageMinutes ?? "", p.consommables.machineDowntimeMinutes ?? "", p.totals.conform, p.totals.rejected, p.totals.produced, p.incidents || ""])]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(prog), "Programmes")
+    const lignes: (string | number)[][] = [["Date", "Fiche", "Produit", "Code", "Quart", "Machine", "Heure debut", "Heure fin", "Produit", "Rejete", "Conforme", "Unite", "Operateur", "Qualite", "Notes"],
+      ...fiches.programs.flatMap((p) => p.lines.map((l) => [p.date, p.sheetNumber || "", l.productName, l.productCode || "", l.shift || "", l.machine || "", l.startTime || "", l.endTime || "", l.producedQty, l.rejectedQty, l.conformQty, l.unit || "", l.operator || "", l.qualityStatus || "", l.notes || ""]))]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lignes), "Lots et equipes")
+  }
+
+  if (data) {
+    const ps = data.productionSummary
+    const summary: (string | number)[][] = [["Indicateur", "Valeur"], ["Total produit (mouvements)", ps.totalProduced], ["Ordres", ps.productionCount], ["Entrees stock", ps.totalIn], ["Pertes", ps.totalLoss]]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), fiches ? "Stock resume" : "Resume")
+    const daily: (string | number)[][] = [["Jour", "Quantite"], ...data.productionByDay.map((d) => [d.name, d.quantity])]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(daily), fiches ? "Stock par jour" : "Par jour")
+    const mvts: (string | number)[][] = [["Date", "Produit", "Format", "Qte", "Raison"], ...data.productionMovements.map((m) => [new Date(m.createdAt).toLocaleDateString("fr-FR"), m.productName, m.format, m.quantity, m.reason || ""])]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mvts), fiches ? "Stock mouvements" : "Mouvements")
+  }
+
   XLSX.writeFile(wb, "rapport-production-" + todayShort() + ".xlsx")
 }
-
-// ─── CAISSE ───────────────────────────────────────────────────
 
 export function exportCaissePDF(data: CaisseData) {
   const doc = createDoc()

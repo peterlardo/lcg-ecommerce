@@ -16,6 +16,17 @@ export const PAYMENT_STATUS_LBL: Record<string, string> = {
   PARTIAL: "Partielle",
 }
 
+export const ORDER_STATUS_LBL: Record<string, string> = {
+  PENDING: "En attente",
+  SENT_TO_CASHIER: "Envoyée à la caisse",
+  CONFIRMED: "Confirmée",
+  PROCESSING: "En cours",
+  READY: "Prête",
+  OUT_FOR_DELIVERY: "En livraison",
+  DELIVERED: "Livrée",
+  CANCELLED: "Annulée",
+}
+
 export const SOURCE_LBL: Record<string, string> = {
   WEB: "Site web",
   OPERATOR: "Opérateur",
