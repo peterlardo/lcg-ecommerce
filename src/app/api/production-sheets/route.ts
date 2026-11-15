@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { getPrisma } from "@/lib/prisma"
 import { requireManagementAccess } from "@/lib/api-auth"
+import { parseISODate } from "@/lib/production-excel"
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -8,70 +9,64 @@ export async function GET(request: Request) {
   const forbidden = await requireManagementAccess(undefined, [["production"], "view"])
   if (forbidden) return forbidden
 
-  const prisma = await getPrisma()
+  const prisma = await getPrisma() as any
   const { searchParams } = new URL(request.url)
   const from = searchParams.get("from")
   const to = searchParams.get("to")
 
-  const where: { date?: { gte?: Date; lte?: Date } } = {}
+  const where: any = {}
   if (from && ISO_DATE.test(from)) {
-    where.date = { ...(where.date ?? {}), gte: new Date(`${from}T00:00:00.000Z`) }
+    const d = parseISODate(from)
+    if (d) where.date = { ...(where.date ?? {}), gte: d }
   }
   if (to && ISO_DATE.test(to)) {
-    where.date = { ...(where.date ?? {}), lte: new Date(`${to}T23:59:59.999Z`) }
+    const d = parseISODate(to)
+    if (d) { const e = new Date(d); e.setUTCHours(23,59,59,999); where.date = { ...(where.date ?? {}), lte: e } }
   }
 
-  const sheets = await prisma.productionSheet.findMany({
+  const days = await prisma.productionDaySheet.findMany({
     where,
     orderBy: { date: "desc" },
-    take: 200,
-    select: {
-      id: true,
-      date: true,
-      sheetNumber: true,
-      manager: true,
-      status: true,
-      _count: { select: { lines: true } },
-    },
+    take: 400,
+    include: { _count: { select: { entries: true } } },
   })
 
-  const withTotals = await Promise.all(
-    sheets.map(async (s) => {
-      const agg = await prisma.productionSheetLine.aggregate({
-        where: { sheetId: s.id },
-        _sum: { conformQty: true, rejectedQty: true },
-      })
-      return {
-        id: s.id,
-        date: s.date,
-        sheetNumber: s.sheetNumber,
-        manager: s.manager,
-        status: s.status,
-        lines: s._count.lines,
-        conformTotal: agg._sum.conformQty ?? 0,
-        rejectedTotal: agg._sum.rejectedQty ?? 0,
-      }
+  const withTotals = await Promise.all(days.map(async (s: any) => {
+    const agg = await prisma.productionRegisterEntry.aggregate({
+      where: { date: s.date },
+      _sum: { conformQty: true, rejectedQty: true, producedQty: true },
+      _count: { id: true },
     })
-  )
+    return {
+      id: s.id,
+      date: s.date,
+      sheetNumber: s.sheetNumber,
+      manager: s.manager,
+      status: s.status,
+      lines: agg._count?.id ?? s._count?.entries ?? 0,
+      conformTotal: agg._sum.conformQty ?? 0,
+      rejectedTotal: agg._sum.rejectedQty ?? 0,
+      producedTotal: agg._sum.producedQty ?? 0,
+    }
+  }))
 
-  const rangeSheetIds = withTotals.map((s) => s.id)
-  const lines = rangeSheetIds.length
-    ? await prisma.productionSheetLine.findMany({
-        where: { sheetId: { in: rangeSheetIds } },
-        select: { sheetId: true, productName: true, producedQty: true, rejectedQty: true, conformQty: true },
+  const dateList = days.map((s: any) => s.date)
+  const entries = dateList.length
+    ? await prisma.productionRegisterEntry.findMany({
+        where: { date: { in: dateList } },
+        select: { date: true, productName: true, producedQty: true, rejectedQty: true, conformQty: true },
       })
     : []
-  const sheetDateById = new Map(sheets.map((s) => [s.id, s.date]))
+
   const synthesisMap = new Map<string, { date: string; product: string; lots: number; produced: number; rejected: number; conform: number }>()
-  for (const l of lines) {
-    const d = sheetDateById.get(l.sheetId)
-    if (!d) continue
-    const key = `${d.toISOString().slice(0, 10)}|${l.productName}`
-    const entry = synthesisMap.get(key) ?? { date: d.toISOString().slice(0, 10), product: l.productName, lots: 0, produced: 0, rejected: 0, conform: 0 }
+  for (const l of entries) {
+    const dk = l.date.toISOString().slice(0, 10)
+    const key = `${dk}|${l.productName}`
+    const entry = synthesisMap.get(key) ?? { date: dk, product: l.productName, lots: 0, produced: 0, rejected: 0, conform: 0 }
     entry.lots += 1
-    entry.produced += l.producedQty
-    entry.rejected += l.rejectedQty
-    entry.conform += l.conformQty
+    entry.produced += l.producedQty || 0
+    entry.rejected += l.rejectedQty || 0
+    entry.conform += l.conformQty || 0
     synthesisMap.set(key, entry)
   }
 

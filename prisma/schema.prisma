@@ -73,7 +73,7 @@ model User {
   managedPointOfSales  PointOfSale[]        @relation("PointOfSaleManager")
   permissions          UserPermission[]
   producedLots         ProductionLot[]
-  productionSheets     ProductionSheet[]
+  productionDaySheets  ProductionDaySheet[]
   stockMovements       StockMovement[]
   openedCashSessions   CashSession[]
   cashMovements        CashMovement[]      @relation("CashMovementCreator")
@@ -505,51 +505,62 @@ model ProductionParam {
   sortOrder      Int    @default(0)
 }
 
-model ProductionSheet {
-  id                       String   @id @default(cuid())
-  date                     DateTime @unique
-  sheetNumber              String   @unique
-  manager                  String?
-  qualityControl           String?
-  shifts                   String?
-  emptyPackaging           Int?
-  waterM3                  Float?
-  electricityKwh           Float?
-  generatorLiters          Float?
-  outageMinutes            Int?
-  machineDowntimeMinutes   Int?
-  incidents                String?
-  status                   String   @default("DRAFT")
-  createdById              String?
-  createdAt                DateTime @default(now())
-  updatedAt                DateTime @updatedAt
+model ProductionDaySheet {
+  id                     String   @id @default(cuid())
+  date                   DateTime @unique
+  sheetNumber            String   @unique
+  manager                String?
+  qualityControl         String?
+  shifts                 String?
+  emptyPackaging         Int?
+  waterM3                Float?
+  electricityKwh         Float?
+  generatorLiters        Float?
+  outageMinutes          Int?
+  machineDowntimeMinutes Int?
+  incidents              String?
+  status                 String   @default("SUBMITTED")
+  createdById            String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
-  createdBy User?                  @relation(fields: [createdById], references: [id])
-  lines     ProductionSheetLine[]
+  createdBy User?                    @relation(fields: [createdById], references: [id])
+  entries   ProductionRegisterEntry[]
+
+  @@index([createdAt])
 }
 
-model ProductionSheetLine {
-  id             String  @id @default(cuid())
-  sheetId        String
-  productName    String
-  productCode    String
-  shift          String?
-  machine        String?
-  startTime      String?
-  endTime        String?
-  producedQty    Int     @default(0)
-  rejectedQty    Int     @default(0)
-  conformQty     Int     @default(0)
-  unit           String  @default("Kg")
-  operator       String?
-  qualityStatus  String?
-  notes          String?
+model ProductionRegisterEntry {
+  id              String   @id @default(cuid())
+  date            DateTime
+  daySheetId      String?
+  shift           String?
+  productName     String
+  productCode     String
+  lotNumber       String   @unique
+  startTime       String?
+  endTime         String?
+  durationMinutes Int?
+  machine         String?
+  producedQty     Int      @default(0)
+  rejectedQty     Int      @default(0)
+  conformQty      Int      @default(0)
+  rejectionRate   Float    @default(0)
+  unit            String   @default("Kg")
+  operator        String?
+  qualityStatus   String?
+  observations    String?
+  isCancelled     Boolean  @default(false)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
-  sheet ProductionSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  daySheet ProductionDaySheet? @relation(fields: [daySheetId], references: [id], onDelete: SetNull)
 
-  @@index([sheetId])
+  @@index([date])
+  @@index([daySheetId])
+  @@index([productCode, date])
 }
-
 model Message {
   id        String   @id @default(cuid())
   nom       String
