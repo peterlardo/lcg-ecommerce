@@ -58,7 +58,7 @@ export default function PartenairesPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [activeFilter, setActiveFilter] = useState<"all" | "active" | "inactive">("all")
-  const [typeFilter, setTypeFilter] = useState<"all" | "B2B" | "B2C">("all")
+  const [typeFilter, setTypeFilter] = useState<"all" | "B2B" | "B2C" | "PARTNER">("all")
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selected, setSelected] = useState<PartnerClient | null>(null)
   const [form, setForm] = useState(emptyForm)
@@ -69,7 +69,7 @@ export default function PartenairesPage() {
 
   const loadPartners = useCallback(async () => {
     try {
-      const res = await fetch("/api/partenaires")
+      const res = await fetch("/api/partenaires?scope=all")
       if (!res.ok) {
         setError("Impossible de charger les partenaires.")
         return
@@ -131,7 +131,8 @@ export default function PartenairesPage() {
     return partners.filter((p) => {
       if (activeFilter === "active" && !p.isActive) return false
       if (activeFilter === "inactive" && p.isActive) return false
-      if (typeFilter !== "all" && p.type !== typeFilter) return false
+      if (typeFilter === "PARTNER" && !p.isPartner) return false
+      if (typeFilter !== "all" && typeFilter !== "PARTNER" && p.type !== typeFilter) return false
       if (!q) return true
       const hay = [p.name, p.companyName, p.tradeName, p.contactName, p.firstName, p.lastName, p.phone, p.email]
         .filter(Boolean)
@@ -237,6 +238,31 @@ export default function PartenairesPage() {
       await loadPartners()
       await loadDetail(selected.id)
       setToast(selected.isActive ? "Partenaire désactivé." : "Partenaire réactivé.")
+    } catch {
+      setError("Erreur réseau.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function promotePartner() {
+    if (!selected) return
+    setSaving(true)
+    setError("")
+    try {
+      const res = await fetch(`/api/partenaires/${selected.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isPartner: true }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => null)
+        setError(data?.error ?? "Erreur.")
+        return
+      }
+      await loadPartners()
+      await loadDetail(selected.id)
+      setToast("Statut partenaire activé.")
     } catch {
       setError("Erreur réseau.")
     } finally {
@@ -386,7 +412,7 @@ export default function PartenairesPage() {
           ))}
         </div>
         <div className="flex rounded-lg border border-gray-300 overflow-hidden">
-          {([["all", "Tous types"], ["B2B", "B2B"], ["B2C", "B2C"]] as const).map(([key, label]) => (
+          {([["all", "Tous"], ["B2B", "B2B"], ["B2C", "B2C"], ["PARTNER", "Partenaires"]] as const).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setTypeFilter(key)}
@@ -405,7 +431,7 @@ export default function PartenairesPage() {
               <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
             </div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-sm text-gray-500">Aucun client partenaire.</div>
+            <div className="p-6 text-sm text-gray-500">Aucun client (B2B ou partenaire).</div>
           ) : (
             filtered.map((p) => (
               <button
@@ -419,9 +445,12 @@ export default function PartenairesPage() {
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.type === "B2B" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>
                       {p.type}
                     </span>
+                    {p.isPartner && (
+                      <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-100 text-amber-700">Partenaire</span>
+                    )}
                   </div>
                   <div className="text-xs text-gray-500 truncate">
-                    {[p.companyName && p.companyName !== p.name ? p.companyName : null, p.phone, `Remise ${p.discountPercent}%`].filter(Boolean).join(" · ") || "—"}
+                    {[p.companyName && p.companyName !== p.name ? p.companyName : null, p.phone, p.isPartner ? `Remise ${p.discountPercent}%` : null].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </div>
                 <span className={"shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium " + (p.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600")}>
@@ -434,12 +463,15 @@ export default function PartenairesPage() {
 
         <div className="rounded-xl border border-gray-200 bg-white p-4">
           {!selected ? (
-            <div className="text-sm text-gray-500 py-8 text-center">Sélectionnez un client partenaire pour afficher sa fiche.</div>
+            <div className="text-sm text-gray-500 py-8 text-center">Sélectionnez un client pour afficher sa fiche.</div>
           ) : (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${form.type === "B2B" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>{form.type}</span>
-                <span className="text-xs text-gray-500">Client unifié (remise & prix spéciaux via ClientPrice)</span>
+                {selected.isPartner && (
+                  <span className="rounded-full px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">Partenaire</span>
+                )}
+                <span className="text-xs text-gray-500">Client unifié (remise &amp; prix spéciaux via ClientPrice)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -529,7 +561,12 @@ export default function PartenairesPage() {
                     {selected.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
                     {selected.isActive ? "Désactiver" : "Réactiver"}
                   </button>
-                  {canDelete && (
+                  {!selected.isPartner && (
+                    <button onClick={promotePartner} disabled={saving} className={btnSecondary}>
+                      <Handshake className="h-4 w-4" /> Activer le statut partenaire
+                    </button>
+                  )}
+                  {canDelete && selected.isPartner && (
                     <button onClick={removePartner} disabled={saving} className={btnDanger}>
                       <Trash2 className="h-4 w-4" /> Retirer le statut partenaire
                     </button>

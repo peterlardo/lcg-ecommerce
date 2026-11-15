@@ -41,7 +41,7 @@ export async function GET(_request: NextRequest, { params }: Ctx) {
 
   const { id } = await params
   const partner = await getPrisma().client.findFirst({
-    where: { id, isPartner: true },
+    where: { id, OR: [{ isPartner: true }, { type: "B2B" }] },
     select: PARTNER_SELECT,
   })
   if (!partner) return NextResponse.json({ error: "Partenaire introuvable" }, { status: 404 })
@@ -76,19 +76,22 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   }
   if (body.type === "B2B" || body.type === "B2C") data.type = body.type
   if (body.isActive !== undefined) data.isActive = Boolean(body.isActive)
+  if (body.isPartner !== undefined) data.isPartner = Boolean(body.isPartner)
   if (body.discountPercent !== undefined) {
     const pct = Number(body.discountPercent)
     if (!Number.isFinite(pct)) return NextResponse.json({ error: "Remise invalide." }, { status: 400 })
     data.discountPercent = Math.max(0, Math.min(100, Math.trunc(pct)))
   }
-  data.isPartner = true
 
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ error: "Aucune modification fournie" }, { status: 400 })
   }
 
   try {
-    const existing = await getPrisma().client.findFirst({ where: { id, isPartner: true }, select: { id: true } })
+    const existing = await getPrisma().client.findFirst({
+      where: { id, OR: [{ isPartner: true }, { type: "B2B" }] },
+      select: { id: true },
+    })
     if (!existing) return NextResponse.json({ error: "Partenaire introuvable" }, { status: 404 })
     const partner = await getPrisma().client.update({ where: { id }, data, select: PARTNER_SELECT })
     return NextResponse.json({ ...partner, name: clientDisplayName(partner) })

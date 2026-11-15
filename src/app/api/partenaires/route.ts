@@ -36,27 +36,31 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const q = (searchParams.get("q") ?? "").trim()
   const active = searchParams.get("active")
+  // scope=all : liste fusionnee (clients B2B + partenaires). Defaut = partenaires seuls
+  // (consomme par les selecteurs Ventes/Commandes).
+  const merged = searchParams.get("scope") === "all"
 
   try {
     const prisma = getPrisma()
+    const conditions: Record<string, unknown>[] = [
+      merged ? { OR: [{ type: "B2B" }, { isPartner: true }] } : { isPartner: true },
+    ]
+    if (active === "1") conditions.push({ isActive: true })
+    if (q) {
+      conditions.push({
+        OR: [
+          { companyName: { contains: q, mode: "insensitive" } },
+          { tradeName: { contains: q, mode: "insensitive" } },
+          { contactName: { contains: q, mode: "insensitive" } },
+          { firstName: { contains: q, mode: "insensitive" } },
+          { lastName: { contains: q, mode: "insensitive" } },
+          { email: { contains: q, mode: "insensitive" } },
+          { phone: { contains: q } },
+        ],
+      })
+    }
     const partners = await prisma.client.findMany({
-      where: {
-        isPartner: true,
-        ...(active === "1" ? { isActive: true } : {}),
-        ...(q
-          ? {
-              OR: [
-                { companyName: { contains: q, mode: "insensitive" } },
-                { tradeName: { contains: q, mode: "insensitive" } },
-                { contactName: { contains: q, mode: "insensitive" } },
-                { firstName: { contains: q, mode: "insensitive" } },
-                { lastName: { contains: q, mode: "insensitive" } },
-                { email: { contains: q, mode: "insensitive" } },
-                { phone: { contains: q } },
-              ],
-            }
-          : {}),
-      },
+      where: { AND: conditions },
       orderBy: [{ companyName: "asc" }, { tradeName: "asc" }, { contactName: "asc" }],
       select: partnerSelect,
     })
