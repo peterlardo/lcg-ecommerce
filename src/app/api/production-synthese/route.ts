@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server"
 import { getPrisma } from "@/lib/prisma"
 import { requireManagementAccess } from "@/lib/api-auth"
-import { ISO_DATE_RE, parseISODate } from "@/lib/production-excel"
+import { ISO_DATE_RE, parseISODate, dayLabelFr } from "@/lib/production-excel"
 
 export async function GET(request: Request) {
   const forbidden = await requireManagementAccess(undefined, [["production"], "view"])
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const daysMap = new Map<string, any>() // eslint-disable-line @typescript-eslint/no-explicit-any
   for (const e of entries as any[]) { // eslint-disable-line @typescript-eslint/no-explicit-any
     const d = e.date.toISOString().slice(0, 10)
-    if (!daysMap.has(d)) daysMap.set(d, { date: d, byProduct: {}, totalConform: 0, totalRejected: 0, lots: 0 })
+    if (!daysMap.has(d)) daysMap.set(d, { date: d, dayLabel: dayLabelFr(new Date(`${d}T00:00:00.000Z`)), byProduct: {}, totalConform: 0, totalRejected: 0, lots: 0 })
     const day = daysMap.get(d)
     day.lots += 1
     day.totalConform += e.conformQty || 0

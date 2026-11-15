@@ -17,7 +17,8 @@ const QUALITY = ["Conforme", "Non conforme", "À contrôler"]
 
 function todayISO() { return new Date().toISOString().slice(0, 10) }
 function minutesBetween(s?: string|null, e?: string|null){ if(!s||!e) return null; const [sh,sm]=s.split(":").map(Number); const [eh,em]=e.split(":").map(Number); if([sh,sm,eh,em].some(Number.isNaN)) return null; let d=eh*60+em-(sh*60+sm); if(d<0) d+=1440; return d }
-function fmtDur(m?: number|null){ if(m==null) return "-"; const h=Math.floor(m/60), mm=m%60; return h?`${h}h${String(mm).padStart(2,"0")}`:`${mm} min` }
+function fmtDur(m?: number|null){ if(m==null) return ""; const h=Math.floor(m/60), mm=m%60; return `${h}:${String(mm).padStart(2,"0")}` }
+function monthLabel(iso:string){ const d=new Date(`${iso.slice(0,7)}-01T00:00:00Z`); const s=new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"}).format(d); return s.charAt(0).toUpperCase()+s.slice(1) }
 
 export default function RegistreProductionPage() {
   const [date, setDate] = useState(todayISO())
@@ -92,13 +93,18 @@ export default function RegistreProductionPage() {
 
   const updateLocal = (id:string, patch: Partial<Entry>) => setEntries(prev=>prev.map(e=>e.id===id?{...e,...patch, conformQty: Math.max(0,(Number(patch.producedQty ?? e.producedQty)||0)-(Number(patch.rejectedQty ?? e.rejectedQty)||0))}:e))
   const totals = useMemo(()=>entries.reduce((a,e)=>({lots:a.lots+1,produced:a.produced+e.producedQty,rejected:a.rejected+e.rejectedQty,conform:a.conform+e.conformQty}),{lots:0,produced:0,rejected:0,conform:0}),[entries])
+  const rejectionRate = totals.produced ? `${Math.round((totals.rejected/totals.produced)*1000)/10} %` : "–"
+  const linesToCheck = entries.filter((e)=>!e.isCancelled && (e.qualityStatus==="À contrôler" || e.qualityStatus==="Non conforme" || e.rejectedQty>0)).length
+
+  const frDate = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`))
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Registre des lots</h1>
-          <p className="text-sm text-gray-500">Source de vérité (1 ligne = 1 lot). Le N° lot est généré automatiquement et ne se renumérote pas. Annulation = quantités à 0 + observation ANNULÉ.</p>
+          <p className="text-xs font-semibold text-blue-900">LA CONGOLAISE DES GLAÇONS – LCG</p>
+          <h1 className="text-2xl font-bold text-gray-900">REGISTRE DES LOTS DE PRODUCTION</h1>
+          <p className="text-sm text-gray-500">Une ligne par lot fabriqué — le numéro de lot se crée tout seul</p>
         </div>
         <div className="flex items-center gap-2">
           <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm" />
@@ -107,8 +113,24 @@ export default function RegistreProductionPage() {
       </div>
       {message && <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>}
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+      <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <div><span className="text-gray-500">Mois : </span><span className="font-medium">{monthLabel(date)}</span></div>
+          <div><span className="text-gray-500">Date sélectionnée : </span><span className="font-medium">{frDate}</span></div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="rounded-lg border border-gray-100 bg-gray-50 p-3"><div className="text-xs text-gray-500">Lots enregistrés</div><div className="text-lg font-semibold">{totals.lots || "0"}</div></div>
+          <div className="rounded-lg border border-gray-100 bg-gray-50 p-3"><div className="text-xs text-gray-500">Quantité produite</div><div className="text-lg font-semibold">{totals.produced || "–"}</div></div>
+          <div className="rounded-lg border border-gray-100 bg-gray-50 p-3"><div className="text-xs text-gray-500">Quantité rejetée</div><div className="text-lg font-semibold text-red-700">{totals.rejected || "–"}</div></div>
+          <div className="rounded-lg border border-gray-100 bg-gray-50 p-3"><div className="text-xs text-gray-500">Taux de rejet</div><div className="text-lg font-semibold">{rejectionRate}</div></div>
+          <div className="rounded-lg border border-gray-100 bg-gray-50 p-3"><div className="text-xs text-gray-500">Lignes à vérifier</div><div className="text-lg font-semibold text-amber-700">{linesToCheck}</div></div>
+        </div>
+        <p className="text-xs text-gray-500">Saisir la date, le poste, le produit, les heures, la machine, les quantités, l’opérateur et le contrôle qualité. Le N° de lot (D), la durée (G), la quantité conforme (K), le taux de rejet (L) et l’unité (M) se calculent seuls. Une heure de fin plus petite que l’heure de début est comptée sur le lendemain (poste de nuit).</p>
+      </section>
+
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-gray-900">Nouveau lot (registre)</h2>
+        <h2 className="text-sm font-semibold text-blue-900">Nouveau lot (registre)</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-sm"><span className="text-gray-600">Produit</span>
             <select className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={form.productCode} onChange={(e)=>{ const c=e.target.value; const p=params.find(x=>x.code===c); setForm({...form, productCode:c, unit:p?.unit||form.unit}) }}>
@@ -124,13 +146,14 @@ export default function RegistreProductionPage() {
           <label className="text-sm"><span className="text-gray-600">Qté produite</span><input type="number" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={form.producedQty} onChange={(e)=>setForm({...form, producedQty:Number(e.target.value)})} /></label>
           <label className="text-sm"><span className="text-gray-600">Qté rejetée</span><input type="number" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={form.rejectedQty} onChange={(e)=>setForm({...form, rejectedQty:Number(e.target.value)})} /></label>
           <label className="text-sm"><span className="text-gray-600">Opérateur</span><input className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={form.operator} onChange={(e)=>setForm({...form, operator:e.target.value})} /></label>
-          <label className="text-sm lg:col-span-3"><span className="text-gray-600">Observations</span><input className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={form.observations} onChange={(e)=>setForm({...form, observations:e.target.value})} /></label>
+          <label className="text-sm"><span className="text-gray-600">Unité</span><input className="mt-1 w-full rounded border border-gray-100 bg-gray-50 px-2 py-2 text-gray-600" value={formUnit} readOnly /></label>
+          <label className="text-sm lg:col-span-2"><span className="text-gray-600">Observations</span><input className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={form.observations} onChange={(e)=>setForm({...form, observations:e.target.value})} /></label>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
-          <span>N° lot: <strong>auto (L-AAMMJJ-CODE-NN)</strong></span>
-          <span>Durée: <strong>{fmtDur(durPreview)}</strong></span>
-          <span>Conforme: <strong className="text-green-700">{conformPreview}</strong></span>
-          <span>Taux rejet: <strong className={form.producedQty>0 && form.rejectedQty/form.producedQty>0.05?"text-red-700":""}>{form.producedQty>0?`${Math.round((form.rejectedQty/form.producedQty)*1000)/10} %`:"0 %"}</strong></span>
+          <span>N° de lot (auto): <strong>L-AAMMJJ-CODE-NN</strong></span>
+          <span>Durée: <strong>{fmtDur(durPreview) || "–"}</strong></span>
+          <span>Qté conforme: <strong className="text-green-700">{conformPreview}</strong></span>
+          <span>Taux de rejet: <strong className={form.producedQty>0 && form.rejectedQty/form.producedQty>0.05?"text-red-700":""}>{form.producedQty>0?`${Math.round((form.rejectedQty/form.producedQty)*1000)/10} %`:"0 %"}</strong></span>
         </div>
         <button onClick={create} disabled={creating || !form.productCode} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
           {creating?<Loader2 className="h-4 w-4 animate-spin"/>:<Plus className="h-4 w-4" />}Ajouter au registre
@@ -139,31 +162,40 @@ export default function RegistreProductionPage() {
 
       <section className="rounded-xl border border-gray-200 bg-white overflow-hidden">
         <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-          <h2 className="text-sm font-semibold text-gray-900">Lots du {date} ({entries.length})</h2>
+          <h2 className="text-sm font-semibold text-blue-900">Lots du {frDate} ({entries.length})</h2>
           <div className="text-xs text-gray-500">Produit: {totals.produced} · Rejeté: {totals.rejected} · Conforme: {totals.conform}</div>
         </div>
         {loading ? <div className="p-8 text-center text-sm text-gray-500">Chargement...</div> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1100px] text-xs sm:text-sm">
-              <thead className="bg-gray-50 text-left uppercase text-gray-500"><tr><th className="px-2 py-2">N° lot</th><th className="px-2 py-2">Produit</th><th className="px-2 py-2">Poste</th><th className="px-2 py-2">Début</th><th className="px-2 py-2">Fin</th><th className="px-2 py-2">Machine</th><th className="px-2 py-2 text-right">Produit</th><th className="px-2 py-2 text-right">Rejeté</th><th className="px-2 py-2 text-right">Conforme</th><th className="px-2 py-2">Qualité</th><th className="px-2 py-2">Observations</th><th className="px-2 py-2">Actions</th></tr></thead>
+            <table className="w-full min-w-[1250px] text-xs sm:text-sm">
+              <thead className="bg-blue-50 text-left uppercase text-gray-700"><tr><th className="px-2 py-2">Date</th><th className="px-2 py-2">Poste</th><th className="px-2 py-2">Produit</th><th className="px-2 py-2">N° de lot (auto)</th><th className="px-2 py-2">Heure début</th><th className="px-2 py-2">Heure fin</th><th className="px-2 py-2">Durée</th><th className="px-2 py-2">Ligne / machine</th><th className="px-2 py-2 text-right">Qté produite</th><th className="px-2 py-2 text-right">Qté rejetée</th><th className="px-2 py-2 text-right">Qté conforme</th><th className="px-2 py-2 text-right">Taux de rejet</th><th className="px-2 py-2">Unité</th><th className="px-2 py-2">Opérateur</th><th className="px-2 py-2">Contrôle qualité</th><th className="px-2 py-2">Observations</th><th className="px-2 py-2">Actions</th></tr></thead>
               <tbody className="divide-y divide-gray-100">
-                {entries.map((e)=> (
+                {entries.map((e)=> {
+                  const dur = minutesBetween(e.startTime, e.endTime) ?? e.durationMinutes
+                  const conform = Math.max(0, e.producedQty - e.rejectedQty)
+                  const rate = e.producedQty ? `${Math.round((e.rejectedQty / e.producedQty) * 1000) / 10} %` : ""
+                  return (
                   <tr key={e.id} className={e.isCancelled?"bg-red-50/40":""}>
-                    <td className="px-2 py-2 font-mono text-xs font-semibold whitespace-nowrap">{e.lotNumber}{e.isCancelled && <span className="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">ANNULÉ</span>}</td>
+                    <td className="px-2 py-2 whitespace-nowrap">{frDate}</td>
+                    <td className="px-2 py-2"><select className="rounded border border-gray-200 px-1 py-1" value={e.shift||""} onChange={(ev)=>updateLocal(e.id,{shift:ev.target.value})}>{SHIFTS.map(s=><option key={s}>{s}</option>)}</select></td>
                     <td className="px-2 py-2 whitespace-nowrap">{e.productName} <span className="text-gray-400">({e.productCode})</span></td>
-                    <td className="px-2 py-2">{e.shift||"-"}</td>
+                    <td className="px-2 py-2 font-mono text-xs font-semibold whitespace-nowrap">{e.lotNumber}{e.isCancelled && <span className="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">ANNULÉ</span>}</td>
                     <td className="px-2 py-2"><input type="time" className="w-24 rounded border border-gray-200 px-1 py-1" value={e.startTime||""} onChange={(ev)=>updateLocal(e.id,{startTime:ev.target.value})} /></td>
                     <td className="px-2 py-2"><input type="time" className="w-24 rounded border border-gray-200 px-1 py-1" value={e.endTime||""} onChange={(ev)=>updateLocal(e.id,{endTime:ev.target.value})} /></td>
-                    <td className="px-2 py-2">{e.machine||"-"}</td>
+                    <td className="px-2 py-2">{fmtDur(dur) || ""}</td>
+                    <td className="px-2 py-2"><select className="rounded border border-gray-200 px-1 py-1" value={e.machine||""} onChange={(ev)=>updateLocal(e.id,{machine:ev.target.value})}>{MACHINES.map(m=><option key={m}>{m}</option>)}</select></td>
                     <td className="px-2 py-2 text-right"><input type="number" className="w-20 rounded border border-gray-200 px-1 py-1 text-right" value={e.producedQty} onChange={(ev)=>updateLocal(e.id,{producedQty:Number(ev.target.value)})} /></td>
                     <td className="px-2 py-2 text-right"><input type="number" className="w-20 rounded border border-gray-200 px-1 py-1 text-right" value={e.rejectedQty} onChange={(ev)=>updateLocal(e.id,{rejectedQty:Number(ev.target.value)})} /></td>
-                    <td className="px-2 py-2 text-right font-semibold text-green-700">{Math.max(0,e.producedQty-e.rejectedQty)}</td>
+                    <td className="px-2 py-2 text-right font-semibold text-green-700">{conform}</td>
+                    <td className="px-2 py-2 text-right">{rate}</td>
+                    <td className="px-2 py-2">{e.unit}</td>
+                    <td className="px-2 py-2"><input className="w-28 rounded border border-gray-200 px-1 py-1" value={e.operator||""} onChange={(ev)=>updateLocal(e.id,{operator:ev.target.value})} /></td>
                     <td className="px-2 py-2"><select className="rounded border border-gray-200 px-1 py-1" value={e.qualityStatus||""} onChange={(ev)=>updateLocal(e.id,{qualityStatus:ev.target.value})}>{QUALITY.map(q=><option key={q}>{q}</option>)}</select></td>
                     <td className="px-2 py-2"><input className="w-44 rounded border border-gray-200 px-1 py-1" value={e.observations||""} onChange={(ev)=>updateLocal(e.id,{observations:ev.target.value})} /></td>
                     <td className="px-2 py-2 whitespace-nowrap"><div className="flex items-center gap-1"><button onClick={()=>saveEntry(e)} disabled={savingId===e.id} title="Enregistrer" className="rounded p-1.5 text-blue-700 hover:bg-blue-50 disabled:opacity-50">{savingId===e.id?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4" />}</button><button onClick={()=>cancelEntry(e)} disabled={savingId===e.id || e.isCancelled} title="Annuler le lot (qtés 0 + ANNULÉ)" className="rounded p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-40"><Ban className="h-4 w-4" /></button></div></td>
                   </tr>
-                ))}
-                {!entries.length && <tr><td colSpan={12} className="px-4 py-8 text-center text-gray-500">Aucun lot enregistré pour cette date. Ajoutez une ligne au registre.</td></tr>}
+                )})}
+                {!entries.length && <tr><td colSpan={17} className="px-4 py-8 text-center text-gray-500">Aucun lot enregistré pour cette date. Ajoutez une ligne au registre.</td></tr>}
               </tbody>
             </table>
           </div>
