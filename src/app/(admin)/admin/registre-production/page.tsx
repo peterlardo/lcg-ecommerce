@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Ban, Loader2, Plus, RefreshCw, Save } from "lucide-react"
+import { Ban, FileDown, Loader2, Plus, RefreshCw, Save } from "lucide-react"
+import { exportRegistreProductionPDF } from "@/lib/production-registre-pdf"
 
 type Param = { id: string; name: string; code: string; unit: string; weightKg: number; dailyObjective: number }
 type Entry = {
@@ -95,6 +96,7 @@ export default function RegistreProductionPage() {
   const totals = useMemo(()=>entries.reduce((a,e)=>({lots:a.lots+1,produced:a.produced+e.producedQty,rejected:a.rejected+e.rejectedQty,conform:a.conform+e.conformQty}),{lots:0,produced:0,rejected:0,conform:0}),[entries])
   const rejectionRate = totals.produced ? `${Math.round((totals.rejected/totals.produced)*1000)/10} %` : "–"
   const linesToCheck = entries.filter((e)=>!e.isCancelled && (e.qualityStatus==="À contrôler" || e.qualityStatus==="Non conforme" || e.rejectedQty>0)).length
+  const exportPdf = () => exportRegistreProductionPDF({ date, entries: entries.map((e)=>({ date, shift:e.shift, productName:e.productName, productCode:e.productCode, lotNumber:e.lotNumber, startTime:e.startTime, endTime:e.endTime, durationMinutes: minutesBetween(e.startTime,e.endTime) ?? e.durationMinutes, machine:e.machine, producedQty:e.producedQty, rejectedQty:e.rejectedQty, conformQty:Math.max(0,e.producedQty-e.rejectedQty), rejectionRate:e.producedQty?Math.round((e.rejectedQty/e.producedQty)*1000)/10:0, unit:e.unit, operator:e.operator, qualityStatus:e.qualityStatus, observations:e.observations, isCancelled:e.isCancelled })) })
 
   const frDate = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`))
 
@@ -109,6 +111,7 @@ export default function RegistreProductionPage() {
         <div className="flex items-center gap-2">
           <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm" />
           <button onClick={()=>setRefresh(n=>n+1)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" />Actualiser</button>
+          <button onClick={exportPdf} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"><FileDown className="h-4 w-4" />Exporter PDF</button>
         </div>
       </div>
       {message && <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>}

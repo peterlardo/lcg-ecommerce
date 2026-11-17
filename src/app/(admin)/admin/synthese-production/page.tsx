@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { BarChart3, Loader2 } from "lucide-react"
+import { BarChart3, FileDown, Loader2 } from "lucide-react"
+import { exportSyntheseProductionPDF } from "@/lib/production-synthese-pdf"
 
 interface Product { id: string; name: string; code: string; unit: string; dailyObjective: number; weightKg: number }
 interface DayRow { date: string; dayLabel?: string; byProduct: Record<string, number>; totalConform: number; totalRejected: number; lots: number }
@@ -61,6 +62,7 @@ export default function SyntheseProductionPage() {
         <div className="flex items-center gap-2">
           <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm" />
           <button onClick={() => setRefresh((n) => n + 1)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50"><BarChart3 className="h-4 w-4" />Actualiser</button>
+          <button onClick={() => exportSyntheseProductionPDF({ month, products, days, monthTotal: monthTotals, monthTotalsByProduct })} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"><FileDown className="h-4 w-4" />Exporter PDF</button>
         </div>
       </div>
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
