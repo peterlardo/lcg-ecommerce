@@ -3,7 +3,9 @@ import { NextResponse } from "next/server"
 import { getPrisma } from "@/lib/prisma"
 import { requireManagementAccess } from "@/lib/api-auth"
 import { auth } from "@/lib/auth"
-import { computeLineQty, daySheetNumberFor, durationMinutes, lotNumberFor, normalizeCode, parseISODate, strField, timeField, intField } from "@/lib/production-excel"
+import { daySheetNumberFor, normalizeCode, parseISODate, intField } from "@/lib/production-excel"
+import { createRegisterEntryTx, parseRegisterLine } from "@/lib/production-register"
+import { getOrCreateComptoir } from "@/lib/comptoir"
 
 export async function GET(request: Request) {
   const forbidden = await requireManagementAccess(undefined, [["production"], "view"])
@@ -31,54 +33,28 @@ export async function POST(request: Request) {
     const body = await request.json()
     const date = parseISODate(String(body?.date || ""))
     if (!date) return NextResponse.json({ error: "Date invalide" }, { status: 400 })
-    const code = normalizeCode(String(body?.productCode || ""))
-    const productName = strField(body?.productName, 120)
-    if (!code || !productName) return NextResponse.json({ error: "Produit/code requis" }, { status: 400 })
-
-    const startTime = timeField(body?.startTime)
-    const endTime = timeField(body?.endTime)
-    const dur = durationMinutes(startTime, endTime)
-    const produced = intField(body?.producedQty)
-    const rejectedIn = intField(body?.rejectedQty)
-    const cancelled = produced === 0 && rejectedIn === 0 && /annul/i.test(String(body?.observations || body?.qualityStatus || ""))
-    const rejected = cancelled ? 0 : Math.min(rejectedIn, produced)
-    const q = computeLineQty(produced, rejected)
+    // La page du registre n'envoie que le code produit : le nom vient des paramètres de production.
+    // (Sans cela, chaque ajout était refusé avec « Produit/code requis ».)
+    if (!body?.productName && body?.productCode) {
+      const param = await prisma.productionParam.findUnique({ where: { code: normalizeCode(String(body.productCode)) }, select: { name: true } })
+      if (param) body.productName = param.name
+    }
+    const line = parseRegisterLine(body)
+    if (!line) return NextResponse.json({ error: "Produit inconnu : choisissez un produit des paramètres de production." }, { status: 400 })
 
     const sheet = await prisma.productionDaySheet.upsert({
       where: { date },
       update: {},
       create: { date, sheetNumber: daySheetNumberFor(date), status: "SUBMITTED", createdById: session?.user?.id ?? null },
     })
+    const comptoir = await getOrCreateComptoir()
 
-    const entry = await prisma.$transaction(async (tx: any) => {
-      const same = await tx.productionRegisterEntry.findMany({ where: { date, productCode: code }, select: { lotNumber: true } })
-      let maxSeq = 0
-      for (const r of same) {
-        const m = String(r.lotNumber).match(/-(\d{2})$/); if (m) maxSeq = Math.max(maxSeq, Number(m[1]))
-      }
-      let seq = maxSeq + 1
-      for (let attempt = 0; attempt < 20; attempt++) {
-        const lotNumber = lotNumberFor(date, code, seq)
-        try {
-          return await tx.productionRegisterEntry.create({
-            data: {
-              date, daySheetId: sheet.id, shift: strField(body?.shift, 40), productName, productCode: code,
-              lotNumber, startTime, endTime, durationMinutes: dur, machine: strField(body?.machine, 120),
-              producedQty: q.produced, rejectedQty: q.rejected, conformQty: cancelled ? 0 : q.conform,
-              rejectionRate: cancelled ? 0 : q.rejectionRate, unit: strField(body?.unit, 20) || "Kg",
-              operator: strField(body?.operator, 150), qualityStatus: strField(body?.qualityStatus, 50),
-              observations: strField(body?.observations, 1000), isCancelled: cancelled, sortOrder: intField(body?.sortOrder),
-            },
-          })
-        } catch (e: any) {
-          if (e?.code === "P2002") { seq++; continue }
-          throw e
-        }
-      }
-      throw new Error("Impossible de générer un numéro de lot unique")
-    })
+    const { entry, stock } = await prisma.$transaction((tx: any) => createRegisterEntryTx(tx, {
+      date, daySheetId: sheet.id, line, sortOrder: intField(body?.sortOrder),
+      pointOfSaleId: comptoir.id, userId: session?.user?.id ?? null,
+    }), { timeout: 30000 })
 
-    return NextResponse.json({ entry }, { status: 201 })
+    return NextResponse.json({ entry, stock }, { status: 201 })
   } catch (error) {
     console.error("production-registre POST", error)
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })

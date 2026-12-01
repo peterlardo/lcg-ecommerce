@@ -74,6 +74,7 @@ model User {
   permissions          UserPermission[]
   producedLots         ProductionLot[]
   productionDaySheets  ProductionDaySheet[]
+  productionPrograms   ProductionProgram[]
   stockMovements       StockMovement[]
   openedCashSessions   CashSession[]
   cashMovements        CashMovement[]      @relation("CashMovementCreator")
@@ -239,6 +240,7 @@ model ProductVariant {
   b2bDocumentItems  B2bDocumentItem[]
   contractItems     B2bContractItem[]
   clientPrices      ClientPrice[]
+  productionParam   ProductionParam?
 }
 
 enum CouponType {
@@ -482,6 +484,7 @@ model ProductionLot {
   stockMovements    StockMovement[]
   allocations       LotAllocation[]
   orderItems        OrderItem[]
+  registerEntry     ProductionRegisterEntry?
 }
 
 model LotAllocation {
@@ -503,6 +506,10 @@ model ProductionParam {
   weightKg       Float  @default(0)
   dailyObjective Int    @default(0)
   sortOrder      Int    @default(0)
+  /// Format vendu correspondant : les quantités conformes du registre entrent en stock sur ce format.
+  variantId      String? @unique
+
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
 }
 
 model ProductionDaySheet {
@@ -552,14 +559,50 @@ model ProductionRegisterEntry {
   observations    String?
   isCancelled     Boolean  @default(false)
   sortOrder       Int      @default(0)
+  /// Lot de stock créé à partir de la quantité conforme (même numéro de lot).
+  stockLotId      String?  @unique
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   daySheet ProductionDaySheet? @relation(fields: [daySheetId], references: [id], onDelete: SetNull)
+  stockLot ProductionLot?      @relation(fields: [stockLotId], references: [id], onDelete: SetNull)
 
   @@index([date])
   @@index([daySheetId])
   @@index([productCode, date])
+}
+
+model ProductionProgram {
+  id          String   @id @default(cuid())
+  date        DateTime @unique
+  title       String?
+  notes       String?
+  status      String   @default("SUBMITTED")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User?                   @relation(fields: [createdById], references: [id])
+  lines     ProductionProgramLine[]
+
+  @@index([createdAt])
+}
+
+model ProductionProgramLine {
+  id           String   @id @default(cuid())
+  programId    String
+  productName  String
+  productCode  String
+  unit         String   @default("Kg")
+  plannedQty   Int      @default(0)
+  shift        String?
+  observations String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  program ProductionProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
 }
 model Message {
   id        String   @id @default(cuid())

@@ -41,6 +41,8 @@ interface LotTotals {
   produced: number
   activeLots: number
   activeRemaining: number
+  expiredLots?: number
+  expiredRemaining?: number
 }
 
 interface LotsPayload {
@@ -417,6 +419,12 @@ export default function ProductionPage() {
 
       {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 sm:px-4 sm:py-3 sm:text-sm">{error}</div>}
       {success && <div role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-700 sm:px-4 sm:py-3 sm:text-sm">{success}</div>}
+      {(lotsData?.totals?.expiredRemaining ?? 0) > 0 && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 sm:px-4 sm:py-3 sm:text-sm">
+          <span><strong>{lotsData?.totals?.expiredRemaining} unité(s) périmée(s)</strong> dans {lotsData?.totals?.expiredLots} lot(s) sont toujours comptées dans le stock. Retirez-les par une perte si elles ont été jetées, ou prolongez le lot si le produit est encore bon.</span>
+          <button type="button" onClick={() => setFilterStatus("EXPIRED")} className="shrink-0 rounded border border-red-300 bg-white px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100">Voir les lots périmés</button>
+        </div>
+      )}
       {warnings.map((w) => (
         <div key={w} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 sm:px-4 sm:py-3 sm:text-sm">{w}</div>
       ))}

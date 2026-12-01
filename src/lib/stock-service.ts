@@ -283,6 +283,10 @@ interface CreateProductionLocationParams {
   reference: string;
   notes: string;
   userId?: string | null;
+  /** Numéro imposé (lot du registre de production) ; sinon numéro LOT-AAAAMMJJ-XX-NNN. */
+  lotNumber?: string;
+  /** Date de fabrication du lot (registre) ; sinon maintenant. */
+  productionDate?: Date;
 }
 
 export async function createProductionForLocationTx(
@@ -296,10 +300,12 @@ export async function createProductionForLocationTx(
     reference,
     notes,
     userId,
+    lotNumber: forcedLotNumber,
+    productionDate,
   }: CreateProductionLocationParams,
 ) {
   // Create a production lot for traceability
-  const lotNumber = await generateLotNumberTx(tx, variantId);
+  const lotNumber = forcedLotNumber || (await generateLotNumberTx(tx, variantId));
 
   const lot = await tx.productionLot.create({
     data: {
@@ -307,9 +313,10 @@ export async function createProductionForLocationTx(
       variantId,
       initialQuantity: quantity,
       remainingQuantity: quantity,
-      productionDate: new Date(),
+      productionDate: productionDate ?? new Date(),
       status: "ACTIVE",
       notes: notes || reason,
+      createdById: userId ?? null,
     },
   });
 

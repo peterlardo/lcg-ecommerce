@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { NextResponse } from "next/server"
 import { getPrisma } from "@/lib/prisma"
 import { requireManagementAccess } from "@/lib/api-auth"
@@ -11,6 +11,7 @@ function aggregateByProduct(entries: any[], paramsList: any[]) {
     map.set(p.code, { code: p.code, name: p.name, unit: p.unit, weightKg: p.weightKg, objective: p.dailyObjective, lots: 0, produced: 0, rejected: 0, conform: 0, conformWeight: 0 })
   }
   for (const e of entries) {
+    if (e.isCancelled) continue // un lot annulé reste visible au détail mais ne compte pas dans les totaux
     const key = e.productCode || "?"
     const cur = map.get(key) || { code: key, name: e.productName || key, unit: e.unit || "", weightKg: 0, objective: 0, lots: 0, produced: 0, rejected: 0, conform: 0, conformWeight: 0 }
     cur.lots += 1
@@ -56,6 +57,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ date: s
     params: paramsList,
   })
 }
+
+// Pas de POST : la fiche du jour est un rapport du registre ; les lots se saisissent dans /admin/registre-production.
 
 export async function PUT(request: Request, { params }: { params: Promise<{ date: string }> }) {
   const forbidden = await requireManagementAccess(undefined, [["production"], "create"])

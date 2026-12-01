@@ -161,14 +161,14 @@ export function exportProductionSheetPDF(sheet: ProductionSheetView, params: Pro
     e.conform ? String(e.conform) : "",
     pct(e.rejected, e.produced),
     String(e.objective || ""),
-    e.objective ? (e.achievement != null ? `${e.achievement} %` : pct(e.conform, e.objective)) : "",
+    e.objective && e.lots ? (e.achievement != null ? `${e.achievement} %` : pct(e.conform, e.objective)) : "",
     asWeight((e.conformWeight != null ? e.conformWeight : e.conform * (e.weightKg || 0)) as number),
   ])
   const t1 = byProduct.reduce((a,e)=>({lots:a.lots+e.lots,produced:a.produced+e.produced,rejected:a.rejected+e.rejected,conform:a.conform+e.conform,conformWeight:a.conformWeight + ((e.conformWeight != null ? e.conformWeight : e.conform * (e.weightKg || 0)) as number)}),{lots:0,produced:0,rejected:0,conform:0,conformWeight:0})
   rows1.push(["", "Total de la journée", t1.lots ? String(t1.lots) : "–", t1.produced ? String(t1.produced) : "–", t1.rejected ? String(t1.rejected) : "–", t1.conform ? String(t1.conform) : "–", pct(t1.rejected,t1.produced), "", "", t1.conformWeight ? asWeight(t1.conformWeight) : "–"])
   autoTable(doc, {
     startY: y,
-    head: [["N°","Produit","Nb de lots","Produit","Rejeté","Conforme","Taux de rejet","Objectif","Réalisé","Poids conforme (kg)"]],
+    head: [["N°","Produit","Nb de lots","Qté produite","Rejeté","Conforme","Taux de rejet","Objectif","Réalisé","Poids conforme (kg)"]],
     body: rows1,
     theme:"grid",
     styles:{fontSize:7.5,cellPadding:1.4,lineColor:[200,200,200],textColor:[40,40,40]},
@@ -186,7 +186,7 @@ export function exportProductionSheetPDF(sheet: ProductionSheetView, params: Pro
     : [["", "", "Aucun lot enregistré pour cette date.", "", "", "", "", "", "", "", ""]]
   autoTable(doc, {
     startY: y,
-    head: [["N°","N° de lot","Produit","Poste","Début","Fin","Ligne","Produit","Rejeté","Conforme","Contrôle qualité"]],
+    head: [["N°","N° de lot","Produit","Poste","Début","Fin","Ligne","Qté produite","Rejeté","Conforme","Contrôle qualité"]],
     body: rows2,
     theme:"grid",
     styles:{fontSize:7,cellPadding:1.3,lineColor:[200,200,200],textColor:[40,40,40]},
@@ -225,6 +225,7 @@ export function exportProductionSheetPDF(sheet: ProductionSheetView, params: Pro
 
   if (y > 230) { doc.addPage(); y = 20 }
   const signers = ["Le chef de production", "Le contrôleur qualité", "Le magasinier (entrée en chambre froide)", "Visa du Directeur Général"]
+  const signerNames = [sheet.manager || "", sheet.qualityControl || "", "", ""]
   const colW = (w - 28) / 4
   doc.setDrawColor(120,120,120); doc.setLineWidth(0.3)
   signers.forEach((label,i)=>{
@@ -234,7 +235,7 @@ export function exportProductionSheetPDF(sheet: ProductionSheetView, params: Pro
     doc.text(labelLines, x + 1.5, y)
     const boxY = y + labelLines.length * 3.2 + 1
     doc.setFontSize(7); doc.setFont("helvetica","normal"); doc.setTextColor(70,70,70)
-    doc.text("Nom :", x + 1.5, boxY + 4)
+    doc.text(`Nom : ${signerNames[i]}`, x + 1.5, boxY + 4, { maxWidth: colW - 5 })
     doc.text("Signature :", x + 1.5, boxY + 10)
     doc.rect(x, boxY, colW - 2, 20)
   })

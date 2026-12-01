@@ -41,19 +41,23 @@ export async function GET(req: Request) {
   })
 
   // Totaux de l'écran : toujours sur l'ensemble des lots, quels que soient le filtre et la limite de la liste.
-  const [summary, allLots] = await Promise.all([
+  const [summary, allLots, expired] = await Promise.all([
     getPrisma().productionLot.aggregate({
       where: { status: "ACTIVE" },
       _sum: { remainingQuantity: true },
       _count: true,
     }),
     getPrisma().productionLot.aggregate({ _sum: { initialQuantity: true }, _count: true }),
+    // Lots périmés qui ont encore un reste : ce stock reste compté (choix du 2026-11-04), on le signale seulement.
+    getPrisma().productionLot.aggregate({ where: { status: "EXPIRED", remainingQuantity: { gt: 0 } }, _sum: { remainingQuantity: true }, _count: true }),
   ])
   const totals = {
     lots: allLots._count,
     produced: allLots._sum.initialQuantity ?? 0,
     activeLots: summary._count,
     activeRemaining: summary._sum.remainingQuantity ?? 0,
+    expiredLots: expired._count,
+    expiredRemaining: expired._sum.remainingQuantity ?? 0,
   }
 
   type LotWithAllocations = (typeof lots)[number] & {

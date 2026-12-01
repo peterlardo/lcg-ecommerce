@@ -4,12 +4,19 @@ import { useEffect, useMemo, useState } from "react"
 import { Ban, FileDown, Loader2, Plus, RefreshCw, Save } from "lucide-react"
 import { exportRegistreProductionPDF } from "@/lib/production-registre-pdf"
 
-type Param = { id: string; name: string; code: string; unit: string; weightKg: number; dailyObjective: number }
+type Param = { id: string; name: string; code: string; unit: string; weightKg: number; dailyObjective: number; variantId?: string | null }
 type Entry = {
   id: string; date: string; shift: string | null; productName: string; productCode: string; lotNumber: string;
   startTime: string | null; endTime: string | null; durationMinutes: number | null; machine: string | null;
   producedQty: number; rejectedQty: number; conformQty: number; rejectionRate: number; unit: string;
-  operator: string | null; qualityStatus: string | null; observations: string | null; isCancelled: boolean; sortOrder: number
+  operator: string | null; qualityStatus: string | null; observations: string | null; isCancelled: boolean; sortOrder: number;
+  stockLotId?: string | null
+}
+type StockPosting = { stocked: boolean; lotNumber?: string; reason?: string }
+
+function stockNote(lot: string, s?: StockPosting) {
+  if (!s) return ""
+  return s.stocked ? ` — entré en stock au Comptoir LCG (lot ${lot})` : ` — pas d’entrée en stock : ${s.reason}`
 }
 
 const SHIFTS = ["Matin", "Après-midi", "Nuit"]
@@ -68,7 +75,7 @@ export default function RegistreProductionPage() {
       const res = await fetch("/api/production-registre", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ date, ...form, unit: formUnit }) })
       const data = await res.json().catch(()=>({}))
       if(!res.ok) throw new Error(data.error||"Erreur de création")
-      setMessage(`Lot ${data.entry?.lotNumber || ""} ajouté au registre`)
+      setMessage(`Lot ${data.entry?.lotNumber || ""} ajouté au registre${stockNote(data.entry?.lotNumber || "", data.stock)}`)
       setForm((f)=>({ ...f, startTime:"", endTime:"", producedQty:0, rejectedQty:0, operator:"", observations:"", qualityStatus: QUALITY[0] }))
       setRefresh(n=>n+1)
     } catch(e){ setError(e instanceof Error?e.message:"Erreur de création") }
@@ -82,7 +89,7 @@ export default function RegistreProductionPage() {
       const data = await res.json().catch(()=>({}))
       if(!res.ok) throw new Error(data.error||"Erreur de sauvegarde")
       setEntries(prev=>prev.map(x=>x.id===e.id?data.entry:x))
-      setMessage(`Lot ${e.lotNumber} mis à jour`)
+      setMessage(`Lot ${e.lotNumber} mis à jour${!e.stockLotId && data.entry?.stockLotId ? stockNote(e.lotNumber, data.stock) : ""}`)
     } catch(err){ setError(err instanceof Error?err.message:"Erreur de sauvegarde") }
     finally { setSavingId(null) }
   }
@@ -152,6 +159,12 @@ export default function RegistreProductionPage() {
           <label className="text-sm"><span className="text-gray-600">Unité</span><input className="mt-1 w-full rounded border border-gray-100 bg-gray-50 px-2 py-2 text-gray-600" value={formUnit} readOnly /></label>
           <label className="text-sm lg:col-span-2"><span className="text-gray-600">Observations</span><input className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={form.observations} onChange={(e)=>setForm({...form, observations:e.target.value})} /></label>
         </div>
+        {selectedParam && !selectedParam.variantId && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">« {selectedParam.name} » n’est relié à aucun format vendu : le lot sera inscrit au registre mais n’entrera pas en stock. Reliez-le dans Paramètres production.</p>
+        )}
+        {selectedParam?.variantId && (
+          <p className="text-xs text-gray-500">Si le contrôle qualité est « Conforme », la quantité conforme entre automatiquement en stock au Comptoir LCG, sous le même numéro de lot.</p>
+        )}
         <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
           <span>N° de lot (auto): <strong>L-AAMMJJ-CODE-NN</strong></span>
           <span>Durée: <strong>{fmtDur(durPreview) || "–"}</strong></span>
@@ -177,25 +190,27 @@ export default function RegistreProductionPage() {
                   const dur = minutesBetween(e.startTime, e.endTime) ?? e.durationMinutes
                   const conform = Math.max(0, e.producedQty - e.rejectedQty)
                   const rate = e.producedQty ? `${Math.round((e.rejectedQty / e.producedQty) * 1000) / 10} %` : ""
+                  // Lot entré en stock : quantités, qualité et annulation figées (correction par ajustement de stock)
+                  const locked = !!e.stockLotId
                   return (
                   <tr key={e.id} className={e.isCancelled?"bg-red-50/40":""}>
                     <td className="px-2 py-2 whitespace-nowrap">{frDate}</td>
                     <td className="px-2 py-2"><select className="rounded border border-gray-200 px-1 py-1" value={e.shift||""} onChange={(ev)=>updateLocal(e.id,{shift:ev.target.value})}>{SHIFTS.map(s=><option key={s}>{s}</option>)}</select></td>
                     <td className="px-2 py-2 whitespace-nowrap">{e.productName} <span className="text-gray-400">({e.productCode})</span></td>
-                    <td className="px-2 py-2 font-mono text-xs font-semibold whitespace-nowrap">{e.lotNumber}{e.isCancelled && <span className="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">ANNULÉ</span>}</td>
+                    <td className="px-2 py-2 font-mono text-xs font-semibold whitespace-nowrap">{e.lotNumber}{e.isCancelled && <span className="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">ANNULÉ</span>}{locked && <span title="Quantité conforme entrée en stock au Comptoir LCG" className="ml-1 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-bold text-green-700">EN STOCK</span>}</td>
                     <td className="px-2 py-2"><input type="time" className="w-24 rounded border border-gray-200 px-1 py-1" value={e.startTime||""} onChange={(ev)=>updateLocal(e.id,{startTime:ev.target.value})} /></td>
                     <td className="px-2 py-2"><input type="time" className="w-24 rounded border border-gray-200 px-1 py-1" value={e.endTime||""} onChange={(ev)=>updateLocal(e.id,{endTime:ev.target.value})} /></td>
                     <td className="px-2 py-2">{fmtDur(dur) || ""}</td>
                     <td className="px-2 py-2"><select className="rounded border border-gray-200 px-1 py-1" value={e.machine||""} onChange={(ev)=>updateLocal(e.id,{machine:ev.target.value})}>{MACHINES.map(m=><option key={m}>{m}</option>)}</select></td>
-                    <td className="px-2 py-2 text-right"><input type="number" className="w-20 rounded border border-gray-200 px-1 py-1 text-right" value={e.producedQty} onChange={(ev)=>updateLocal(e.id,{producedQty:Number(ev.target.value)})} /></td>
-                    <td className="px-2 py-2 text-right"><input type="number" className="w-20 rounded border border-gray-200 px-1 py-1 text-right" value={e.rejectedQty} onChange={(ev)=>updateLocal(e.id,{rejectedQty:Number(ev.target.value)})} /></td>
+                    <td className="px-2 py-2 text-right"><input type="number" disabled={locked} className="w-20 rounded border border-gray-200 px-1 py-1 text-right disabled:bg-gray-50" value={e.producedQty} onChange={(ev)=>updateLocal(e.id,{producedQty:Number(ev.target.value)})} /></td>
+                    <td className="px-2 py-2 text-right"><input type="number" disabled={locked} className="w-20 rounded border border-gray-200 px-1 py-1 text-right disabled:bg-gray-50" value={e.rejectedQty} onChange={(ev)=>updateLocal(e.id,{rejectedQty:Number(ev.target.value)})} /></td>
                     <td className="px-2 py-2 text-right font-semibold text-green-700">{conform}</td>
                     <td className="px-2 py-2 text-right">{rate}</td>
                     <td className="px-2 py-2">{e.unit}</td>
                     <td className="px-2 py-2"><input className="w-28 rounded border border-gray-200 px-1 py-1" value={e.operator||""} onChange={(ev)=>updateLocal(e.id,{operator:ev.target.value})} /></td>
-                    <td className="px-2 py-2"><select className="rounded border border-gray-200 px-1 py-1" value={e.qualityStatus||""} onChange={(ev)=>updateLocal(e.id,{qualityStatus:ev.target.value})}>{QUALITY.map(q=><option key={q}>{q}</option>)}</select></td>
+                    <td className="px-2 py-2"><select disabled={locked} className="rounded border border-gray-200 px-1 py-1 disabled:bg-gray-50" value={e.qualityStatus||""} onChange={(ev)=>updateLocal(e.id,{qualityStatus:ev.target.value})}>{QUALITY.map(q=><option key={q}>{q}</option>)}</select></td>
                     <td className="px-2 py-2"><input className="w-44 rounded border border-gray-200 px-1 py-1" value={e.observations||""} onChange={(ev)=>updateLocal(e.id,{observations:ev.target.value})} /></td>
-                    <td className="px-2 py-2 whitespace-nowrap"><div className="flex items-center gap-1"><button onClick={()=>saveEntry(e)} disabled={savingId===e.id} title="Enregistrer" className="rounded p-1.5 text-blue-700 hover:bg-blue-50 disabled:opacity-50">{savingId===e.id?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4" />}</button><button onClick={()=>cancelEntry(e)} disabled={savingId===e.id || e.isCancelled} title="Annuler le lot (qtés 0 + ANNULÉ)" className="rounded p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-40"><Ban className="h-4 w-4" /></button></div></td>
+                    <td className="px-2 py-2 whitespace-nowrap"><div className="flex items-center gap-1"><button onClick={()=>saveEntry(e)} disabled={savingId===e.id} title="Enregistrer" className="rounded p-1.5 text-blue-700 hover:bg-blue-50 disabled:opacity-50">{savingId===e.id?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4" />}</button><button onClick={()=>cancelEntry(e)} disabled={savingId===e.id || e.isCancelled || locked} title={locked ? "Lot déjà en stock : faire un ajustement sur la page Stock" : "Annuler le lot (qtés 0 + ANNULÉ)"} className="rounded p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-40"><Ban className="h-4 w-4" /></button></div></td>
                   </tr>
                 )})}
                 {!entries.length && <tr><td colSpan={17} className="px-4 py-8 text-center text-gray-500">Aucun lot enregistré pour cette date. Ajoutez une ligne au registre.</td></tr>}
