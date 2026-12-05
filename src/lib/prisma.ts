@@ -1,4 +1,3 @@
-import { cache } from "react"
 import { PrismaClient } from "@prisma/client"
 import { PrismaNeon } from "@prisma/adapter-neon"
 import { neonConfig } from "@neondatabase/serverless"
@@ -71,11 +70,13 @@ function isNodeRuntime(): boolean {
 
 const nodeGlobal = globalThis as unknown as { lcgPrisma?: PrismaClient }
 
-export const getPrisma = isNodeRuntime()
-  ? () => {
-      if (!nodeGlobal.lcgPrisma) {
-        nodeGlobal.lcgPrisma = createNodeClient()
-      }
-      return nodeGlobal.lcgPrisma
-    }
-  : cache(() => createHyperdriveClient())
+// Singleton par isolate : `cache()` de React est un no-op hors rendu RSC
+// (pas de dispatcher dans un route handler), donc chaque appel de getPrisma()
+// créait un NOUVEAU PrismaClient + Pool pg (max 10) — /api/reports en fait 16
+// → ~156 Mo de heap → "Worker exceeded memory limit" (503 vide en prod).
+export const getPrisma = (): PrismaClient => {
+  if (!nodeGlobal.lcgPrisma) {
+    nodeGlobal.lcgPrisma = isNodeRuntime() ? createNodeClient() : createHyperdriveClient()
+  }
+  return nodeGlobal.lcgPrisma
+}
