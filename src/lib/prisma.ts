@@ -70,13 +70,36 @@ function isNodeRuntime(): boolean {
 
 const nodeGlobal = globalThis as unknown as { lcgPrisma?: PrismaClient }
 
-// Singleton par isolate : `cache()` de React est un no-op hors rendu RSC
-// (pas de dispatcher dans un route handler), donc chaque appel de getPrisma()
-// créait un NOUVEAU PrismaClient + Pool pg (max 10) — /api/reports en fait 16
-// → ~156 Mo de heap → "Worker exceeded memory limit" (503 vide en prod).
+// Workers : UN PrismaClient par requête (jamais par isolate, jamais par appel).
+//
+// Pourquoi pas un singleton global : le runtime I/O de workerd est lié à la
+// requête qui crée le socket — un pool réutilisé entre deux requêtes reçoit des
+// réponses "morte" et pend à jamais (« Worker's code had hung » → 500 vide).
+//
+// Pourquoi pas `cache()` de React : hors rendu RSC il n'y a pas de dispatcher,
+// c'est un no-op → chaque appel créait un NOUVEAU client (16 par /api/reports,
+// ~156 Mo de heap → 503 "Worker exceeded memory limit").
+//
+// OpenNext stocke le contexte Cloudflare dans un AsyncLocalStorage avec un
+// objet NEUF par requête (templates/init.js : `ALS.run({env,ctx,cf}, …)`) →
+// c'est la clé parfaite : client unique pendant toute la requête, puis
+// libéré (GC) dès que la requête se termine.
+const requestClients = new WeakMap<object, PrismaClient>()
+
 export const getPrisma = (): PrismaClient => {
-  if (!nodeGlobal.lcgPrisma) {
-    nodeGlobal.lcgPrisma = isNodeRuntime() ? createNodeClient() : createHyperdriveClient()
+  if (isNodeRuntime()) {
+    if (!nodeGlobal.lcgPrisma) {
+      nodeGlobal.lcgPrisma = createNodeClient()
+    }
+    return nodeGlobal.lcgPrisma
   }
-  return nodeGlobal.lcgPrisma
+  // getCloudflareContext() lève une erreur hors requête — comportement identique
+  // à l'ancien cache() qui appelait createHyperdriveClient() au premier miss.
+  const ctx = getCloudflareContext()
+  let client = requestClients.get(ctx)
+  if (!client) {
+    client = createHyperdriveClient()
+    requestClients.set(ctx, client)
+  }
+  return client
 }
