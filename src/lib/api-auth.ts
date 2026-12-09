@@ -31,7 +31,7 @@ export function isOperateurAccueil(role: string | undefined): boolean {
 
 /** Rôles qui voient TOUTES les commandes/ventes, sans isolation par vendeur ni
  *  par point de vente (comme ADMIN) : l'encadrement et la gestion de stock. */
-export const ALL_ORDERS_ROLES: Role[] = ["ADMIN", "STOCK_MANAGER", "DELIVERY_AGENT"]
+export const ALL_ORDERS_ROLES: Role[] = ["ADMIN", "STOCK_MANAGER", "DELIVERY_AGENT", "RESPONSABLE_COMMERCIAL"]
 
 /** true pour un rôle qui voit tout le parc de commandes/ventes (comme ADMIN). */
 export function seesAllOrders(role: string | undefined): boolean {

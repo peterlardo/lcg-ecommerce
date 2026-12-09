@@ -6,7 +6,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { formatPrice } from "@/lib/utils"
-import { canSeeModule, isCashierRole, isCommercialRole, moduleOfPath } from "@/lib/permissions"
+import { canSeeModule, isCashierRole, isCommercialManager, isCommercialRole, moduleOfPath } from "@/lib/permissions"
 import type { AppNotification } from "@/hooks/use-notifications"
 import type { PosModeOverride } from "@/hooks/use-pos-mode"
 import {
@@ -167,17 +167,23 @@ const commercialLinks: NavLink[] = [
 ]
 // à plat pour le menu du téléphone : un lien à sous-menu y est remplacé par ses sous-liens
 const commercialFlatLinks = commercialLinks.flatMap((link) => link.children ?? [link])
-// Pilotage des commerciaux : leur tableau de bord est le tableau de bord commercial (le leur), pas le général
-const commercialPilotageGroup = {
-  title: "Pilotage",
-  icon: LayoutDashboard,
-  links: [
-    { href: "/admin/commercial", label: "Tableau de bord", icon: LayoutDashboard },
-    { href: "/admin/rapports", label: "Rapports", icon: BarChart3 },
-  ],
-}
 // menu Commercial : le reste du module (le tableau de bord est dans Pilotage)
 const commercialModuleLinks = commercialFlatLinks.filter((link) => link.href !== "/admin/commercial")
+// Pilotage des commerciaux : tableau de bord commercial pour le terrain ; le RESPONSABLE_COMMERCIAL
+// arrive sur le tableau de bord général des ventes (/admin) et garde un lien vers le commercial.
+function commercialPilotageGroupFor(isManager: boolean) {
+  const links: NavLink[] = isManager
+    ? [
+        { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard },
+        { href: "/admin/commercial", label: "Tableau de bord commercial", icon: LayoutDashboard },
+        { href: "/admin/rapports", label: "Rapports", icon: BarChart3 },
+      ]
+    : [
+        { href: "/admin/commercial", label: "Tableau de bord", icon: LayoutDashboard },
+        { href: "/admin/rapports", label: "Rapports", icon: BarChart3 },
+      ]
+  return { title: "Pilotage", icon: LayoutDashboard, links }
+}
 // Menu Ventes des commerciaux : le menu général, sans l'élément « Ventes » (l'écran de caisse) — 2026-10-16
 const commercialVentesGroup = (() => {
   const group = navGroups.find((g) => g.title === "Ventes")!
@@ -185,14 +191,20 @@ const commercialVentesGroup = (() => {
   return { ...group, links: group.links.filter((link) => link.href !== "/admin/ventes" && link.href !== "/admin/clients-b2b") }
 })()
 // Menus des commerciaux dans la barre : Pilotage, Ventes, Commercial (« Nouveau client » est à part, en accès direct)
-const commercialBarGroups = [
-  commercialPilotageGroup,
-  commercialVentesGroup,
-  { title: "Commercial", icon: BriefcaseBusiness, links: commercialModuleLinks.filter((link) => link.href !== newClientLink.href) },
-]
+function commercialBarGroupsFor(isManager: boolean) {
+  return [
+    commercialPilotageGroupFor(isManager),
+    commercialVentesGroup,
+    { title: "Commercial", icon: BriefcaseBusiness, links: commercialModuleLinks.filter((link) => link.href !== newClientLink.href) },
+  ]
+}
 // menu du téléphone : les mêmes, « Nouveau client » compris dans le menu Commercial
-const commercialGroups = [commercialPilotageGroup, commercialVentesGroup, { title: "Commercial", icon: BriefcaseBusiness, links: commercialModuleLinks }]
-const commercialHrefs = new Set(commercialGroups.flatMap((group) => group.links.map((link) => link.href)))
+function commercialGroupsFor(isManager: boolean) {
+  return [commercialPilotageGroupFor(isManager), commercialVentesGroup, { title: "Commercial", icon: BriefcaseBusiness, links: commercialModuleLinks }]
+}
+function commercialHrefsFor(isManager: boolean) {
+  return new Set(commercialGroupsFor(isManager).flatMap((group) => group.links.map((link) => link.href)))
+}
 const SUBMENU_OFFSET = 100
 
 interface AdminTopNavProps {
@@ -233,9 +245,14 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
 
   // commerciaux et responsable commercial : menus Pilotage, Ventes, Commercial (demande du 2026-10-16)
   const isCommercial = isCommercialRole(session?.user?.role)
+  // Le RESPONSABLE_COMMERCIAL atterrit sur le tableau de bord général des ventes (2026-12-09).
+  const isCommercialManagerRole = isCommercialManager(session?.user?.role)
+  // Page d'accueil du logo : le général pour le responsable commercial, le commercial pour le terrain.
+  const homeHref = isCommercial && !isCommercialManagerRole ? "/admin/commercial" : "/admin"
   // Ils gardent, en plus, les écrans que l'administrateur leur a cochés expressément (livraisons, stock…) :
   // leurs menus suivent les leurs dans la barre.
   const granted = (module: string) => (session?.user?.permissions ?? []).some((p) => p.module === module && p.canView)
+  const commercialHrefs = commercialHrefsFor(isCommercialManagerRole)
   const commercialExtras = navGroups
     // ni Pilotage, ni Ventes : les leurs sont à part (sans l'écran de caisse), même si des cases sont cochées
     .filter((group) => group.title !== "Pilotage" && group.title !== "Ventes")
@@ -244,7 +261,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
       links: group.links.filter((link) => !commercialHrefs.has(link.href) && granted(moduleOfPath(link.href))),
     }))
     .filter((group) => group.links.length > 0)
-  const groups = isCommercial ? [...commercialGroups, ...commercialExtras] : navGroups
+  const groups = isCommercial ? [...commercialGroupsFor(isCommercialManagerRole), ...commercialExtras] : navGroups
   // « Nouveau client » en accès direct, en tête de la barre : c'est leur geste le plus fréquent sur le terrain.
   const topLinks = isCommercial ? [newClientLink] : []
   const topHrefs = isCommercial ? new Set([newClientLink.href]) : new Set<string>()
@@ -304,7 +321,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
 
   // Menus de la barre : ceux du menu général (ou, pour les commerciaux, Pilotage, Ventes, Commercial puis ceux
   // des écrans cochés en plus), limités aux écrans que l'utilisateur peut ouvrir.
-  const barGroups = (isCommercial ? [...commercialBarGroups, ...commercialExtras] : navGroups)
+  const barGroups = (isCommercial ? [...commercialBarGroupsFor(isCommercialManagerRole), ...commercialExtras] : navGroups)
     .map((group) => ({
       ...group,
       links: group.links.filter((link) => {
@@ -333,7 +350,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
   return (
     <header ref={navRef} className="sticky top-0 z-40 border-b border-[#123b82] bg-[#16489f] shadow-sm">
       <div className={posMode ? "flex flex-nowrap items-center gap-x-1.5 px-2 py-1.5 sm:gap-x-2 sm:px-3" : "flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1.5 px-2 pb-2 pt-10 sm:gap-x-4 sm:px-4"}>
-        <Link href={isCommercial ? "/admin/commercial" : "/admin"} className="flex shrink-0 items-center gap-2">
+        <Link href={homeHref} className="flex shrink-0 items-center gap-2">
           <Image
             src="/logo-lcg-white-hd.png"
             alt="LCG"

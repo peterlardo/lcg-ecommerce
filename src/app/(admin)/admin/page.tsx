@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { isCommercialRole } from "@/lib/permissions"
+import { isCommercialManager, isCommercialRole } from "@/lib/permissions"
 import { RECEIPT_METHOD_LABEL } from "@/lib/payment-methods"
 import {
   AlertCircle,
@@ -228,11 +228,12 @@ export default function DashboardPage() {
 
   const role = session?.user?.role
   const isAdmin = role === "ADMIN"
-  // Commerciaux et responsable commercial : leur tableau de bord est le tableau de bord commercial
-  // (leurs clients, devis, objectif, créances) — demande du 2026-10-16 ; on les y conduit.
+  // Commerciaux « terrain » : leur tableau de bord est le tableau de bord commercial (leurs clients,
+  // devis, objectif, créances) — demande du 2026-10-16 ; on les y conduit. Le RESPONSABLE_COMMERCIAL
+  // reste sur ce tableau de bord général des ventes (demande du 2026-12-09).
   const router = useRouter()
   useEffect(() => {
-    if (isCommercialRole(role)) router.replace("/admin/commercial")
+    if (isCommercialRole(role) && !isCommercialManager(role)) router.replace("/admin/commercial")
   }, [role, router])
   const userPermissions = session?.user?.permissions ?? []
   const visibleModules = isAdmin ? [] : userPermissions.filter((p) => p.canView).map((p) => p.module)
