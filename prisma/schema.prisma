@@ -60,6 +60,8 @@ model User {
   supervisesB2b Boolean   @default(false)
   // Nombre de connexions simultanées autorisées pour ce compte (défaut : 1 seule).
   sessionLimit  Int       @default(1)
+  // Opérateur d'un partenaire (rôle OPERATEUR_PARTENAIRE) : null pour tous les autres comptes
+  partnerId      String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -88,11 +90,14 @@ model User {
   loginLogs            LoginLog[]
   activityLogs         ActivityLog[]
   commercialTargets    CommercialTarget[]
+  partner              Client?             @relation("PartnerOperators", fields: [partnerId], references: [id], onDelete: SetNull)
 
   operationZone String?
   zoneLat       Float?
   zoneLng       Float?
   zoneRadiusKm  Float?  @default(10)
+
+  @@index([partnerId])
 }
 
 model RoleProfile {
@@ -690,6 +695,7 @@ model Client {
   b2bContracts B2bContract[]
   prices       ClientPrice[]
   orders       Order[]       @relation("ClientOrders")
+  operators    User[]        @relation("PartnerOperators")
 
   @@index([type])
   @@index([commercialId])

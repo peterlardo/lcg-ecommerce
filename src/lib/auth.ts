@@ -156,6 +156,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           image: user.image,
           role: user.role as Role,
           sessionId: deviceSession.sessionId,
+          partnerId: user.partnerId,
         }
       },
     }),
@@ -166,6 +167,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = user.role as Role
         token.id = user.id
         token.sessionId = (user as { sessionId?: string }).sessionId
+        token.partnerId = (user as { partnerId?: string | null }).partnerId ?? null
         token.permissions = await getPrisma().userPermission.findMany({ where: { userId: user.id as string }, select: { module: true, canView: true, canCreate: true, canEdit: true, canDelete: true } })
         token.authorAt = Date.now()
         return token
@@ -178,6 +180,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               updatedAt: true,
               role: true,
               isActive: true,
+              partnerId: true,
               deviceSessions: { where: { sessionId: token.sessionId ?? "" }, select: { id: true, isActive: true, lastActiveAt: true } },
             },
           })
@@ -190,6 +193,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const freshAt = fresh ? fresh.updatedAt.getTime() : null
           if (fresh && (!token.authorAt || freshAt !== token.authorAt)) {
             token.role = fresh.role as Role
+            token.partnerId = fresh.partnerId
             token.permissions = await getPrisma().userPermission.findMany({ where: { userId: token.id as string }, select: { module: true, canView: true, canCreate: true, canEdit: true, canDelete: true } })
             token.authorAt = freshAt
           }
@@ -205,6 +209,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.role = token.role as Role
         session.user.id = token.id as string
         session.user.sessionId = token.sessionId as string | undefined
+        session.user.partnerId = (token.partnerId as string | null) ?? null
         // le responsable commercial supervise tout le portefeuille B2B
         session.user.supervisesB2b = token.role === COMMERCIAL_MANAGER_ROLE
         session.user.permissions = (token.permissions || []) as { module: string; canView: boolean; canCreate: boolean; canEdit: boolean; canDelete: boolean }[]
