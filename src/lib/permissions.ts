@@ -12,7 +12,7 @@ export const PERMISSION_MODULES = [
   "stock", "etat-stock", "production", "lots", "tracabilite", "distribution", "livraisons",
   "points-de-vente", "produits", "promotions", "rapports",
   "clients", "clients-b2b", "partenaires", "nouveau-client", "zone-commerciale", "commercial", "creances", "encaissements", "b2b", "contrats",
-  "messages", "parametres", "controle-distant", "utilisateurs", "activite",
+  "messages", "parametres", "controle-distant", "utilisateurs", "activite", "commandes-partenaires",
 ] as const
 
 /** Profils de caisse : ils reçoivent les commandes et sont seuls à établir l'état de caisse. */
@@ -30,6 +30,7 @@ export const PERMISSION_MODULE_LABELS: Record<string, string> = {
   b2b: "Devis, bons et factures B2B", contrats: "Contrats et tarifs B2B",
   messages: "Messages", parametres: "Paramètres",
   "controle-distant": "Contrôle distant", utilisateurs: "Utilisateurs", activite: "Journal d'activité",
+  "commandes-partenaires": "Commandes partenaires",
 }
 
 /**
@@ -117,6 +118,13 @@ export function isStaffRole(role: string | null | undefined): boolean {
   return !!role && role !== "CUSTOMER" && role !== "DISABLED"
 }
 
+/** Opérateur partenaire : voit uniquement l'écran « Commandes partenaires », droits cochés ou non. */
+export const PARTNER_OPERATOR_ROLE = "OPERATEUR_PARTENAIRE"
+
+export function isPartnerOperator(role: string | null | undefined): boolean {
+  return role === PARTNER_OPERATOR_ROLE
+}
+
 /**
  * Modules d'exploitation (catalogue, stock, production) fermés aux profils de vente, même si la case est cochée
  * (demande du 2026-10-16). L'état de stock & caisse reste ouvert : la caisse y établit son état de caisse ;
@@ -164,6 +172,7 @@ export function hasPermission(user: PermissionUser, modules: string[], action: P
 export function canSeeModule(user: PermissionUser, module: string): boolean {
   const role = user?.role
   if (!isStaffRole(role)) return false
+  if (isPartnerOperator(role)) return module === "commandes-partenaires"
   if (role === "ADMIN") return true
   if (!moduleOpenTo(role, module)) return false
   // commerciaux et responsable commercial : Pilotage, Ventes et Commercial toujours au menu
