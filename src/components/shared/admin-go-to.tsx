@@ -63,14 +63,14 @@ export function AdminGoTo({ sections, compact = false }: { sections: NavSearchSe
         aria-label="Aller à une page"
         aria-haspopup="dialog"
         className={compact
-          ? "hidden rounded-full p-2.5 text-adm-muted transition-colors hover:bg-adm-head hover:text-adm-ink sm:inline-flex"
-          : "flex min-h-10 items-center gap-2 rounded-full bg-adm-head px-3.5 text-sm text-adm-muted transition-colors hover:text-adm-ink"}
+          ? "hidden rounded-full p-2.5 text-white/85 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex"
+          : "flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-3.5 text-sm text-white/85 transition-colors hover:bg-white/15 hover:text-white"}
       >
         <Search className="h-4 w-4 shrink-0" />
         {!compact && (
           <>
             <span className="hidden 2xl:inline">Aller à…</span>
-            <kbd suppressHydrationWarning className="hidden rounded-md border border-adm-line bg-white px-1.5 text-[11px] font-medium 2xl:inline">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
+            <kbd suppressHydrationWarning className="hidden rounded-md border border-white/25 bg-white/15 px-1.5 text-[11px] font-medium text-white/85 2xl:inline">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
           </>
         )}
       </button>
