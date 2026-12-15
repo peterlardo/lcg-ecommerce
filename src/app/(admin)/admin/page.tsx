@@ -17,7 +17,6 @@ import {
   CircleDollarSign,
   ClipboardList,
   Factory,
-  MapPin,
   Package,
   Plus,
   Search,
@@ -100,13 +99,6 @@ function formatSaleTime(iso: string): string {
     return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
   }
   return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })
-}
-
-const roleLabels: Record<string, string> = {
-  ADMIN: "Administrateur",
-  STOCK_MANAGER: "Gestionnaire de stock",
-  DELIVERY_AGENT: "Agent de livraison",
-  CUSTOMER: "Client",
 }
 
 const SALES_PER_PAGE = 6
@@ -240,8 +232,6 @@ export default function DashboardPage() {
     // Profil « PRODUCTION ET QUALITE » : son tableau de bord est le tableau de bord production.
     else if (isProductionRole(role)) router.replace("/admin/tableau-production")
   }, [role, router])
-  const userPermissions = session?.user?.permissions ?? []
-  const visibleModules = isAdmin ? [] : userPermissions.filter((p) => p.canView).map((p) => p.module)
 
   const summary = report?.summary
   // Articles du jour : détail par produit des articles vendus aujourd'hui
@@ -314,7 +304,7 @@ export default function DashboardPage() {
   // Situation complète du jour : ventes, commandes, articles, attente, livraisons
   const soldToday = summary?.todayOrdersDelivered ?? 0
   const stats: { label: string; value: string; detail: string; icon: typeof Clock; tone: string; href?: string; hrefLabel?: string }[] = [
-    { label: "Ventes du jour", value: formatPrice(summary?.todayRevenue ?? 0), detail: `Chiffre d'affaires de ${soldToday} commande${soldToday > 1 ? "s" : ""} payée${soldToday > 1 ? "s" : ""} ou livrée${soldToday > 1 ? "s" : ""}`, icon: CircleDollarSign, tone: "text-emerald-600 bg-emerald-100" },
+    { label: "Ventes du jour", value: formatPrice(summary?.todayRevenue ?? 0), detail: `Chiffre d'affaires de ${soldToday} commande${soldToday > 1 ? "s" : ""} payée${soldToday > 1 ? "s" : ""} ou livrée${soldToday > 1 ? "s" : ""}`, icon: CircleDollarSign, tone: "bg-lime-highlight text-adm-ink" },
     { label: "Commandes du jour", value: String(summary?.todayOrders ?? 0), detail: `${soldToday} vendue${soldToday > 1 ? "s" : ""} · ${summary?.todayWaiting ?? pendingOrders.length} en attente`, icon: ShoppingCart, tone: "text-adm-accent bg-primary/10" },
     { label: "Articles vendus", value: String(summary?.todayItems ?? 0), detail: `Payés ou livrés · hier : ${summary?.yesterdayItems ?? 0}`, icon: Boxes, tone: "text-green-600 bg-green-100" },
     { label: "Commandes en attente", value: String(pendingOrders.length), detail: pendingOrders.length > 0 ? "Du jour, à traiter" : "Aucune commande en attente aujourd'hui", icon: Clock, tone: "text-yellow-600 bg-yellow-100" },
@@ -377,37 +367,17 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="space-y-1">
-        <h3 className="-mt-[3px] text-2xl font-bold tracking-tight text-adm-ink sm:text-3xl">Bonjour, <span className="text-adm-accent">{session?.user?.name || "Administrateur"}</span></h3>
-        {!isAdmin && role && (
-          <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-adm-accent">
-            <MapPin className="h-3.5 w-3.5" />
-            {roleLabels[role] || role}
-            {visibleModules.length > 0 && <span className="text-adm-muted">· {visibleModules.length} module(s)</span>}
-          </div>
-        )}
-        <div className="mt-6 flex flex-col gap-2 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-xs text-adm-muted sm:text-sm">Vue d&apos;ensemble</p><h1 className="mt-1 text-xl font-bold text-adm-ink sm:text-2xl">Tableau de bord{!isAdmin ? " personnel" : ""}</h1></div>
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-adm-muted">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-              Auto-refresh 15s
-            </span>
-          </div>
-        </div>
-      </div>
-
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
-        {stats.map((stat) => {
+        {stats.map((stat, index) => {
           const Icon = stat.icon
           return (
-            <div key={stat.label} className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
-              <div className="flex items-start justify-between">
-                <div><p className="text-xs text-adm-muted sm:text-sm">{stat.label}</p><p className="mt-2 text-xl font-bold text-adm-ink sm:text-2xl">{stat.value}</p></div>
-                <div className={`flex h-9 w-9 items-center justify-center rounded-full sm:h-11 sm:w-11 ${stat.tone}`}><Icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
+            <div key={stat.label} className={`min-w-0 rounded-tile border border-adm-line p-3 shadow-card-soft sm:p-4 ${index === 0 ? "col-span-2 bg-linear-to-br from-adm-tile to-adm-soft sm:col-span-1" : "bg-adm-tile"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold leading-snug text-adm-muted">{stat.label}</p>
+                <div className={`grid size-8 shrink-0 place-items-center rounded-xl sm:size-10 ${stat.tone}`}><Icon className="size-4 sm:size-5" /></div>
               </div>
-              <p className="mt-3 text-xs text-adm-muted sm:mt-4">{stat.detail}</p>
+              <p className="mt-2 wrap-break-word font-display text-xl font-bold tracking-tight text-adm-ink tabular-nums sm:text-2xl">{stat.value}</p>
+              <p className="mt-2 text-xs text-adm-muted">{stat.detail}</p>
               {stat.href && (
                 <Link href={stat.href} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-2 py-2 text-center text-sm font-semibold leading-tight text-white shadow-sm hover:opacity-90">
                   <span>{stat.hrefLabel}</span>
