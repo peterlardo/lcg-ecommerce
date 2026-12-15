@@ -312,7 +312,7 @@ export default function DashboardPage() {
   const soldToday = summary?.todayOrdersDelivered ?? 0
   const stats: { label: string; value: string; detail: string; icon: typeof Clock; tone: string; href?: string; hrefLabel?: string }[] = [
     { label: "Ventes du jour", value: formatPrice(summary?.todayRevenue ?? 0), detail: `Chiffre d'affaires de ${soldToday} commande${soldToday > 1 ? "s" : ""} payée${soldToday > 1 ? "s" : ""} ou livrée${soldToday > 1 ? "s" : ""}`, icon: CircleDollarSign, tone: "text-emerald-600 bg-emerald-100" },
-    { label: "Commandes du jour", value: String(summary?.todayOrders ?? 0), detail: `${soldToday} vendue${soldToday > 1 ? "s" : ""} · ${summary?.todayWaiting ?? pendingOrders.length} en attente`, icon: ShoppingCart, tone: "text-primary bg-primary/10", href: todayOrdersHref, hrefLabel: "Voir les commandes" },
+    { label: "Commandes du jour", value: String(summary?.todayOrders ?? 0), detail: `${soldToday} vendue${soldToday > 1 ? "s" : ""} · ${summary?.todayWaiting ?? pendingOrders.length} en attente`, icon: ShoppingCart, tone: "text-adm-accent bg-primary/10", href: todayOrdersHref, hrefLabel: "Voir les commandes" },
     { label: "Articles vendus", value: String(summary?.todayItems ?? 0), detail: `Payés ou livrés · hier : ${summary?.yesterdayItems ?? 0}`, icon: Boxes, tone: "text-green-600 bg-green-100" },
     { label: "Commandes en attente", value: String(pendingOrders.length), detail: pendingOrders.length > 0 ? "Du jour, à traiter" : "Aucune commande en attente aujourd'hui", icon: Clock, tone: "text-yellow-600 bg-yellow-100" },
     { label: "Livraisons du jour", value: String(summary?.deliveredToday ?? 0), detail: `${summary?.todayInDelivery ?? 0} en cours de livraison`, icon: Truck, tone: "text-orange-600 bg-orange-100" },
@@ -375,18 +375,18 @@ export default function DashboardPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="space-y-1">
-        <h3 className="-mt-[3px] text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Bonjour, <span className="text-primary">{session?.user?.name || "Administrateur"}</span></h3>
+        <h3 className="-mt-[3px] text-2xl font-bold tracking-tight text-adm-ink sm:text-3xl">Bonjour, <span className="text-adm-accent">{session?.user?.name || "Administrateur"}</span></h3>
         {!isAdmin && role && (
-          <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-adm-accent">
             <MapPin className="h-3.5 w-3.5" />
             {roleLabels[role] || role}
-            {visibleModules.length > 0 && <span className="text-muted-foreground">· {visibleModules.length} module(s)</span>}
+            {visibleModules.length > 0 && <span className="text-adm-muted">· {visibleModules.length} module(s)</span>}
           </div>
         )}
         <div className="mt-6 flex flex-col gap-2 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-xs text-muted-foreground sm:text-sm">Vue d&apos;ensemble</p><h1 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">Tableau de bord{!isAdmin ? " personnel" : ""}</h1></div>
+          <div><p className="text-xs text-adm-muted sm:text-sm">Vue d&apos;ensemble</p><h1 className="mt-1 text-xl font-bold text-adm-ink sm:text-2xl">Tableau de bord{!isAdmin ? " personnel" : ""}</h1></div>
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+            <p className="text-sm text-adm-muted">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-700">
               <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
               Auto-refresh 15s
@@ -399,23 +399,23 @@ export default function DashboardPage() {
         {stats.map((stat) => {
           const Icon = stat.icon
           return (
-            <div key={stat.label} className="rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5">
+            <div key={stat.label} className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
               <div className="flex items-start justify-between">
-                <div><p className="text-xs text-muted-foreground sm:text-sm">{stat.label}</p><p className="mt-2 text-xl font-bold text-foreground sm:text-2xl">{stat.value}</p></div>
+                <div><p className="text-xs text-adm-muted sm:text-sm">{stat.label}</p><p className="mt-2 text-xl font-bold text-adm-ink sm:text-2xl">{stat.value}</p></div>
                 <div className={`flex h-9 w-9 items-center justify-center rounded-full sm:h-11 sm:w-11 ${stat.tone}`}><Icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
               </div>
-              <p className="mt-3 text-xs text-muted-foreground sm:mt-4">{stat.detail}</p>
+              <p className="mt-3 text-xs text-adm-muted sm:mt-4">{stat.detail}</p>
               {stat.href && (
-                <Link href={stat.href} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-2 py-2 text-center text-sm font-semibold leading-tight text-white shadow-sm hover:opacity-90">
+                <Link href={stat.href} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-2 py-2 text-center text-sm font-semibold leading-tight text-white shadow-sm hover:opacity-90">
                   <span>{stat.hrefLabel}</span>
                 </Link>
               )}
               {stat.label === "Articles vendus" && todayArticles.length > 0 && (
-                <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto border-t border-border pt-2">
+                <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto border-t border-adm-line pt-2">
                   {todayArticles.map((article) => (
                     <li key={article.name} className="flex items-baseline justify-between gap-2 text-xs">
-                      <span className="min-w-0 truncate text-muted-foreground" title={article.name}>{article.name}</span>
-                      <span className="shrink-0 font-semibold text-foreground">{article.quantity}</span>
+                      <span className="min-w-0 truncate text-adm-muted" title={article.name}>{article.name}</span>
+                      <span className="shrink-0 font-semibold text-adm-ink">{article.quantity}</span>
                     </li>
                   ))}
                 </ul>
@@ -431,13 +431,13 @@ export default function DashboardPage() {
         if (rows.length === 0) return null
         const total = rows.reduce((acc, r) => ({ sales: acc.sales + r.sales, items: acc.items + r.items, revenue: acc.revenue + r.revenue }), { sales: 0, items: 0, revenue: 0 })
         return (
-          <section className="rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5">
-            <h2 className="text-lg font-bold text-foreground sm:text-xl">Ventes du jour par caissière</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Ventes payées ou livrées aujourd&apos;hui, attribuées à la caissière qui les a encaissées</p>
+          <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
+            <h2 className="text-lg font-bold text-adm-ink sm:text-xl">Ventes du jour par caissière</h2>
+            <p className="mt-1 text-sm text-adm-muted">Ventes payées ou livrées aujourd&apos;hui, attribuées à la caissière qui les a encaissées</p>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-border text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <tr className="border-b border-adm-line text-xs font-semibold uppercase tracking-wide text-adm-muted">
                     <th className="py-2 pr-3">Caissière</th>
                     <th className="py-2 pr-3 text-right">Ventes</th>
                     <th className="py-2 pr-3 text-right">Articles</th>
@@ -449,13 +449,13 @@ export default function DashboardPage() {
                 <tbody className="divide-y divide-border">
                   {rows.map((r) => (
                     <tr key={r.id ?? "sans"}>
-                      <td className={`py-2.5 pr-3 font-semibold ${r.id ? "text-foreground" : "text-muted-foreground"}`}>{r.name}</td>
+                      <td className={`py-2.5 pr-3 font-semibold ${r.id ? "text-adm-ink" : "text-adm-muted"}`}>{r.name}</td>
                       <td className="py-2.5 pr-3 text-right">{r.sales}</td>
                       <td className="py-2.5 pr-3 text-right">{r.items}</td>
-                      <td className="py-2.5 pr-3 text-xs text-muted-foreground">
+                      <td className="py-2.5 pr-3 text-xs text-adm-muted">
                         {Object.entries(r.byMethod).map(([method, amount]) => `${method === "AUTRE" ? "Moyen non précisé" : RECEIPT_METHOD_LABEL[method] ?? method} ${formatPrice(amount)}`).join(" · ")}
                       </td>
-                      <td className="whitespace-nowrap py-2.5 pr-3 text-right text-base font-bold text-foreground">{formatPrice(r.revenue)}</td>
+                      <td className="whitespace-nowrap py-2.5 pr-3 text-right text-base font-bold text-adm-ink">{formatPrice(r.revenue)}</td>
                       <td className="py-2.5 text-right">
                         {r.id && (
                           <button
@@ -468,7 +468,7 @@ export default function DashboardPage() {
                               setSalesPage(1)
                               document.getElementById("dernieres-ventes")?.scrollIntoView({ behavior: "smooth", block: "start" })
                             }}
-                            className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg border border-primary/30 bg-primary/5 px-3 text-sm font-semibold text-primary hover:bg-primary/10"
+                            className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg border border-primary/30 bg-primary/5 px-3 text-sm font-semibold text-adm-accent hover:bg-primary/10"
                           >
                             Voir ses ventes <ArrowRight className="h-4 w-4" />
                           </button>
@@ -478,7 +478,7 @@ export default function DashboardPage() {
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-border font-bold text-foreground">
+                  <tr className="border-t-2 border-adm-line font-bold text-adm-ink">
                     <td className="py-2.5 pr-3">Total</td>
                     <td className="py-2.5 pr-3 text-right">{total.sales}</td>
                     <td className="py-2.5 pr-3 text-right">{total.items}</td>
@@ -494,7 +494,7 @@ export default function DashboardPage() {
       })()}
 
       {pendingOrders.length > 0 && (
-        <section className="rounded-xl border border-yellow-200 bg-yellow-50/50 p-3 shadow-card-soft sm:p-5">
+        <section className="rounded-tile border border-yellow-200 bg-yellow-50/50 p-3 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             {/* en-tête cliquable : la section est pliée par défaut */}
             <button
@@ -522,22 +522,22 @@ export default function DashboardPage() {
             {pendingOrders.slice(0, 6).map((order) => (
               <div key={order.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">
+                  <p className="truncate text-sm font-medium text-adm-ink">
                     {order.customerName || "Client"}
-                    <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{order.orderNumber}</span>
+                    <span className="ml-2 font-mono text-xs font-normal text-adm-muted">{order.orderNumber}</span>
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">{formatSaleTime(order.createdAt)} · {order.items.length} article{order.items.length > 1 ? "s" : ""}</p>
+                  <p className="truncate text-xs text-adm-muted">{formatSaleTime(order.createdAt)} · {order.items.length} article{order.items.length > 1 ? "s" : ""}</p>
                   {/* qui a créé la commande, et à quelle caissière elle a été transmise */}
                   {(order.userName || order.cashierName) && (
-                    <p className="truncate text-xs text-muted-foreground">
-                      {order.userName ? <>Créée par <span className="font-semibold text-foreground">{order.userName}</span></> : null}
-                      {order.cashierName ? <>{order.userName ? " · " : ""}transmise à <span className="font-semibold text-foreground">{order.cashierName}</span></> : null}
+                    <p className="truncate text-xs text-adm-muted">
+                      {order.userName ? <>Créée par <span className="font-semibold text-adm-ink">{order.userName}</span></> : null}
+                      {order.cashierName ? <>{order.userName ? " · " : ""}transmise à <span className="font-semibold text-adm-ink">{order.cashierName}</span></> : null}
                     </p>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">En attente</span>
-                  <span className="whitespace-nowrap text-sm font-semibold text-foreground">{formatPrice(order.total)}</span>
+                  <span className="whitespace-nowrap text-sm font-semibold text-adm-ink">{formatPrice(order.total)}</span>
                   {isAdmin && (
                     <button
                       type="button"
@@ -562,47 +562,47 @@ export default function DashboardPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <section id="dernieres-ventes" className="flex scroll-mt-24 flex-col rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5">
+        <section id="dernieres-ventes" className="flex scroll-mt-24 flex-col rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-foreground sm:text-xl">Dernières ventes</h2>
-              <p className="mt-1 text-xs text-muted-foreground">Clients, quantités et montants des dernières ventes</p>
+              <h2 className="text-lg font-bold text-adm-ink sm:text-xl">Dernières ventes</h2>
+              <p className="mt-1 text-xs text-adm-muted">Clients, quantités et montants des dernières ventes</p>
             </div>
-            <Link href="/admin/commandes" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:underline">Voir tout <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/admin/commandes" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-adm-accent hover:underline">Voir tout <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
           <div className="mt-3 flex flex-wrap items-end gap-2 sm:mt-4">
             <label htmlFor="sales-client" className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-[220px]">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Nom du client</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Nom du client</span>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted" aria-hidden="true" />
                 <input
                   id="sales-client"
                   type="text"
                   value={saleClient}
                   onChange={(e) => { setSaleClient(e.target.value); setSalesPage(1) }}
                   placeholder="Rechercher un client..."
-                  className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-adm-line bg-background pl-9 pr-3 text-sm text-adm-ink placeholder:text-adm-muted focus:border-primary focus:outline-none"
                 />
               </div>
             </label>
             <label htmlFor="sales-date" className="flex flex-col gap-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Date de la vente</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Date de la vente</span>
               <input
                 id="sales-date"
                 type="date"
                 value={saleDate}
                 onChange={(e) => { setSaleDate(e.target.value); setSalesPage(1) }}
-                className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="h-9 rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink focus:border-primary focus:outline-none"
               />
             </label>
             {isAdmin && (
               <label htmlFor="sales-user" className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-[200px]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Membre d&apos;équipe</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Membre d&apos;équipe</span>
                 <select
                   id="sales-user"
                   value={saleUserId}
                   onChange={(e) => { setSaleUserId(e.target.value); setSalesPage(1) }}
-                  className="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink focus:border-primary focus:outline-none"
                 >
                   <option value="">Tous les membres</option>
                   {memberOptions.map((u) => (
@@ -615,7 +615,7 @@ export default function DashboardPage() {
             {isSalesFiltered && (
               <button
                 onClick={() => { setSaleClient(""); setSaleDate(""); setSaleUserId(""); setSalesPage(1) }}
-                className="h-9 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                className="h-9 rounded-lg border border-adm-line bg-background px-3 text-xs font-medium text-adm-ink transition-colors hover:bg-adm-head"
               >
                 Réinitialiser
               </button>
@@ -635,24 +635,24 @@ export default function DashboardPage() {
               return (
                 <div key={order.id} className="flex items-center justify-between gap-3 py-2.5 sm:py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-sm font-medium text-adm-ink">
                       {order.customerName || "Client"}
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">{formatSaleTime(order.createdAt)}</span>
+                      <span className="ml-2 text-xs font-normal text-adm-muted">{formatSaleTime(order.createdAt)}</span>
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">{articles || order.orderNumber}</p>
+                    <p className="truncate text-xs text-adm-muted">{articles || order.orderNumber}</p>
                     {/* qui a encaissé la vente, et qui a créé la commande quand ce n'est pas la même personne */}
                     {(cashierOf(order) || order.userName) && (
-                      <p className="truncate text-xs text-muted-foreground">
-                        {cashierOf(order) ? <>Encaissée par <span className="font-semibold text-foreground">{cashierOf(order)}</span></> : null}
-                        {order.userName && order.userName !== cashierOf(order) ? <>{cashierOf(order) ? " · " : ""}Créée par <span className="font-semibold text-foreground">{order.userName}</span></> : null}
+                      <p className="truncate text-xs text-adm-muted">
+                        {cashierOf(order) ? <>Encaissée par <span className="font-semibold text-adm-ink">{cashierOf(order)}</span></> : null}
+                        {order.userName && order.userName !== cashierOf(order) ? <>{cashierOf(order) ? " · " : ""}Créée par <span className="font-semibold text-adm-ink">{order.userName}</span></> : null}
                       </p>
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                    <span className="rounded-full bg-muted px-2 py-0.5  font-semibold text-foreground sm:px-2.5 sm:py-1 ">
+                    <span className="rounded-full bg-adm-head px-2 py-0.5  font-semibold text-adm-ink sm:px-2.5 sm:py-1 ">
                       {quantity} article{quantity > 1 ? "s" : ""}
                     </span>
-                    <span className="whitespace-nowrap text-sm font-semibold text-foreground sm:text-base">{formatPrice(order.total)}</span>
+                    <span className="whitespace-nowrap text-sm font-semibold text-adm-ink sm:text-base">{formatPrice(order.total)}</span>
                     {isAdmin && (
                       <button
                         type="button"
@@ -669,87 +669,87 @@ export default function DashboardPage() {
               )
             })}
             {!loading && filteredSales.length === 0 && (
-              <p className="py-8 text-center text-sm text-muted-foreground">{emptySalesMessage}</p>
+              <p className="py-8 text-center text-sm text-adm-muted">{emptySalesMessage}</p>
             )}
           </div>
 
           {filteredSales.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-              <p className="min-w-0 text-xs text-muted-foreground">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-adm-line pt-3">
+              <p className="min-w-0 text-xs text-adm-muted">
                 {filteredSales.length} vente{filteredSales.length > 1 ? "s" : ""}
                 {salesTotalPages > 1 && ` · Page ${salesPageIndex}/${salesTotalPages}`}
               </p>
               {salesTotalPages > 1 && (
                 <div className="flex shrink-0 items-center gap-1">
-                  <button onClick={() => setSalesPage(1)} disabled={salesPageIndex <= 1} aria-label="Première page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
-                  <button onClick={() => setSalesPage(salesPageIndex - 1)} disabled={salesPageIndex <= 1} aria-label="Page précédente" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
-                  {Array.from({ length: salesTotalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === salesTotalPages || Math.abs(p - salesPageIndex) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1 sm:px-1.5 text-xs text-muted-foreground">…</span> : <button key={p} onClick={() => setSalesPage(p)} aria-current={p === salesPageIndex ? "page" : undefined} className={`min-w-[24px] sm:min-w-[28px] rounded-md px-1.5 sm:px-2 py-1 sm:py-1.5 text-xs font-medium transition-colors ${p === salesPageIndex ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}>{p}</button>)}
-                  <button onClick={() => setSalesPage(salesPageIndex + 1)} disabled={salesPageIndex >= salesTotalPages} aria-label="Page suivante" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
-                  <button onClick={() => setSalesPage(salesTotalPages)} disabled={salesPageIndex >= salesTotalPages} aria-label="Dernière page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
+                  <button onClick={() => setSalesPage(1)} disabled={salesPageIndex <= 1} aria-label="Première page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
+                  <button onClick={() => setSalesPage(salesPageIndex - 1)} disabled={salesPageIndex <= 1} aria-label="Page précédente" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
+                  {Array.from({ length: salesTotalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === salesTotalPages || Math.abs(p - salesPageIndex) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1 sm:px-1.5 text-xs text-adm-muted">…</span> : <button key={p} onClick={() => setSalesPage(p)} aria-current={p === salesPageIndex ? "page" : undefined} className={`min-w-[24px] sm:min-w-[28px] rounded-md px-1.5 sm:px-2 py-1 sm:py-1.5 text-xs font-medium transition-colors ${p === salesPageIndex ? "bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground" : "text-adm-muted hover:bg-adm-head"}`}>{p}</button>)}
+                  <button onClick={() => setSalesPage(salesPageIndex + 1)} disabled={salesPageIndex >= salesTotalPages} aria-label="Page suivante" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
+                  <button onClick={() => setSalesPage(salesTotalPages)} disabled={salesPageIndex >= salesTotalPages} aria-label="Dernière page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
                 </div>
               )}
             </div>
           )}
         </section>
 
-        <section className="flex flex-col rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5">
+        <section className="flex flex-col rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="font-semibold text-foreground">Commandes par semaine / mois</h2>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <h2 className="font-semibold text-adm-ink">Commandes par semaine / mois</h2>
+              <p className="mt-1 text-xs text-adm-muted">
                 {trendMode === "jour" ? "Volume et montant des ventes sur les trente derniers jours" : `Volume et montant des ventes sur les douze dernières ${trendMode === "semaine" ? "semaines" : "mois"}`}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <div className="flex rounded-lg border border-border bg-muted p-1">
+              <div className="flex rounded-lg border border-adm-line bg-adm-head p-1">
                 {(["jour", "semaine", "mois"] as const).map((mode) => (
                   <button
                     key={mode}
                     onClick={() => { setTrendMode(mode); setTrendPage(1) }}
                     aria-pressed={trendMode === mode}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors ${trendMode === mode ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors ${trendMode === mode ? "bg-adm-tile text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink"}`}
                   >
                     {mode}
                   </button>
                 ))}
               </div>
-              <BarChart3 className="hidden h-5 w-5 text-primary sm:block" />
+              <BarChart3 className="hidden h-5 w-5 text-adm-accent sm:block" />
             </div>
           </div>
 
           <div className="mt-3 flex flex-wrap items-end gap-2 sm:mt-4">
             <label htmlFor="trend-client" className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-[220px]">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Nom du client</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Nom du client</span>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted" aria-hidden="true" />
                 <input
                   id="trend-client"
                   type="text"
                   value={trendClient}
                   onChange={(e) => { setTrendClient(e.target.value); setTrendPage(1) }}
                   placeholder="Rechercher un client..."
-                  className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-adm-line bg-background pl-9 pr-3 text-sm text-adm-ink placeholder:text-adm-muted focus:border-primary focus:outline-none"
                 />
               </div>
             </label>
             <label htmlFor="trend-date" className="flex flex-col gap-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Date de la vente</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Date de la vente</span>
               <input
                 id="trend-date"
                 type="date"
                 value={trendDate}
                 onChange={(e) => { setTrendDate(e.target.value); setTrendPage(1) }}
-                className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="h-9 rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink focus:border-primary focus:outline-none"
               />
             </label>
             {isAdmin && (
               <label htmlFor="trend-user" className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-[200px]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Membre d&apos;équipe</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Membre d&apos;équipe</span>
                 <select
                   id="trend-user"
                   value={trendUserId}
                   onChange={(e) => { setTrendUserId(e.target.value); setTrendPage(1) }}
-                  className="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink focus:border-primary focus:outline-none"
                 >
                   <option value="">Tous les membres</option>
                   {memberOptions.map((u) => (
@@ -762,7 +762,7 @@ export default function DashboardPage() {
             {isTrendFiltered && (
               <button
                 onClick={() => { setTrendClient(""); setTrendDate(""); setTrendUserId(""); setTrendPage(1) }}
-                className="h-9 rounded-lg border border-border bg-muted px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="h-9 rounded-lg border border-adm-line bg-adm-head px-3 text-xs font-medium text-adm-muted transition-colors hover:text-adm-ink"
               >
                 Réinitialiser
               </button>
@@ -773,34 +773,34 @@ export default function DashboardPage() {
             {pagedTrend.map((row) => (
               <div key={row.label}>
                 <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
-                  <span className="truncate font-medium text-foreground">{row.label}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{row.commandes} commande{row.commandes > 1 ? "s" : ""} · <span className="font-semibold text-foreground">{formatPrice(row.montant)}</span></span>
+                  <span className="truncate font-medium text-adm-ink">{row.label}</span>
+                  <span className="shrink-0 text-xs text-adm-muted">{row.commandes} commande{row.commandes > 1 ? "s" : ""} · <span className="font-semibold text-adm-ink">{formatPrice(row.montant)}</span></span>
                 </div>
-                <div className="h-2 rounded-full bg-muted">
-                  <div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, Math.max(row.montant > 0 ? 6 : 0, (row.montant / maxTrendMontant) * 100))}%` }} />
+                <div className="h-2 rounded-full bg-adm-head">
+                  <div className="h-2 rounded-full bg-linear-to-r from-adm-accent to-adm-deep transition-all" style={{ width: `${Math.min(100, Math.max(row.montant > 0 ? 6 : 0, (row.montant / maxTrendMontant) * 100))}%` }} />
                 </div>
               </div>
             ))}
             {!loading && trendRows.length === 0 && (
-              <p className="py-8 text-center text-sm text-muted-foreground">
+              <p className="py-8 text-center text-sm text-adm-muted">
                 {isTrendFiltered ? "Aucune commande ne correspond à ces critères." : "Pas encore de ventes."}
               </p>
             )}
           </div>
 
           {trendRows.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-              <p className="min-w-0 text-xs text-muted-foreground">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-adm-line pt-3">
+              <p className="min-w-0 text-xs text-adm-muted">
                 {trendTotalCommandes} commande{trendTotalCommandes > 1 ? "s" : ""} · {formatPrice(trendTotalMontant)}
                 {trendTotalPages > 1 && ` · Page ${trendPageIndex}/${trendTotalPages}`}
               </p>
               {trendTotalPages > 1 && (
                 <div className="flex shrink-0 items-center gap-1">
-                  <button onClick={() => setTrendPage(1)} disabled={trendPageIndex <= 1} aria-label="Première page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
-                  <button onClick={() => setTrendPage(trendPageIndex - 1)} disabled={trendPageIndex <= 1} aria-label="Page précédente" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
-                  {Array.from({ length: trendTotalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === trendTotalPages || Math.abs(p - trendPageIndex) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`te${i}`} className="px-1 sm:px-1.5 text-xs text-muted-foreground">…</span> : <button key={p} onClick={() => setTrendPage(p)} aria-current={p === trendPageIndex ? "page" : undefined} className={`min-w-[24px] sm:min-w-[28px] rounded-md px-1.5 sm:px-2 py-1 sm:py-1.5 text-xs font-medium transition-colors ${p === trendPageIndex ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}>{p}</button>)}
-                  <button onClick={() => setTrendPage(trendPageIndex + 1)} disabled={trendPageIndex >= trendTotalPages} aria-label="Page suivante" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
-                  <button onClick={() => setTrendPage(trendTotalPages)} disabled={trendPageIndex >= trendTotalPages} aria-label="Dernière page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
+                  <button onClick={() => setTrendPage(1)} disabled={trendPageIndex <= 1} aria-label="Première page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
+                  <button onClick={() => setTrendPage(trendPageIndex - 1)} disabled={trendPageIndex <= 1} aria-label="Page précédente" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
+                  {Array.from({ length: trendTotalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === trendTotalPages || Math.abs(p - trendPageIndex) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`te${i}`} className="px-1 sm:px-1.5 text-xs text-adm-muted">…</span> : <button key={p} onClick={() => setTrendPage(p)} aria-current={p === trendPageIndex ? "page" : undefined} className={`min-w-[24px] sm:min-w-[28px] rounded-md px-1.5 sm:px-2 py-1 sm:py-1.5 text-xs font-medium transition-colors ${p === trendPageIndex ? "bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground" : "text-adm-muted hover:bg-adm-head"}`}>{p}</button>)}
+                  <button onClick={() => setTrendPage(trendPageIndex + 1)} disabled={trendPageIndex >= trendTotalPages} aria-label="Page suivante" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
+                  <button onClick={() => setTrendPage(trendTotalPages)} disabled={trendPageIndex >= trendTotalPages} aria-label="Dernière page" className="rounded-md px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
                 </div>
               )}
             </div>
@@ -809,7 +809,7 @@ export default function DashboardPage() {
       </div>
 
       {(report?.stockAlerts ?? []).length > 0 && (
-        <section className="rounded-xl border border-orange-200 bg-orange-50/50 p-3 shadow-card-soft sm:p-5">
+        <section className="rounded-tile border border-orange-200 bg-orange-50/50 p-3 sm:p-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-100"><AlertCircle className="h-4 w-4 text-orange-600" /></div>
@@ -821,8 +821,8 @@ export default function DashboardPage() {
             {report!.stockAlerts.map((alert) => (
               <div key={alert.variantId} className="flex items-center justify-between rounded-lg border border-orange-200 bg-white px-3 py-2 sm:px-4 sm:py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">{alert.productName}</p>
-                  <p className="min-w-0 text-xs text-muted-foreground">{alert.format} · {alert.categoryName}</p>
+                  <p className="truncate text-sm font-medium text-adm-ink">{alert.productName}</p>
+                  <p className="min-w-0 text-xs text-adm-muted">{alert.format} · {alert.categoryName}</p>
                 </div>
                 <div className={`ml-3 shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${alert.stock <= 0 ? "bg-red-100 text-red-700" : alert.stock <= LOW_STOCK_THRESHOLD ? "bg-orange-100 text-orange-700" : "bg-yellow-100 text-yellow-700"}`}>
                   {alert.stock <= 0 ? "Rupture" : `${alert.stock} unités`}
@@ -833,17 +833,17 @@ export default function DashboardPage() {
         </section>
       )}
 
-      <section className="rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5">
+      <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-semibold text-foreground">Ventes en temps réel</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Consultez les ventes par format, les commandes et les quantités par vendeur/opérateur accueil</p>
+            <h2 className="font-semibold text-adm-ink">Ventes en temps réel</h2>
+            <p className="mt-1 text-xs text-adm-muted">Consultez les ventes par format, les commandes et les quantités par vendeur/opérateur accueil</p>
           </div>
           <div className="flex items-center gap-2">
             <select
               value={realTimeScope}
               onChange={(e) => { setRealTimeScope(e.target.value as any); setRealTimePage(1) }}
-              className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/30"
+              className="rounded-lg border border-adm-line bg-background px-2 py-1.5 text-xs font-medium text-adm-ink outline-none focus:ring-2 focus:ring-primary/30"
             >
               <option value="formats">Ventes par format de produit</option>
               <option value="commandees">Ventes commandées</option>
@@ -852,7 +852,7 @@ export default function DashboardPage() {
             </select>
             <button
               onClick={() => { setRealTimePage(1); void loadRealTime() }}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+              className="inline-flex items-center gap-1 rounded-lg border border-adm-line bg-background px-2 py-1.5 text-xs font-medium text-adm-ink hover:bg-adm-head"
             >
               Actualiser
             </button>
@@ -862,71 +862,71 @@ export default function DashboardPage() {
           {realTimeScope === 'formats' && (
             <div className="space-y-2">
               {(realTimeFormats as any[]).slice((realTimePage-1)*RT_PER_PAGE, realTimePage*RT_PER_PAGE).map((f:any, i:number) => (
-                <div key={i} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5 text-sm">
+                <div key={i} className="flex items-center justify-between rounded-lg bg-adm-head px-3 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">{f.format || 'Sans format'}</p>
-                    <p className="text-xs text-muted-foreground">{f.count} ligne(s) · {f.qty} unité(s)</p>
+                    <p className="truncate font-medium text-adm-ink">{f.format || 'Sans format'}</p>
+                    <p className="text-xs text-adm-muted">{f.count} ligne(s) · {f.qty} unité(s)</p>
                   </div>
-                  <span className="text-sm font-semibold text-foreground">{formatPrice(f.total||0)}</span>
+                  <span className="text-sm font-semibold text-adm-ink">{formatPrice(f.total||0)}</span>
                 </div>
               ))}
               {!realTimeLoading && (realTimeFormats as any[]).length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">Aucune donnée pour le moment.</p>
+                <p className="py-6 text-center text-sm text-adm-muted">Aucune donnée pour le moment.</p>
               )}
             </div>
           )}
           {realTimeScope === 'commandees' && (
             <div className="space-y-2">
               {(realTimeCommandees as any[]).slice((realTimePage-1)*RT_PER_PAGE, realTimePage*RT_PER_PAGE).map((o:any) => (
-                <div key={o.id} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5 text-sm">
+                <div key={o.id} className="flex items-center justify-between rounded-lg bg-adm-head px-3 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">{o.orderNumber}</p>
-                    <p className="text-xs text-muted-foreground">{o.customerName} · {new Date(o.createdAt).toLocaleString('fr-FR')}</p>
+                    <p className="truncate font-medium text-adm-ink">{o.orderNumber}</p>
+                    <p className="text-xs text-adm-muted">{o.customerName} · {new Date(o.createdAt).toLocaleString('fr-FR')}</p>
                   </div>
-                  <span className="text-sm font-semibold text-foreground">{formatPrice(o.total||0)}</span>
+                  <span className="text-sm font-semibold text-adm-ink">{formatPrice(o.total||0)}</span>
                 </div>
               ))}
               {!realTimeLoading && (realTimeCommandees as any[]).length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">Aucune commande trouvée.</p>
+                <p className="py-6 text-center text-sm text-adm-muted">Aucune commande trouvée.</p>
               )}
             </div>
           )}
           {realTimeScope === 'vendeurs' && (
             <div className="space-y-2">
               {(realTimeVendeurs as any[]).slice((realTimePage-1)*RT_PER_PAGE, realTimePage*RT_PER_PAGE).map((v:any) => (
-                <div key={v.key} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5 text-sm">
+                <div key={v.key} className="flex items-center justify-between rounded-lg bg-adm-head px-3 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">{v.name || 'Vendeur inconnu'}</p>
-                    <p className="text-xs text-muted-foreground">{v.count} vente(s) · {v.qty} unité(s)</p>
+                    <p className="truncate font-medium text-adm-ink">{v.name || 'Vendeur inconnu'}</p>
+                    <p className="text-xs text-adm-muted">{v.count} vente(s) · {v.qty} unité(s)</p>
                   </div>
-                  <span className="text-sm font-semibold text-foreground">{formatPrice(v.total||0)}</span>
+                  <span className="text-sm font-semibold text-adm-ink">{formatPrice(v.total||0)}</span>
                 </div>
               ))}
               {!realTimeLoading && (realTimeVendeurs as any[]).length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">Aucun vendeur avec des ventes.</p>
+                <p className="py-6 text-center text-sm text-adm-muted">Aucun vendeur avec des ventes.</p>
               )}
             </div>
           )}
           {realTimeScope === 'operateurs' && (
             <div className="space-y-2">
               {(realTimeOperateurs as any[]).slice((realTimePage-1)*RT_PER_PAGE, realTimePage*RT_PER_PAGE).map((op:any) => (
-                <div key={op.key} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5 text-sm">
+                <div key={op.key} className="flex items-center justify-between rounded-lg bg-adm-head px-3 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">{op.name || 'Opérateur inconnu'}</p>
-                    <p className="text-xs text-muted-foreground">{op.count} vente(s) · {op.qty} unité(s)</p>
+                    <p className="truncate font-medium text-adm-ink">{op.name || 'Opérateur inconnu'}</p>
+                    <p className="text-xs text-adm-muted">{op.count} vente(s) · {op.qty} unité(s)</p>
                   </div>
-                  <span className="text-sm font-semibold text-foreground">{formatPrice(op.total||0)}</span>
+                  <span className="text-sm font-semibold text-adm-ink">{formatPrice(op.total||0)}</span>
                 </div>
               ))}
               {!realTimeLoading && (realTimeOperateurs as any[]).length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">Aucun opérateur avec des ventes.</p>
+                <p className="py-6 text-center text-sm text-adm-muted">Aucun opérateur avec des ventes.</p>
               )}
             </div>
           )}
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-foreground">Actions rapides</h2><p className="mt-1 text-xs text-muted-foreground">Accéder aux opérations courantes</p></div><CheckCircle2 className="h-5 w-5 text-primary" /></div><div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-5"><Link href="/admin/ventes" className="flex items-center gap-2 rounded-lg border border-border p-2.5 hover:bg-muted sm:gap-3 sm:p-3"><ShoppingCart className="h-4 w-4 text-primary" /><span className="text-xs font-medium text-foreground sm:text-sm">Nouvelle vente</span></Link><Link href="/admin/produits" className="flex items-center gap-2 rounded-lg border border-border p-2.5 hover:bg-muted sm:gap-3 sm:p-3"><Plus className="h-4 w-4 text-primary" /><span className="text-xs font-medium text-foreground sm:text-sm">Produit</span></Link><Link href="/admin/stock" className="flex items-center gap-2 rounded-lg border border-border p-2.5 hover:bg-muted sm:gap-3 sm:p-3"><ClipboardList className="h-4 w-4 text-primary" /><span className="text-xs font-medium text-foreground sm:text-sm">Stock</span></Link><Link href="/admin/production" className="flex items-center gap-2 rounded-lg border border-border p-2.5 hover:bg-muted sm:gap-3 sm:p-3"><Factory className="h-4 w-4 text-primary" /><span className="text-xs font-medium text-foreground sm:text-sm">Production</span></Link><Link href="/admin/rapports" className="flex items-center gap-2 rounded-lg border border-border p-2.5 hover:bg-muted sm:gap-3 sm:p-3"><Package className="h-4 w-4 text-primary" /><span className="text-xs font-medium text-foreground sm:text-sm">Rapports</span></Link></div></section>
+      <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-adm-ink">Actions rapides</h2><p className="mt-1 text-xs text-adm-muted">Accéder aux opérations courantes</p></div><CheckCircle2 className="h-5 w-5 text-adm-accent" /></div><div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-5"><Link href="/admin/ventes" className="flex items-center gap-2 rounded-lg border border-adm-line p-2.5 hover:bg-adm-head sm:gap-3 sm:p-3"><ShoppingCart className="h-4 w-4 text-adm-accent" /><span className="text-xs font-medium text-adm-ink sm:text-sm">Nouvelle vente</span></Link><Link href="/admin/produits" className="flex items-center gap-2 rounded-lg border border-adm-line p-2.5 hover:bg-adm-head sm:gap-3 sm:p-3"><Plus className="h-4 w-4 text-adm-accent" /><span className="text-xs font-medium text-adm-ink sm:text-sm">Produit</span></Link><Link href="/admin/stock" className="flex items-center gap-2 rounded-lg border border-adm-line p-2.5 hover:bg-adm-head sm:gap-3 sm:p-3"><ClipboardList className="h-4 w-4 text-adm-accent" /><span className="text-xs font-medium text-adm-ink sm:text-sm">Stock</span></Link><Link href="/admin/production" className="flex items-center gap-2 rounded-lg border border-adm-line p-2.5 hover:bg-adm-head sm:gap-3 sm:p-3"><Factory className="h-4 w-4 text-adm-accent" /><span className="text-xs font-medium text-adm-ink sm:text-sm">Production</span></Link><Link href="/admin/rapports" className="flex items-center gap-2 rounded-lg border border-adm-line p-2.5 hover:bg-adm-head sm:gap-3 sm:p-3"><Package className="h-4 w-4 text-adm-accent" /><span className="text-xs font-medium text-adm-ink sm:text-sm">Rapports</span></Link></div></section>
     </div>
   )
 }

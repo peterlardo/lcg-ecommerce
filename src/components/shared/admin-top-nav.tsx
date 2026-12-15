@@ -48,6 +48,7 @@ import {
   Warehouse,
   X,
 } from "lucide-react"
+import { AdminGoTo } from "@/components/shared/admin-go-to"
 
 const navGroups = [
   {
@@ -349,11 +350,11 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
   ].filter((link) => isCashierRole(session?.user?.role) || canSee(moduleOf(link.href)))
 
   return (
-    <header ref={navRef} className="sticky top-0 z-40 border-b border-[#123b82] bg-[#16489f] shadow-sm">
+    <header ref={navRef} className="sticky top-0 z-40 border-b border-adm-line bg-white/95 backdrop-blur">
       <div className={posMode ? "flex flex-nowrap items-center gap-x-1.5 px-2 py-1.5 sm:gap-x-2 sm:px-3" : "flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1.5 px-2 pb-2 pt-10 sm:gap-x-4 sm:px-4"}>
         <Link href={homeHref} className="flex shrink-0 items-center gap-2">
           <Image
-            src="/logo-lcg-white-hd.png"
+            src="/logo-lcg-transparent.png"
             alt="LCG"
             width={36}
             height={36}
@@ -370,7 +371,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
             setOpenIndex(null)
             setNotifOpen(false)
           }}
-          className={`rounded-lg p-2.5 text-white/85 transition-colors hover:bg-white/10 hover:text-white ${posMode ? "" : "lg:hidden"}`}
+          className={`rounded-full p-2.5 transition-colors text-adm-muted hover:bg-adm-head hover:text-adm-ink ${posMode ? "" : "lg:hidden"}`}
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -383,8 +384,8 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-base font-semibold transition-colors ${
-                  active ? "bg-white text-[#16489f]" : "text-white/90 hover:bg-white/10 hover:text-white"
+                className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-base font-semibold transition-colors ${
+                  active ? "bg-linear-to-r from-adm-accent to-adm-deep text-white shadow-sm" : "text-adm-ink hover:bg-adm-head"
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
@@ -407,14 +408,14 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
             )
             const activeClass =
               active || subLinks.some((child) => isLinkActive(child.href))
-                ? "bg-white text-[#16489f]"
-                : "text-white/85 hover:bg-white/10 hover:text-white"
+                ? "bg-linear-to-r from-adm-accent to-adm-deep text-white shadow-sm"
+                : "text-adm-muted hover:bg-adm-head hover:text-adm-ink"
             if (subLinks.length === 0) {
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-3 text-base font-medium transition-colors ${activeClass}`}
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${activeClass}`}
                 >
                   <Icon className="hidden h-5 w-5 shrink-0 xl:block" />
                   <span className="whitespace-nowrap">{link.label}</span>
@@ -437,7 +438,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                     setOpenSide(rect.left + 220 > window.innerWidth ? "right" : "left")
                     setOpenIndex(submenuIndex)
                   }}
-                  className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-3 text-base font-medium transition-colors ${activeClass}`}
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${activeClass}`}
                 >
                   <Icon className="hidden h-5 w-5 shrink-0 xl:block" />
                   <span className="whitespace-nowrap">{link.label}</span>
@@ -447,7 +448,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                 </button>
                 {openIndex === submenuIndex && (
                   <div
-                    className={`absolute top-full z-50 mt-1.5 w-max min-w-[220px] overflow-hidden rounded-lg border border-gray-200 bg-white py-1.5 shadow-xl ${
+                    className={`absolute top-full z-50 mt-1.5 w-max min-w-[220px] overflow-hidden rounded-2xl border border-adm-line bg-white py-1.5 shadow-xl ${
                       openSide === "right" ? "right-0" : "left-0"
                     }`}
                   >
@@ -461,8 +462,8 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                           onClick={() => setOpenIndex(null)}
                           className={`flex items-center gap-3 px-4 py-3 text-base font-medium transition-colors ${
                             childActive
-                              ? "bg-primary-50 text-primary-700"
-                              : "text-gray-700 hover:bg-gray-50"
+                              ? "bg-adm-soft text-adm-accent"
+                              : "text-adm-ink hover:bg-adm-head"
                           }`}
                         >
                           <ChildIcon className="h-5 w-5 shrink-0" />
@@ -485,8 +486,8 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                 <Link
                   key={group.title}
                   href={link.href}
-                  className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-3 text-base font-medium transition-colors ${
-                    isLinkActive(link.href) ? "bg-white text-[#16489f]" : "text-white/85 hover:bg-white/10 hover:text-white"
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
+                    isLinkActive(link.href) ? "bg-linear-to-r from-adm-accent to-adm-deep text-white shadow-sm" : "text-adm-muted hover:bg-adm-head hover:text-adm-ink"
                   }`}
                 >
                   <Icon className="hidden h-5 w-5 shrink-0 xl:block" />
@@ -512,8 +513,8 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                     setOpenSide(rect.left + 270 > window.innerWidth ? "right" : "left")
                     setOpenIndex(groupIndex)
                   }}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-3 text-base font-medium transition-colors ${
-                    open || active ? "bg-white text-[#16489f]" : "text-white/85 hover:bg-white/10 hover:text-white"
+                  className={`flex items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
+                    open || active ? "bg-linear-to-r from-adm-accent to-adm-deep text-white shadow-sm" : "text-adm-muted hover:bg-adm-head hover:text-adm-ink"
                   }`}
                 >
                   <GroupIcon className="hidden h-5 w-5 shrink-0 xl:block" />
@@ -522,7 +523,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                 </button>
                 {open && (
                   <div
-                    className={`absolute top-full z-50 mt-1.5 w-max max-w-[calc(100vw-1.5rem)] min-w-[240px] overflow-hidden rounded-lg border border-gray-200 bg-white py-1.5 shadow-xl ${
+                    className={`absolute top-full z-50 mt-1.5 w-max max-w-[calc(100vw-1.5rem)] min-w-[240px] overflow-hidden rounded-2xl border border-adm-line bg-white py-1.5 shadow-xl ${
                       openSide === "right" ? "right-0" : "left-0"
                     }`}
                   >
@@ -534,7 +535,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                           href={link.href}
                           onClick={() => setOpenIndex(null)}
                           className={`flex items-center gap-3 px-4 py-3 text-base font-medium transition-colors ${
-                            isLinkActive(link.href) ? "bg-primary-50 text-primary-700" : "text-gray-700 hover:bg-gray-50"
+                            isLinkActive(link.href) ? "bg-adm-soft text-adm-accent" : "text-adm-ink hover:bg-adm-head"
                           }`}
                         >
                           <Icon className="h-5 w-5 shrink-0" />
@@ -550,6 +551,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
         </nav>
 
         <div className={`${posMode ? "ml-auto " : ""}flex shrink-0 items-center gap-1 sm:gap-2`}>
+          <AdminGoTo sections={mobileSections} compact={posMode} />
           <div ref={notifRef} className="relative">
             <button
               type="button"
@@ -560,8 +562,8 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                 setNotifOpen((value) => !value)
                 setOpenIndex(null)
               }}
-              className={`relative rounded-lg p-2.5 transition-colors ${
-                hasReminders ? "bg-red-600 text-white hover:bg-red-700" : "text-white/85 hover:bg-white/10 hover:text-white"
+              className={`relative rounded-full p-2.5 transition-colors ${
+                hasReminders ? "bg-red-600 text-white hover:bg-red-700" : "text-adm-muted hover:bg-adm-head hover:text-adm-ink"
               }`}
               title={hasReminders ? "Livraisons prévues demain" : undefined}
             >
@@ -581,14 +583,14 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
               )}
             </button>
             {notifOpen && (
-              <div className="absolute right-0 top-full z-50 mt-1.5 w-[340px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border border-gray-200 bg-white py-1.5 shadow-xl">
+              <div className="absolute right-0 top-full z-50 mt-1.5 w-[340px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-adm-line bg-white py-1.5 shadow-xl">
                 <div className="flex items-center justify-between px-4 pb-1.5 pt-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Notifications</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-adm-muted">Notifications</p>
                   {newCount > 0 && (
                     <button
                       type="button"
                       onClick={onMarkAllRead}
-                      className="text-xs font-medium text-[#16489f] hover:underline"
+                      className="text-xs font-medium text-adm-accent hover:underline"
                     >
                       Tout marquer comme lu
                     </button>
@@ -608,7 +610,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                   </a>
                 )}
                 {recent.length === 0 && (
-                  <p className="px-4 py-3 text-sm text-gray-500">Aucune notification récente.</p>
+                  <p className="px-4 py-3 text-sm text-adm-muted">Aucune notification récente.</p>
                 )}
                 {recent.map((notification) => {
                   const isPrecommande = notification.kind === "precommande"
@@ -648,10 +650,10 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                         setNotifOpen(false)
                         onMarkAllRead()
                       }}
-                      className="block border-t border-gray-50 px-4 py-2.5 transition-colors hover:bg-gray-50"
+                      className="block border-t border-adm-line px-4 py-2.5 transition-colors hover:bg-adm-head"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-medium text-gray-900">{notification.orderNumber}</span>
+                        <span className="truncate text-sm font-medium text-adm-ink">{notification.orderNumber}</span>
                         <span
                           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                             isVente
@@ -664,7 +666,7 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                           {isVente ? "Vente" : isPrecommande ? "Pré-commande" : "Commande"}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-gray-500">
+                      <p className="mt-0.5 truncate text-xs text-adm-muted">
                         {notification.customerName || "Client"} · {formatPrice(notification.total)} ·{" "}
                         {new Date(notification.createdAt).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" })}
                       </p>
@@ -677,17 +679,17 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
 
           {!posMode && (
             <div className="flex items-center gap-2 text-[15px]">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-sm font-semibold text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-adm-soft text-sm font-bold text-adm-accent">
                 {session?.user?.name?.charAt(0) || "U"}
               </div>
-              <span className="hidden max-w-[160px] truncate text-white 2xl:inline">{session?.user?.name}</span>
+              <span className="hidden max-w-[160px] truncate text-adm-ink 2xl:inline">{session?.user?.name}</span>
             </div>
           )}
 
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/auth/personnel" })}
-            className="rounded-lg p-2.5 text-white/85 transition-colors hover:bg-white/10 hover:text-red-300"
+            className="rounded-full p-2.5 text-adm-muted transition-colors hover:bg-adm-head hover:text-adm-bad"
             title="Déconnexion"
           >
             <LogOut className="h-5 w-5" />
@@ -696,13 +698,13 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
       </div>
 
       {mobileOpen && mobileSections.length > 0 && (
-        <div className={`overflow-y-auto overscroll-contain border-t border-white/15 bg-[#16489f] px-2 pb-4 ${posMode ? "max-h-[calc(100dvh-3.5rem)]" : "max-h-[calc(100dvh-4rem)] lg:hidden"}`}>
+        <div className={`overflow-y-auto overscroll-contain border-t border-adm-line bg-white px-2 pb-4 ${posMode ? "max-h-[calc(100dvh-3.5rem)]" : "max-h-[calc(100dvh-4rem)] lg:hidden"}`}>
           {mobileSections.map((section, sectionIndex) => (
             <div
               key={section.title}
-              className={sectionIndex > 0 ? "mt-3 border-t border-white/15 pt-3" : "pt-3"}
+              className={sectionIndex > 0 ? "mt-3 border-t border-adm-line pt-3" : "pt-3"}
             >
-              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-white/60">
+              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-adm-muted">
                 {section.title}
               </p>
               <div className="grid gap-1 sm:grid-cols-2">
@@ -714,10 +716,10 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                       key={link.href}
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium transition-colors ${
+                      className={`flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
                         active
-                          ? "bg-white text-[#16489f]"
-                          : "text-white/90 hover:bg-white/10 hover:text-white"
+                          ? "bg-linear-to-r from-adm-accent to-adm-deep text-white shadow-sm"
+                          : "text-adm-ink hover:bg-adm-head"
                       }`}
                     >
                       <Icon className="h-5 w-5 shrink-0" />
@@ -728,15 +730,15 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
               </div>
             </div>
           ))}
-          <div className="mt-3 border-t border-white/15 pt-3">
-            <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-white/60">Affichage</p>
+          <div className="mt-3 border-t border-adm-line pt-3">
+            <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-adm-muted">Affichage</p>
             <button
               type="button"
               onClick={() => {
                 onPosModeChange(posMode ? "off" : "on")
                 setMobileOpen(false)
               }}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-base font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+              className="flex w-full items-center gap-3 rounded-full px-3 py-3 text-base font-medium text-adm-ink transition-colors hover:bg-adm-head"
             >
               <Menu className="h-5 w-5 shrink-0" />
               <span className="min-w-0 truncate">{posMode ? "Afficher le menu complet" : "Passer en mode caisse"}</span>

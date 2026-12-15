@@ -40,6 +40,27 @@
   --color-ring: var(--ring);
 
   --radius: 1rem;
+
+  /* Administration — design « tuiles » (spec 2026-12-15-admin-design-tuiles §5.1) */
+  --color-adm-page: #F7FAFC;
+  --color-adm-tile: #FFFFFF;
+  --color-adm-line: #E4ECF3;
+  --color-adm-field: #B8C7D6;
+  --color-adm-ink: #0B1B3F;
+  --color-adm-muted: #5E6E87;
+  --color-adm-accent: #0E7FC0;
+  --color-adm-deep: #1F4FA3;
+  --color-adm-soft: #DFF3FB;
+  --color-adm-head: #F3F8FC;
+  --color-adm-ok: #047857;
+  --color-adm-ok-bg: #D1FAE5;
+  --color-adm-warn: #B45309;
+  --color-adm-warn-bg: #FEF3C7;
+  --color-adm-bad: #B91C1C;
+  --color-adm-bad-bg: #FEE2E2;
+  --color-adm-info: #1D4ED8;
+  --color-adm-info-bg: #DBEAFE;
+  --radius-tile: 20px;
 }
 
 :root {
@@ -276,3 +297,42 @@
     padding: 0 !important;
   }
 }
+
+/* Administration — boutons du design « tuiles » */
+@utility btn-adm-primary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0 1.1rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #fff;
+  background-image: linear-gradient(90deg, var(--color-adm-accent), var(--color-adm-deep));
+  &:hover { filter: brightness(1.06); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+@utility btn-adm-ghost {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-adm-line);
+  background: var(--color-adm-tile);
+  padding: 0 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--color-adm-ink);
+  &:hover { background: var(--color-adm-head); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+/* Administration — cellules des tableaux DataTable (lignes de 44 px minimum) */
+.adm-table th { padding: 0.7rem 0.9rem; white-space: nowrap; }
+.adm-table td { padding: 0.7rem 0.9rem; height: 2.75rem; border-top: 1px solid var(--color-adm-line); vertical-align: middle; }
+.adm-table tbody tr:hover { background: color-mix(in srgb, var(--color-adm-soft) 35%, transparent); }

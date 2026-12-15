@@ -14,7 +14,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { posMode, setOverride } = usePosMode()
 
   return (
-    <div className={`pos-touch${posMode ? " pos-compact" : ""} flex min-h-screen flex-col bg-gray-50`}>
+    <div className={`pos-touch${posMode ? " pos-compact" : ""} flex min-h-screen flex-col bg-adm-page`}>
       <AdminTopNav
         recent={recent}
         newCount={newCount}
