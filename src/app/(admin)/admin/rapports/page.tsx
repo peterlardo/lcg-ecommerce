@@ -45,7 +45,7 @@ const tabList: { id: Tab; label: string }[] = [
 ]
 
 const PAYMENT: Record<string, string> = { CASH_ON_DELIVERY: "Especes", MOBILE_MONEY: "Mobile Money", CARD: "Carte" }
-const COLORS = ["#1f4fa3", "#0f766e", "#7c3aed"]
+const COLORS = ["var(--chart-primary)", "var(--chart-secondary)", "var(--chart-tertiary)"]
 const STATUS_LBL: Record<string, string> = { PENDING: "En attente", SENT_TO_CASHIER: "Envoyee a la caisse", CONFIRMED: "Confirmee", PROCESSING: "En cours", READY: "Prete", OUT_FOR_DELIVERY: "En livraison", DELIVERED: "Livre", CANCELLED: "Annulee" }
 const STATUS_BG: Record<string, string> = { PENDING: "bg-yellow-100 text-yellow-800", SENT_TO_CASHIER: "bg-sky-100 text-sky-800", CONFIRMED: "bg-blue-100 text-blue-800", PROCESSING: "bg-indigo-100 text-indigo-800", READY: "bg-green-100 text-green-800", OUT_FOR_DELIVERY: "bg-purple-100 text-purple-800", DELIVERED: "bg-green-100 text-green-800", CANCELLED: "bg-red-100 text-red-800" }
 
@@ -58,8 +58,8 @@ const EXPIRY_CUTOFF_MS = Date.now() + 30 * 86400000
 const SUPPLY_LBL: Record<string, string> = { IN: "Entree", PRODUCTION: "Production", TRANSFER_IN: "Transfert", RETURN: "Retour" }
 const LOT_STATUS: Record<string, string> = { ACTIVE: "Actif", EXHAUSTED: "Epuise", EXPIRED: "Expire", DISABLED: "Désactivé" }
 
-const ax = { tick: { fontSize: 12 }, stroke: "#9ca3af" }
-const tt = { contentStyle: { borderRadius: "8px", border: "1px solid #e5e7eb" } }
+const ax = { tick: { fontSize: 12 }, stroke: "var(--muted-foreground)" }
+const tt = { contentStyle: { borderRadius: "12px", border: "1px solid var(--border)", background: "var(--card)" } }
 
 function KpiCard({ label, value, hint, tone }: { label: string; value: string | number; hint?: string; tone?: "warn" | "danger" }) {
   const box = tone === "danger" ? "border-red-200 bg-red-50/50" : tone === "warn" ? "border-yellow-200 bg-yellow-50/50" : "border-adm-line bg-white"
@@ -727,11 +727,11 @@ export default function RapportsPage() {
               <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
                 <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                   <h2 className="mb-4 flex items-center gap-2 text-xs sm:text-sm font-semibold text-adm-ink"><BarChart3 className="h-4 w-4" /> CA (7j)</h2>
-                  <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.daily7 ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" {...ax} /><YAxis {...ax} /><Tooltip formatter={(v: TooltipValueType | undefined) => [formatPrice(Number(v)), "Revenu"]} {...tt} /><Bar dataKey="revenu" fill="#1f4fa3" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.daily7 ?? []}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" {...ax} /><YAxis {...ax} /><Tooltip formatter={(v: TooltipValueType | undefined) => [formatPrice(Number(v)), "Revenu"]} {...tt} /><Bar dataKey="revenu" fill="var(--chart-primary)" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
                 </section>
                 <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                   <h2 className="mb-4 flex items-center gap-2 text-xs sm:text-sm font-semibold text-adm-ink"><TrendingUp className="h-4 w-4" /> Ventes ({data?.periodLabel ?? "30j"})</h2>
-                  <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.salesByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip formatter={(v: TooltipValueType | undefined) => [formatPrice(Number(v)), "Ventes"]} {...tt} /><Bar dataKey="ventes" fill="#0f766e" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.salesByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip formatter={(v: TooltipValueType | undefined) => [formatPrice(Number(v)), "Ventes"]} {...tt} /><Bar dataKey="ventes" fill="var(--chart-secondary)" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
                 </section>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
@@ -843,7 +843,7 @@ export default function RapportsPage() {
               <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
                 <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                   <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Stock par categorie</h2>
-                  <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.stockByCategory ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" {...ax} /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="totalStock" fill="#1f4fa3" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.stockByCategory ?? []}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" {...ax} /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="totalStock" fill="var(--chart-primary)" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
                 </section>
                 <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                   <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Alertes stock</h2>
@@ -866,7 +866,7 @@ export default function RapportsPage() {
               </div>
               <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Approvisionnements ({data?.periodLabel ?? "Mois"})</h2>
-                <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.supplyByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="quantity" fill="#0f766e" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.supplyByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="quantity" fill="var(--chart-secondary)" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
               </section>
               <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Mouvements</h2>
@@ -898,7 +898,7 @@ export default function RapportsPage() {
               </div>
               <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Pré-commandes / jour</h2>
-                <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.reservationsByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="reservations" fill="#7c3aed" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.reservationsByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="reservations" fill="var(--chart-tertiary)" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
               </section>
               <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Dernières pré-commandes</h2>
@@ -929,7 +929,7 @@ export default function RapportsPage() {
 
                   <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                     <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Evolution production (fiches) / jour</h2>
-                    <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={prodFichesData.byDay}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Legend /><Bar dataKey="conform" name="Conforme" fill="#0f766e" radius={[4, 4, 0, 0]} /><Bar dataKey="rejected" name="Rejete" fill="#ef4444" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                    <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={prodFichesData.byDay}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Legend /><Bar dataKey="conform" name="Conforme" fill="var(--chart-secondary)" radius={[6, 6, 0, 0]} /><Bar dataKey="rejected" name="Rejete" fill="#ef4444" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
                   </section>
 
                   {prodFichesData.byProduct.length > 0 && (
@@ -982,7 +982,7 @@ export default function RapportsPage() {
                 </div>
                 <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                   <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Production stock / jour</h2>
-                  <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.productionByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="quantity" fill="#0f766e" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.productionByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="quantity" fill="var(--chart-secondary)" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
                 </section>
                 <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                   <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Derniers mouvements production</h2>
@@ -1173,7 +1173,7 @@ export default function RapportsPage() {
               </div>
               <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Sessions / jour</h2>
-                <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.cashSessionsByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="sessions" fill="#1f4fa3" radius={[4, 4, 0, 0]} name="Sessions" /></BarChart></ResponsiveContainer></div>
+                <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={data?.cashSessionsByDay ?? []}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={8} interval="preserveStartEnd" /><YAxis {...ax} /><Tooltip {...tt} /><Bar dataKey="sessions" fill="var(--chart-primary)" radius={[6, 6, 0, 0]} name="Sessions" /></BarChart></ResponsiveContainer></div>
               </section>
               <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-adm-ink">Recapitulatif</h2>

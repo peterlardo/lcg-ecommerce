@@ -23,7 +23,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         posMode={posMode}
         onPosModeChange={setOverride}
       />
-      <main className="flex-1 px-3 py-4 sm:px-4 sm:py-6 md:px-6">{children}</main>
+      <main className="lcg-theme min-w-0 flex-1 bg-background px-3 py-4 text-foreground sm:px-4 sm:py-6 md:px-6 print:bg-white">{children}</main>
       <NotificationToast notifications={notifications} onDismiss={dismiss} />
       <ChatWidget />
     </div>

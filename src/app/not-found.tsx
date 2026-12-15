@@ -2,10 +2,10 @@ import Link from "next/link"
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-      <h1 className="mb-2 text-7xl font-bold text-primary">404</h1>
-      <h2 className="mb-4 text-2xl font-semibold text-gray-800">Page introuvable</h2>
-      <p className="mb-8 max-w-md text-gray-500">
+    <div className="lcg-theme flex min-h-[60vh] flex-1 flex-col items-center justify-center bg-background px-4 py-10 text-center text-foreground">
+      <h1 className="mb-2 font-display text-7xl font-bold text-primary">404</h1>
+      <h2 className="mb-4 text-2xl font-semibold">Page introuvable</h2>
+      <p className="mb-8 max-w-md text-muted-foreground">
         La page que vous recherchez n&apos;existe pas ou a été déplacée.
       </p>
       <Link

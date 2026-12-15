@@ -56,7 +56,7 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* Features */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card-soft transition-transform hover:-translate-y-1">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-ice-gradient text-primary">

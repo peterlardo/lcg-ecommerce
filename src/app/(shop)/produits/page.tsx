@@ -47,11 +47,11 @@ export default function ProduitsPage() {
   ]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16">
-      <div className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">Nos produits</p>
-        <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight">Le catalogue LCG</h1>
-        <p className="mt-4 leading-relaxed text-muted-foreground">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      <div className="rounded-[1.75rem] border border-border bg-linear-to-br from-card via-card to-accent p-5 shadow-card-soft sm:p-8">
+        <p className="text-sm font-semibold text-primary">Nos produits</p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Le catalogue LCG</h1>
+        <p className="mt-3 max-w-[62ch] leading-relaxed text-muted-foreground">
           Tous nos glaçons sont fabriqués à partir d&apos;eau minérale contrôlée et livrés en conditionnement scellé. Ajoutez vos produits au panier puis choisissez livraison immédiate ou pré-commande à une date donnée.
         </p>
       </div>
@@ -60,10 +60,11 @@ export default function ProduitsPage() {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
+          aria-label="Rechercher un produit"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Rechercher un produit..."
-          className="w-full rounded-xl border border-border bg-card py-3 pl-10 pr-4 text-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+          className="w-full rounded-xl border border-input bg-card py-3 pl-10 pr-4 text-sm transition focus:border-primary"
         />
       </div>
 
@@ -72,6 +73,7 @@ export default function ProduitsPage() {
           <button
             key={f.slug}
             type="button"
+            aria-pressed={activeCategory === f.slug}
             onClick={() => setActiveCategory(f.slug)}
             className={`rounded-full px-5 py-2.5 text-sm font-bold transition-colors ${
               activeCategory === f.slug

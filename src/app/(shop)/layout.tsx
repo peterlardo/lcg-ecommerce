@@ -10,7 +10,7 @@ export default function ShopLayout({
   return (
     <>
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="lcg-theme flex-1 bg-background text-foreground">{children}</main>
       <Footer />
       <WhatsAppButton />
     </>

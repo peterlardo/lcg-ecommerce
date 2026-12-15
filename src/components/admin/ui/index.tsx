@@ -49,7 +49,7 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="font-display text-xl font-extrabold text-adm-ink sm:text-2xl">{title}</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight text-adm-ink sm:text-3xl">{title}</h1>
         {subtitle && <div className="mt-0.5 text-sm text-adm-muted">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -73,7 +73,7 @@ export function StatTile({ label, value, badge, children, className }: {
   return (
     <Tile className={className}>
       <div className="text-xs text-adm-muted">{label}</div>
-      <div className="mt-1 font-display text-2xl font-extrabold text-adm-ink">{value}</div>
+      <div className="mt-1 font-display text-2xl font-bold tracking-tight text-adm-ink tabular-nums">{value}</div>
       {badge && <Pill tone={badge.tone} className="mt-1.5">{badge.text}</Pill>}
       {children && <div className="mt-3">{children}</div>}
     </Tile>

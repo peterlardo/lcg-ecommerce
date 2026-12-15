@@ -131,11 +131,11 @@ export function OrdersReportView({ report }: { report: OrdersReport }) {
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={days.map((d) => ({ name: d.day.slice(8) + "/" + d.day.slice(5, 7), commandes: d.count }))}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#9ca3af" minTickGap={8} interval="preserveStartEnd" />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} stroke="#9ca3af" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" minTickGap={8} interval="preserveStartEnd" />
+              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
               <Tooltip contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb" }} />
-              <Bar dataKey="commandes" fill="#1f4fa3" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="commandes" fill="var(--chart-primary)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

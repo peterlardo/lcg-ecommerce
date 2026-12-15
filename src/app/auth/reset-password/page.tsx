@@ -54,12 +54,12 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a1d3a] via-[#1a2744] to-[#0f2d5c] px-4">
+      <div className="flex min-h-screen items-center justify-center lcg-theme bg-hero-gradient px-4">
         <div className="relative w-full max-w-md">
-          <div className="rounded-2xl bg-white/95 backdrop-blur-sm p-8 shadow-2xl shadow-black/20 text-center">
-            <h1 className="text-xl font-bold text-gray-800 mb-4">Lien invalide</h1>
-            <p className="text-sm text-gray-500 mb-6">Ce lien de réinitialisation est invalide ou manquant.</p>
-            <Link href="/auth/personnel" className="rounded-lg bg-gradient-to-r from-gray-800 to-gray-900 px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:from-gray-900 hover:to-black">
+          <div className="rounded-2xl border border-border bg-card p-8 shadow-frost text-center">
+            <h1 className="text-xl font-bold text-foreground mb-4">Lien invalide</h1>
+            <p className="text-sm text-muted-foreground mb-6">Ce lien de réinitialisation est invalide ou manquant.</p>
+            <Link href="/auth/personnel" className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-primary/90">
               Retour à la connexion
             </Link>
           </div>
@@ -69,23 +69,21 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a1d3a] via-[#1a2744] to-[#0f2d5c] px-4">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(26,39,68,0.4)_0%,transparent_60%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(10,29,58,0.5)_0%,transparent_60%)]" />
+    <div className="flex min-h-screen items-center justify-center lcg-theme bg-hero-gradient px-4">
 
       <div className="relative w-full max-w-md">
-        <div className="rounded-2xl bg-white/95 backdrop-blur-sm p-8 shadow-2xl shadow-black/20">
+        <div className="rounded-2xl border border-border bg-card p-8 shadow-frost">
           <div className="mb-8 flex flex-col items-center">
             {/* eslint-disable-next-line @next/next/no-img-element -- Logo statique simple (fichier public), next/image non requis */}
             <img
               src="/logo-lcg.jpeg"
               alt="LCG — La Congolaise des Glaçons"
-              className="h-20 w-20 rounded-full object-cover ring-4 ring-gray-800/20 shadow-lg"
+              className="h-20 w-20 rounded-full object-cover ring-4 ring-accent shadow-lg"
             />
-            <h1 className="mt-4 text-2xl font-bold text-gray-800">
+            <h1 className="mt-4 text-2xl font-bold text-foreground">
               Nouveau mot de passe
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               Choisissez un nouveau mot de passe pour votre compte
             </p>
           </div>
@@ -97,7 +95,7 @@ function ResetPasswordForm() {
               </div>
               <Link
                 href="/auth/personnel"
-                className="block w-full rounded-lg bg-gradient-to-r from-gray-800 to-gray-900 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-md transition-all hover:from-gray-900 hover:to-black hover:shadow-lg"
+                className="block w-full rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white shadow-md transition-all hover:bg-primary/90 hover:shadow-lg"
               >
                 Se connecter
               </Link>
@@ -111,7 +109,7 @@ function ResetPasswordForm() {
               )}
 
               <div>
-                <label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700">
+                <label htmlFor="password" className="mb-1 block text-sm font-medium text-foreground">
                   Nouveau mot de passe
                 </label>
                 <input
@@ -121,13 +119,13 @@ function ResetPasswordForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors focus:border-gray-600 focus:ring-2 focus:ring-gray-600/30"
+                  className="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm text-foreground transition-colors focus:border-primary"
                   placeholder="••••••••"
                 />
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="mb-1 block text-sm font-medium text-gray-700">
+                <label htmlFor="confirmPassword" className="mb-1 block text-sm font-medium text-foreground">
                   Confirmer le mot de passe
                 </label>
                 <input
@@ -137,7 +135,7 @@ function ResetPasswordForm() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors focus:border-gray-600 focus:ring-2 focus:ring-gray-600/30"
+                  className="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm text-foreground transition-colors focus:border-primary"
                   placeholder="••••••••"
                 />
               </div>
@@ -145,7 +143,7 @@ function ResetPasswordForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-gradient-to-r from-gray-800 to-gray-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-gray-900/25 transition-all hover:from-gray-900 hover:to-black hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-card-soft transition-all hover:bg-primary/90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
@@ -160,7 +158,7 @@ function ResetPasswordForm() {
               <div className="text-center">
                 <Link
                   href="/auth/personnel"
-                  className="text-sm text-gray-500 underline underline-offset-4 transition-colors hover:text-gray-700"
+                  className="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   Retour à la connexion
                 </Link>
@@ -179,7 +177,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#0a1d3a] text-white">Chargement...</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center lcg-theme bg-hero-gradient text-white">Chargement...</div>}>
       <ResetPasswordForm />
     </Suspense>
   )

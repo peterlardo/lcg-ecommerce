@@ -51,7 +51,7 @@ function LotStatus({ status, remaining }: { status: string; remaining: number })
 
 const opt = (v: number | null | undefined, suffix = "") => (v == null ? "—" : `${n(v)}${suffix}`)
 
-const BRAND = "#1f4fa3"
+const BRAND = "var(--chart-primary)"
 const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 })
 const n = (v: number) => nf.format(v)
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(v * 100)} %`)
@@ -268,11 +268,11 @@ export default function TableauProductionPage() {
                     <div className="h-48">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={outChart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap={2}>
-                          <CartesianGrid vertical={false} stroke="#f0f0f0" />
-                          <XAxis dataKey="date" tickFormatter={dayFr} tick={{ fontSize: 11 }} stroke="#9ca3af" interval="preserveStartEnd" minTickGap={12} />
-                          <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" tickFormatter={(v: number) => n(v)} width={48} allowDecimals={false} />
+                          <CartesianGrid vertical={false} stroke="var(--border)" />
+                          <XAxis dataKey="date" tickFormatter={dayFr} tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" interval="preserveStartEnd" minTickGap={12} />
+                          <YAxis tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" tickFormatter={(v: number) => n(v)} width={48} allowDecimals={false} />
                           <Tooltip labelFormatter={(v) => longDayFr(String(v))} formatter={(v) => [`${n(Number(v))} ${outFormatRow.unit}`, "Vendu"]} contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb", fontSize: 12 }} cursor={{ fill: "rgba(31,79,163,0.06)" }} />
-                          <Bar dataKey="sold" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                          <Bar dataKey="sold" fill={BRAND} radius={[6, 6, 0, 0]} maxBarSize={22} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -331,12 +331,12 @@ export default function TableauProductionPage() {
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.days} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap={2}>
-                    <CartesianGrid vertical={false} stroke="#f0f0f0" />
-                    <XAxis dataKey="date" tickFormatter={dayFr} tick={{ fontSize: 11 }} stroke="#9ca3af" interval="preserveStartEnd" minTickGap={12} />
-                    <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" tickFormatter={(v: number) => n(v)} width={56} />
+                    <CartesianGrid vertical={false} stroke="var(--border)" />
+                    <XAxis dataKey="date" tickFormatter={dayFr} tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" interval="preserveStartEnd" minTickGap={12} />
+                    <YAxis tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" tickFormatter={(v: number) => n(v)} width={56} />
                     <Tooltip content={<DayTooltip />} cursor={{ fill: "rgba(31,79,163,0.06)" }} />
                     {data.objectiveKgPerDay > 0 && <ReferenceLine y={data.objectiveKgPerDay} stroke="#6b7280" strokeDasharray="4 4" strokeWidth={1.5} />}
-                    <Bar dataKey="conformKg" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                    <Bar dataKey="conformKg" fill={BRAND} radius={[6, 6, 0, 0]} maxBarSize={22} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

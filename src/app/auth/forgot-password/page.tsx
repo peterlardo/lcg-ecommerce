@@ -31,23 +31,21 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-[#0a1d3a] via-[#1a2744] to-[#0f2d5c] p-4 sm:p-8">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(26,39,68,0.4)_0%,transparent_60%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(10,29,58,0.5)_0%,transparent_60%)]" />
+    <div className="flex min-h-screen w-full items-center justify-center lcg-theme bg-hero-gradient p-4 sm:p-8">
 
-      <div className="relative flex h-full min-h-[calc(100vh-2rem)] w-full flex-col justify-center sm:min-h-[calc(100vh-4rem)]">
-        <div className="flex flex-1 flex-col justify-center rounded-3xl bg-white/95 backdrop-blur-sm p-8 shadow-2xl shadow-black/20 sm:p-12 lg:p-16">
-          <div className="mb-10 flex flex-col items-center">
+      <div className="w-full max-w-xl">
+        <div className="flex flex-1 flex-col justify-center rounded-3xl border border-border bg-card p-5 shadow-frost sm:p-9">
+          <div className="mb-8 flex flex-col items-center text-center">
             {/* eslint-disable-next-line @next/next/no-img-element -- Logo statique simple (fichier public), next/image non requis */}
             <img
               src="/logo-lcg.jpeg"
               alt="LCG — La Congolaise des Glaçons"
-              className="h-28 w-28 rounded-full object-cover ring-4 ring-gray-800/20 shadow-lg sm:h-36 sm:w-36"
+              className="size-16 rounded-full object-cover ring-4 ring-accent sm:size-20"
             />
-            <h1 className="mt-5 text-4xl font-bold text-gray-800 sm:text-5xl">
+            <h1 className="mt-5 font-display text-2xl font-bold text-foreground sm:text-3xl">
               Mot de passe oublié
             </h1>
-            <p className="mt-2 text-lg text-gray-500 sm:text-xl">
+            <p className="mt-2 text-base text-muted-foreground">
               Entrez votre email pour recevoir un lien de réinitialisation
             </p>
           </div>
@@ -59,7 +57,7 @@ export default function ForgotPasswordPage() {
               </div>
               <Link
                 href="/auth/personnel"
-                className="block w-full rounded-xl bg-gradient-to-r from-gray-800 to-gray-900 px-6 py-4 text-center text-lg font-semibold text-white shadow-md transition-all hover:from-gray-900 hover:to-black hover:shadow-lg"
+                className="block w-full rounded-xl bg-primary px-6 py-4 text-center text-lg font-semibold text-white shadow-md transition-all hover:bg-primary/90 hover:shadow-lg"
               >
                 Retour à la connexion
               </Link>
@@ -73,7 +71,7 @@ export default function ForgotPasswordPage() {
               )}
 
               <div>
-                <label htmlFor="email" className="mb-2 block text-base font-medium text-gray-700">
+                <label htmlFor="email" className="mb-2 block text-base font-medium text-foreground">
                   Email professionnel
                 </label>
                 <input
@@ -83,7 +81,7 @@ export default function ForgotPasswordPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoFocus
-                  className="w-full rounded-xl border border-gray-300 px-5 py-4 text-lg text-gray-900 outline-none transition-colors focus:border-gray-600 focus:ring-2 focus:ring-gray-600/30"
+                  className="w-full rounded-xl border border-input bg-background px-5 py-4 text-lg text-foreground transition-colors focus:border-primary"
                   placeholder="nom@lcg.cg"
                 />
               </div>
@@ -91,7 +89,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-gradient-to-r from-gray-800 to-gray-900 px-6 py-4 text-lg font-semibold text-white shadow-md shadow-gray-900/25 transition-all hover:from-gray-900 hover:to-black hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-primary px-6 py-4 text-lg font-semibold text-white shadow-card-soft transition-all hover:bg-primary/90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
@@ -106,7 +104,7 @@ export default function ForgotPasswordPage() {
               <div className="text-center">
                 <Link
                   href="/auth/personnel"
-                  className="text-base text-gray-500 underline underline-offset-4 transition-colors hover:text-gray-700"
+                  className="text-base text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   Retour à la connexion
                 </Link>

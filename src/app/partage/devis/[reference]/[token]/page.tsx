@@ -64,12 +64,12 @@ export default function PublicDevisPage() {
   }, [reference, token])
 
   if (loading) {
-    return <main className="flex min-h-screen items-center justify-center bg-gray-50 text-sm text-gray-500">Chargement du devis…</main>
+    return <main className="lcg-theme flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Chargement du devis…</main>
   }
 
   if (error || !data) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+      <main className="lcg-theme flex min-h-screen items-center justify-center bg-background px-4">
         <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 text-center shadow-sm">
           <h1 className="text-lg font-semibold text-gray-900">Devis indisponible</h1>
           <p className="mt-2 text-sm text-gray-500">{error || "Ce devis est introuvable."}</p>
@@ -79,7 +79,7 @@ export default function PublicDevisPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 py-6 print:bg-white print:py-0">
+    <main className="lcg-theme min-h-screen bg-background py-6 print:bg-white print:py-0">
       <div className="mx-auto max-w-3xl px-4 print:max-w-none print:px-0">
         <div className="mb-3 flex justify-end print:hidden">
           <button

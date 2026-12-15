@@ -1,20 +1,20 @@
 /* Thème du DateRangePicker (react-day-picker v10) aligné sur la palette admin. */
 .rdp-root {
-  --rdp-accent-color: #1f4fa3;
-  --rdp-accent-background-color: #e8eefb;
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--accent);
   --rdp-day_button-border-radius: 0.5rem;
-  --rdp-today-color: #1f4fa3;
+  --rdp-today-color: var(--primary);
   --rdp-outside-opacity: 0.4;
   font-size: 0.8125rem;
 }
 
 .rdp-root .rdp-month_caption {
   font-weight: 600;
-  color: #111827;
+  color: var(--foreground);
 }
 
 .rdp-root .rdp-weekday {
-  color: #6b7280;
+  color: var(--muted-foreground);
   font-weight: 500;
   font-size: 0.72rem;
 }
@@ -24,27 +24,27 @@
 }
 
 .rdp-root .rdp-day_button:hover:not([disabled]) {
-  background-color: #f3f4f6;
+  background-color: var(--muted);
 }
 
 .rdp-root .rdp-selected .rdp-day_button {
-  background-color: #1f4fa3;
-  color: #ffffff;
-  border-color: #1f4fa3;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
 }
 
 .rdp-root .rdp-range_start .rdp-day_button,
 .rdp-root .rdp-range_end .rdp-day_button {
-  background-color: #1f4fa3;
-  color: #ffffff;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .rdp-root .rdp-range_middle {
-  background-color: #e8eefb;
+  background-color: var(--accent);
 }
 
 .rdp-root .rdp-range_middle .rdp-day_button {
-  color: #1f4fa3;
+  color: var(--accent-foreground);
 }
 
 .rdp-root .rdp-nav button {
@@ -52,5 +52,5 @@
 }
 
 .rdp-root .rdp-nav button:hover {
-  background-color: #f3f4f6;
+  background-color: var(--muted);
 }

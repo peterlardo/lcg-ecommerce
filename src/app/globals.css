@@ -4,15 +4,6 @@
   --font-sans: "Manrope", sans-serif;
   --font-display: "Sora", sans-serif;
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-glow: var(--primary-glow);
   --color-primary-50: oklch(97% .015 250);
   --color-primary-100: oklch(93% .035 253);
   --color-primary-200: oklch(87% .06 255);
@@ -24,6 +15,28 @@
   --color-primary-800: oklch(31% .14 263);
   --color-primary-900: oklch(26% .11 263);
   --color-primary-950: oklch(19% .08 263);
+  --color-adm-page: #f9fafb;
+  --color-adm-ok: #047857;
+  --color-adm-ok-bg: #d1fae5;
+  --color-adm-warn: #b45309;
+  --color-adm-warn-bg: #fef3c7;
+  --color-adm-bad: #b91c1c;
+  --color-adm-bad-bg: #fee2e2;
+  --color-adm-info: #1d4ed8;
+  --color-adm-info-bg: #dbeafe;
+  --radius-tile: 20px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-glow: var(--primary-glow);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -39,11 +52,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius: 1rem;
-
-  /* Administration — design « tuiles » (spec 2026-12-15-admin-design-tuiles §5.1)
-     2026-12-15 : couleurs remappées sur l'ancienne palette (:root) — structure conservée. */
-  --color-adm-page: #F9FAFB; /* ancien bg-gray-50 du shell */
   --color-adm-tile: var(--card);
   --color-adm-line: var(--border);
   --color-adm-field: var(--input);
@@ -53,15 +61,7 @@
   --color-adm-deep: var(--deep);
   --color-adm-soft: var(--accent);
   --color-adm-head: var(--muted);
-  --color-adm-ok: #047857;
-  --color-adm-ok-bg: #D1FAE5;
-  --color-adm-warn: #B45309;
-  --color-adm-warn-bg: #FEF3C7;
-  --color-adm-bad: #B91C1C;
-  --color-adm-bad-bg: #FEE2E2;
-  --color-adm-info: #1D4ED8;
-  --color-adm-info-bg: #DBEAFE;
-  --radius-tile: 20px;
+  --color-lime-highlight: var(--lime-highlight);
 }
 
 :root {
@@ -89,10 +89,46 @@
   --border: oklch(91% .018 240);
   --input: oklch(91% .018 240);
   --ring: oklch(66% .13 240);
+  --lime-highlight: #daf88b;
+  --chart-primary: #1f4fa3;
+  --chart-secondary: #0f766e;
+  --chart-tertiary: #7c3aed;
   --gradient-hero: linear-gradient(140deg, oklch(30% .13 263) 0%, oklch(44% .19 263) 55%, oklch(60% .15 245) 100%);
   --gradient-ice: linear-gradient(160deg, oklch(97% .012 230) 0%, oklch(93% .035 232) 100%);
   --shadow-frost: 0 18px 45px -18px oklch(44% .19 263 / .28);
   --shadow-card: 0 8px 28px -12px oklch(44% .19 263 / .16);
+}
+
+@media screen {
+  .lcg-theme {
+    --background: #f2f3f9;
+    --foreground: #191a33;
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --primary: #5141b9;
+    --primary-foreground: #fff;
+    --primary-glow: #7766e2;
+    --secondary: #ebe9fb;
+    --secondary-foreground: #3f348b;
+    --muted: #f0eff8;
+    --muted-foreground: #53566e;
+    --accent: #e9e4ff;
+    --accent-foreground: #362a82;
+    --frost: #eceef7;
+    --deep: #1f2257;
+    --deep-foreground: #f8f7ff;
+    --border: #e0e1ee;
+    --input: #aeb1ca;
+    --ring: #6652ce;
+    --gradient-hero: linear-gradient(135deg, #153f81, #282665 52%, #4c3c9a);
+    --gradient-ice: linear-gradient(155deg, #f8f7ff, #e7e3fb);
+    --shadow-frost: 0 16px 34px -14px rgb(31 34 87 / 30%);
+    --shadow-card: 0 3px 18px -7px rgb(31 34 87 / 14%);
+
+    --chart-primary: #7160d7;
+    --chart-secondary: #527bba;
+    --chart-tertiary: #729738;
+  }
 }
 
 @layer base {
@@ -178,6 +214,17 @@
    Ces règles s'appliquent à tout ce qui se trouve dans un élément `.pos-touch` (enveloppe de
    l'administration et écran de connexion) : aucun écran n'a à les répéter. */
 @layer components {
+  @media screen {
+    .lcg-theme :where(.bg-adm-tile.rounded-tile) {
+      box-shadow: var(--shadow-card);
+    }
+
+    .lcg-theme :where(a, button, summary, input, select, textarea):focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+  }
+
   .pos-touch {
     /* le plus petit texte passe de 12 à 14 px, le texte courant de 14 à 16 px */
     --text-xs: 0.875rem;
@@ -236,6 +283,13 @@
     /* un champ plus grand rétrécit dans sa colonne au lieu de faire déborder la page */
     min-width: 0;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lcg-theme .animate-rise,
+  .lcg-theme .animate-float,
+  .lcg-theme .animate-pulse { animation: none; }
 }
 
 /* Cas où une classe utilitaire fixe une taille trop petite : ces règles passent devant. */
@@ -310,8 +364,8 @@
   padding: 0 1.1rem;
   font-weight: 700;
   font-size: 0.875rem;
-  color: #fff;
-  background-image: linear-gradient(90deg, var(--color-adm-accent), var(--color-adm-deep));
+  color: var(--primary-foreground);
+  background-color: var(--primary);
   &:hover { filter: brightness(1.06); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
@@ -323,17 +377,17 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  border: 1px solid var(--color-adm-line);
-  background: var(--color-adm-tile);
+  border: 1px solid var(--border);
+  background: var(--card);
   padding: 0 1rem;
   font-weight: 600;
   font-size: 0.875rem;
-  color: var(--color-adm-ink);
-  &:hover { background: var(--color-adm-head); }
+  color: var(--foreground);
+  &:hover { background: var(--muted); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 /* Administration — cellules des tableaux DataTable (lignes de 44 px minimum) */
 .adm-table th { padding: 0.7rem 0.9rem; white-space: nowrap; }
-.adm-table td { padding: 0.7rem 0.9rem; height: 2.75rem; border-top: 1px solid var(--color-adm-line); vertical-align: middle; }
-.adm-table tbody tr:hover { background: color-mix(in srgb, var(--color-adm-soft) 35%, transparent); }
+.adm-table td { padding: 0.7rem 0.9rem; height: 2.75rem; border-top: 1px solid var(--border); vertical-align: middle; }
+.adm-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 45%, transparent); }

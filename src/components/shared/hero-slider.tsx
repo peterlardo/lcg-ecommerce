@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Snowflake } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 const slides = [
   {
@@ -12,7 +12,7 @@ const slides = [
     title: (
       <>
         La fraîcheur pure,<br />
-        <span className="text-gradient-ice">livrée chez vous.</span>
+        livrée chez vous.
       </>
     ),
     description:
@@ -26,7 +26,7 @@ const slides = [
     title: (
       <>
         Production artisanale,<br />
-        <span className="text-gradient-ice">qualité garantie.</span>
+        qualité garantie.
       </>
     ),
     description:
@@ -40,7 +40,7 @@ const slides = [
     title: (
       <>
         Contrôle qualité des glaçons<br />
-        <span className="text-gradient-ice">en laboratoire.</span>
+        en laboratoire.
       </>
     ),
     description:
@@ -55,87 +55,83 @@ const INTERVAL = 10000
 export function HeroSlider() {
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [hasFocus, setHasFocus] = useState(false)
 
   const next = useCallback(() => {
     setCurrent((i) => (i + 1) % slides.length)
   }, [])
 
   useEffect(() => {
-    if (paused) return
-    const id = setInterval(next, INTERVAL)
-    return () => clearInterval(id)
-  }, [paused, next])
+    if (paused || hasFocus || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const id = setTimeout(next, INTERVAL)
+    return () => clearTimeout(id)
+  }, [current, hasFocus, next, paused])
 
   return (
     <section
-      className="relative overflow-hidden bg-hero-gradient text-primary-foreground"
+      className="mx-auto max-w-6xl px-4 pt-8 sm:pt-12"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocus={() => setHasFocus(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false)
+      }}
     >
-      {/* Images */}
-      {slides.map((slide, i) => (
-        <Image
-          key={slide.image}
-          src={slide.image}
-          alt={slide.alt}
-          width={1920}
-          height={1080}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[2000ms] ${
-            i === current ? "opacity-100" : "opacity-0"
-          }`}
-          priority={i === 0}
-        />
-      ))}
-
-      {/* Dark overlay for text readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
-
-      {/* Content */}
-      <div className="relative mx-auto max-w-6xl px-4 py-24 md:py-36">
-        <div className="max-w-2xl animate-rise">
-          <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight md:text-6xl">
+      <div className="grid items-stretch gap-3 rounded-[1.75rem] border border-border bg-card p-3 shadow-card-soft lg:grid-cols-[1.05fr_1fr] lg:p-4">
+        <div className="self-center px-4 py-6 sm:px-8 sm:py-10 lg:py-12">
+          <h1 className="max-w-[19ch] text-balance font-display text-[clamp(1.9rem,4.4vw,3.4rem)] font-bold leading-[1.1] tracking-tight">
             {slides[current].title}
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-primary-foreground/85 md:text-lg">
+          <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
             {slides[current].description}
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-2.5">
             <Link
               href={slides[current].cta.href}
-              className="inline-flex items-center gap-2 rounded-full bg-primary-foreground px-7 py-3.5 font-display text-sm font-bold text-primary shadow-frost transition-transform hover:scale-[1.04]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-highlight px-4 py-2.5 text-sm font-extrabold text-foreground transition-colors hover:bg-[#c9ed6f]"
             >
               {slides[current].cta.label}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href={slides[current].ctaSecondary.href}
-              className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/35 px-7 py-3.5 font-display text-sm font-bold text-primary-foreground backdrop-blur transition-colors hover:bg-primary-foreground/10"
+              className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 py-2.5 text-sm font-bold text-accent-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
             >
               {slides[current].ctaSecondary.label}
             </Link>
           </div>
         </div>
 
-        {/* Dots */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrent(i)}
-              aria-label={`Slide ${i + 1}`}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                i === current
-                  ? "w-8 bg-primary-foreground"
-                  : "w-2.5 bg-primary-foreground/40 hover:bg-primary-foreground/60"
-              }`}
+        <div className="relative isolate min-h-52 overflow-hidden rounded-[1.2rem] bg-hero-gradient sm:min-h-72 lg:min-h-104">
+          {slides.map((slide, i) => (
+            <Image
+              key={slide.image}
+              src={slide.image}
+              alt={slide.alt}
+              aria-hidden={i !== current}
+              fill
+              sizes="(min-width: 1160px) 535px, (min-width: 1024px) 48vw, 95vw"
+              className={`object-cover transition-opacity duration-700 motion-reduce:transition-none ${i === current ? "opacity-100" : "opacity-0"}`}
+              loading={i === 0 ? "eager" : undefined}
+              fetchPriority={i === 0 ? "high" : undefined}
             />
           ))}
+          <div className="absolute right-3 bottom-3 flex rounded-full bg-deep p-0.5">
+            {slides.map((slide, i) => (
+              <button
+                key={slide.image}
+                type="button"
+                onClick={() => setCurrent(i)}
+                aria-label={`Diapositive ${i + 1}`}
+                aria-current={i === current ? "true" : undefined}
+                className="grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-white focus-visible:-outline-offset-3"
+              >
+                <span aria-hidden="true" className={`h-1.5 rounded-full ${i === current ? "w-5 bg-lime-highlight" : "w-2 bg-white/70"}`} />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-
-      {/* Decorative snowflakes */}
-      <Snowflake className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 opacity-5" aria-hidden="true" />
-      <Snowflake className="pointer-events-none absolute -bottom-10 -right-10 h-48 w-48 opacity-5" aria-hidden="true" />
     </section>
   )
 }

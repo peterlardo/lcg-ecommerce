@@ -68,26 +68,17 @@ export default function PersonnelLoginPage() {
   }
 
   return (
-    <div className="pos-touch relative flex min-h-screen w-full flex-col items-center justify-center bg-[linear-gradient(170deg,#1F4FA3_0%,#17418A_55%,#123B82_100%)] px-4 py-10 sm:px-6">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(60% 45% at 50% 0%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 70%)",
-        }}
-      />
-
-      <div className="relative w-full max-w-3xl">
+    <div className="lcg-theme pos-touch flex min-h-screen w-full flex-col items-center justify-center bg-hero-gradient px-4 py-10 sm:px-6">
+      <div className="w-full max-w-xl">
         <div className="flex flex-col items-center text-center">
-          <div className="rounded-full bg-white p-4 shadow-xl shadow-[#0b2c63]/35 ring-1 ring-white/60 sm:p-5">
+          <div className="rounded-full bg-white p-3 shadow-frost sm:p-4">
             <Image
               src="/logo-lcg-transparent.png"
               alt="LCG — La Congolaise des Glaçons"
               width={104}
               height={101}
-              priority
-              className="h-20 w-auto object-contain sm:h-24"
+              loading="eager"
+              className="h-14 w-auto object-contain sm:h-16"
             />
           </div>
           <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -96,11 +87,11 @@ export default function PersonnelLoginPage() {
           <p className="mt-2 text-base text-white/70 sm:text-lg">Espace staff &amp; administration</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-10 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-7 space-y-5 rounded-[1.75rem] border border-border bg-card p-5 text-foreground shadow-frost sm:p-8">
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200/40 bg-red-500/15 px-4 py-3 text-base text-red-50"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-base text-red-800"
             >
               {error}
             </div>
@@ -110,14 +101,14 @@ export default function PersonnelLoginPage() {
               type="button"
               disabled={loading}
               onClick={(e) => void handleSubmit(e as unknown as React.FormEvent, true)}
-              className="w-full rounded-xl border border-white/35 bg-white px-6 py-3.5 text-base font-bold text-[#17418A] shadow-lg transition hover:bg-white/90 disabled:opacity-60"
+              className="w-full rounded-xl bg-accent px-6 py-3.5 text-base font-bold text-accent-foreground transition hover:bg-muted disabled:opacity-60"
             >
               Me connecter ici et déconnecter l&apos;autre appareil
             </button>
           )}
 
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-semibold text-white/80">
+            <label htmlFor="email" className="mb-2 block text-sm font-semibold">
               Email professionnel
             </label>
             <input
@@ -133,12 +124,12 @@ export default function PersonnelLoginPage() {
               required
               autoFocus
               placeholder="nom@lcg.cg"
-              className="w-full rounded-xl border border-transparent bg-white px-5 py-3.5 text-base text-gray-900 shadow-lg shadow-[#0b2c63]/25 outline-none transition placeholder:text-gray-400 focus:ring-4 focus:ring-white/40"
+              className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base placeholder:text-muted-foreground"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-semibold text-white/80">
+            <label htmlFor="password" className="mb-2 block text-sm font-semibold">
               Mot de passe
             </label>
             <input
@@ -150,14 +141,14 @@ export default function PersonnelLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               placeholder="••••••••"
-              className="w-full rounded-xl border border-transparent bg-white px-5 py-3.5 text-base text-gray-900 shadow-lg shadow-[#0b2c63]/25 outline-none transition placeholder:text-gray-400 focus:ring-4 focus:ring-white/40"
+              className="w-full rounded-xl border border-input bg-background px-4 py-3 text-base placeholder:text-muted-foreground"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl border border-white/35 bg-white/15 px-6 py-3.5 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl bg-lime-highlight px-6 py-3.5 text-base font-extrabold text-foreground transition-colors hover:bg-[#c9ed6f] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <span className="inline-flex items-center justify-center gap-2">
@@ -184,14 +175,14 @@ export default function PersonnelLoginPage() {
           <div className="text-center">
             <Link
               href="/auth/forgot-password"
-              className="text-sm font-medium text-white/70 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+              className="text-sm font-semibold text-primary underline underline-offset-4"
             >
               Mot de passe oublié ?
             </Link>
           </div>
         </form>
 
-        <p className="mt-10 text-center text-xs text-white/45">
+        <p className="mt-6 text-center text-xs text-white/75">
           © {new Date().getFullYear()} La Congolaise des Glaçons — Espace réservé au personnel
         </p>
       </div>
