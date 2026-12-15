@@ -412,7 +412,7 @@ export default function ClientsPage() {
       ) : (
         <div className="space-y-2 sm:space-y-3">
           {canAssign && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-tile border border-adm-line bg-adm-tile px-3 py-2 sm:px-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-adm-line bg-adm-tile px-3 py-2 sm:px-4">
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-adm-ink/85">
                 <input
                   type="checkbox"

@@ -229,7 +229,7 @@ export function CreancesPanel() {
             <button
               type="button"
               onClick={() => setClientFilter(null)}
-              className="mb-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 text-sm font-medium text-adm-accent hover:bg-primary/10"
+              className="mb-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 text-sm font-medium text-adm-accent hover:bg-adm-soft"
             >
               Client : {byClient.find((c) => c.clientId === clientFilter)?.clientName ?? "sélectionné"}
               <X className="h-4 w-4" />

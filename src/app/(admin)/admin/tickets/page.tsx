@@ -248,7 +248,7 @@ export default function TicketsPage() {
               {paged.map((ticket) => (
                 <Fragment key={ticket.id}>
                   <tr
-                    className={`cursor-pointer transition-colors ${expanded === ticket.id ? "bg-primary/5" : "hover:bg-adm-head/30"}`}
+                    className={`cursor-pointer transition-colors ${expanded === ticket.id ? "bg-primary/5" : "hover:bg-adm-head"}`}
                     onClick={() => setExpanded(expanded === ticket.id ? null : ticket.id)}
                   >
                     <td className="px-3 sm:px-5 py-3 sm:py-4">

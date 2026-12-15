@@ -41,17 +41,18 @@
 
   --radius: 1rem;
 
-  /* Administration — design « tuiles » (spec 2026-12-15-admin-design-tuiles §5.1) */
-  --color-adm-page: #F7FAFC;
-  --color-adm-tile: #FFFFFF;
-  --color-adm-line: #E4ECF3;
-  --color-adm-field: #B8C7D6;
-  --color-adm-ink: #0B1B3F;
-  --color-adm-muted: #5E6E87;
-  --color-adm-accent: #0E7FC0;
-  --color-adm-deep: #1F4FA3;
-  --color-adm-soft: #DFF3FB;
-  --color-adm-head: #F3F8FC;
+  /* Administration — design « tuiles » (spec 2026-12-15-admin-design-tuiles §5.1)
+     2026-12-15 : couleurs remappées sur l'ancienne palette (:root) — structure conservée. */
+  --color-adm-page: #F9FAFB; /* ancien bg-gray-50 du shell */
+  --color-adm-tile: var(--card);
+  --color-adm-line: var(--border);
+  --color-adm-field: var(--input);
+  --color-adm-ink: var(--foreground);
+  --color-adm-muted: var(--muted-foreground);
+  --color-adm-accent: var(--primary);
+  --color-adm-deep: var(--deep);
+  --color-adm-soft: var(--accent);
+  --color-adm-head: var(--muted);
   --color-adm-ok: #047857;
   --color-adm-ok-bg: #D1FAE5;
   --color-adm-warn: #B45309;

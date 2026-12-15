@@ -244,7 +244,7 @@ export default function RolesPage() {
 
             return (
               <div key={rd.role} className="rounded-tile border border-adm-line bg-adm-tile overflow-hidden">
-                <div className="flex flex-col gap-2 px-3 py-3 cursor-pointer hover:bg-adm-head/30 transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4" onClick={() => setExpandedRole(isExpanded ? null : rd.role)}>
+                <div className="flex flex-col gap-2 px-3 py-3 cursor-pointer hover:bg-adm-head transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4" onClick={() => setExpandedRole(isExpanded ? null : rd.role)}>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {profile && <span className="h-3 w-3 rounded-full" style={{ backgroundColor: profile.color || "#6b7280" }} />}
                     <span className="text-xs font-semibold text-adm-ink sm:text-sm">{profile?.label || rd.role}</span>
@@ -278,7 +278,7 @@ export default function RolesPage() {
                         </thead>
                         <tbody className="divide-y divide-border/50">
                           {rd.permissions.map((perm) => (
-                            <tr key={perm.module} className="hover:bg-adm-head/20">
+                            <tr key={perm.module} className="hover:bg-adm-head">
                               <td className="px-2 py-2 font-medium text-adm-ink sm:px-5 sm:py-2.5">{moduleLabels[perm.module] || perm.module}</td>
                               {(["canView", "canCreate", "canEdit", "canDelete"] as const).map((field) => (
                                 <td key={field} className="px-2 py-2 text-center sm:px-3 sm:py-2.5">

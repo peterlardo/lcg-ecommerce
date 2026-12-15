@@ -1139,7 +1139,7 @@ export default function VentesPage() {
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => void selectClient(client)}
-                            className="w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-primary/5 border-b border-gray-50 last:border-0"
+                            className="w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-adm-soft border-b border-gray-50 last:border-0"
                           >
                             <p className="font-medium text-adm-ink flex flex-wrap items-center gap-1.5">
                               <span>{label}</span>
@@ -1489,7 +1489,7 @@ export default function VentesPage() {
           ))}
 
           {!historyLoading && filteredHistory.length > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between rounded-tile border border-adm-line bg-adm-tile px-3 sm:px-4 py-2.5 sm:py-3 gap-2 sm:gap-0">
+            <div className="flex flex-col sm:flex-row items-center justify-between rounded-xl border border-adm-line bg-adm-tile px-3 sm:px-4 py-2.5 sm:py-3 gap-2 sm:gap-0">
                       <p className="  text-adm-muted">
                 {filteredHistory.length} vente{filteredHistory.length > 1 ? "s" : ""} · Page {historyCurrentPage}/{historyTotalPages}
               </p>

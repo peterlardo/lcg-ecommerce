@@ -56,7 +56,7 @@ type ZoneForm = { name: string; baseFee: string; sortOrder: string; isActive: bo
 const EMPTY_ZONE: ZoneForm = { name: "", baseFee: "0", sortOrder: "0", isActive: true }
 
 const inputClass =
-  "w-full rounded-lg border border-adm-field bg-white px-3 py-2 text-sm text-adm-ink outline-none focus:border-[#16489f] focus:ring-2 focus:ring-[#16489f]/20"
+  "w-full rounded-lg border border-adm-field bg-white px-3 py-2 text-sm text-adm-ink outline-none focus:border-adm-accent focus:ring-2 focus:ring-adm-accent/30"
 const labelClass = "mb-1 block text-xs font-semibold uppercase tracking-wide text-adm-muted"
 
 function FormError({ message }: { message: string }) {
@@ -375,7 +375,7 @@ export default function LivreursPage() {
             <button
               type="button"
               onClick={() => openAgentForm(null)}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#16489f] px-3 py-2 text-sm font-semibold text-white hover:bg-[#123b82]"
+              className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 py-2 text-sm font-semibold text-white hover:brightness-110"
             >
               <Plus className="h-4 w-4" />
               Nouveau livreur
@@ -384,7 +384,7 @@ export default function LivreursPage() {
             <button
               type="button"
               onClick={() => openZoneForm(null)}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#16489f] px-3 py-2 text-sm font-semibold text-white hover:bg-[#123b82]"
+              className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 py-2 text-sm font-semibold text-white hover:brightness-110"
             >
               <Plus className="h-4 w-4" />
               Nouvelle zone
@@ -433,7 +433,7 @@ export default function LivreursPage() {
             type="button"
             onClick={() => setTab(item.id)}
             className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-              tab === item.id ? "bg-[#16489f] text-white" : "text-adm-muted hover:bg-adm-head"
+              tab === item.id ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "text-adm-muted hover:bg-adm-head"
             }`}
           >
             {item.label}
@@ -711,7 +711,7 @@ export default function LivreursPage() {
                         onClick={() => setFormField("kind", option.id)}
                         className={`rounded-lg border px-3 py-2 text-sm font-semibold ${
                           agentForm.kind === option.id
-                            ? "border-[#16489f] bg-[#16489f] text-white"
+                            ? "border-adm-accent bg-linear-to-r from-adm-accent to-adm-deep text-white"
                             : "border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head"
                         }`}
                       >
@@ -926,7 +926,7 @@ export default function LivreursPage() {
                 type="button"
                 disabled={busy === "agent"}
                 onClick={() => void saveAgent()}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#16489f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#123b82] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50"
               >
                 <Check className="h-4 w-4" />
                 {busy === "agent" ? "Enregistrement…" : editingAgentId ? "Enregistrer" : "Créer le livreur"}
@@ -1022,7 +1022,7 @@ export default function LivreursPage() {
                 type="button"
                 disabled={busy === "zone"}
                 onClick={() => void saveZone()}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#16489f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#123b82] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50"
               >
                 <Check className="h-4 w-4" />
                 {busy === "zone" ? "Enregistrement…" : editingZoneId ? "Enregistrer" : "Créer la zone"}

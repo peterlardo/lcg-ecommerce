@@ -851,7 +851,7 @@ export default function EtatStockPage() {
                             <button
                               onClick={() => void applyAdjustment(row)}
                               disabled={!typed || gap === 0 || busyRow === row.variantId}
-                              className="rounded-lg border border-adm-line px-2.5 py-1.5 text-xs font-semibold text-adm-accent transition-colors hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="rounded-lg border border-adm-line px-2.5 py-1.5 text-xs font-semibold text-adm-accent transition-colors hover:bg-adm-soft disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               {busyRow === row.variantId ? "..." : "Ajuster"}
                             </button>

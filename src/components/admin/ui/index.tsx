@@ -124,7 +124,7 @@ export function FilterChips<T extends string>({ options, value, onChange, classN
             role="tab"
             aria-selected={on}
             onClick={() => onChange(o.value)}
-            className={on ? "btn-adm-primary !min-h-9 !px-3.5 !text-xs" : "btn-adm-ghost !min-h-9 !px-3.5 !text-xs"}
+            className={on ? "btn-adm-primary min-h-9! px-3.5! text-xs!" : "btn-adm-ghost min-h-9! px-3.5! text-xs!"}
           >
             {o.label}
             {o.count !== undefined && <span className={on ? "opacity-85" : "text-adm-muted"}>{o.count}</span>}

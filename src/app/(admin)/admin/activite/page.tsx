@@ -439,7 +439,7 @@ export default function ActivitePage() {
       </div>
 
       {!loading && total > 0 && (
-        <div className="flex flex-col items-center justify-between gap-2 rounded-tile border border-adm-line bg-adm-tile px-3 py-2 sm:flex-row sm:px-4 sm:py-3">
+        <div className="flex flex-col items-center justify-between gap-2 rounded-xl border border-adm-line bg-adm-tile px-3 py-2 sm:flex-row sm:px-4 sm:py-3">
           <p className="text-xs text-adm-muted">
             {total} opération{total > 1 ? "s" : ""} · Page {page}/{totalPages}
           </p>

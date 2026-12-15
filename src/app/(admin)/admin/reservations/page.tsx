@@ -551,7 +551,7 @@ export default function ReservationsPage() {
             </div>
           )}
           {filtered.length > 0 && (
-            <div className="flex items-center justify-between rounded-tile border border-adm-line bg-adm-tile px-4 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-adm-line bg-adm-tile px-4 py-3">
               <p className="text-xs text-adm-muted">{filtered.length} résultat(s) · Page {currentPage}/{totalPages}</p>
               <div className="flex min-w-0 max-w-full items-center gap-1 overflow-x-auto">
                 <button onClick={() => setPage(1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>

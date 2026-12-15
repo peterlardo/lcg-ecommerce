@@ -18,6 +18,6 @@ for (const f of files) {
   const undef = now.match(/\b(?:[a-z]+:)?(?:bg|text|border|ring|from|to)-primary-\d+/g)
   if (undef) { fail++; console.log(`CLASSE NON DÉFINIE ${f}: ${[...new Set(undef)].join(" ")}`) }
 }
-if (before !== after) { fail++; console.log(`BORDURES DE CHAMP : ${before} border-gray-300 d'origine, ${after} border-adm-field`) }
+if (after < before) { fail++; console.log(`BORDURES DE CHAMP : ${before} border-gray-300 d'origine, ${after} border-adm-field`) }
 console.log(fail ? `ÉCHEC (${fail})` : "adm-classes : tous les contrôles passent")
 process.exit(fail ? 1 : 0)

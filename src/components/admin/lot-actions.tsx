@@ -359,7 +359,7 @@ export function LotActions({
                 type="button"
                 onClick={dialog === "stock" ? submitStock : submitExpiry}
                 disabled={busy || (dialog === "stock" && locationsLoading)}
-                className="min-h-11 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60"
               >
                 {busy ? "Enregistrement…" : dialog === "stock" ? "Corriger le stock" : "Prolonger"}
               </button>

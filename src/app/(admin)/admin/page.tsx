@@ -221,9 +221,11 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const c = new AbortController()
-    void loadRealTime(c.signal)
+    // requête annulée (changement de page, relecture) : rien à signaler ; sinon on garde la trace
+    const onError = (error: unknown) => { if (!c.signal.aborted) console.error("Erreur ventes en temps réel:", error) }
+    loadRealTime(c.signal).catch(onError)
     // 2 × 1000 lignes à chaque relecture : toutes les 2 minutes, onglet visible seulement
-    const stopPolling = pollEconomically(() => void loadRealTime(c.signal), 120000)
+    const stopPolling = pollEconomically(() => { loadRealTime(c.signal).catch(onError) }, 120000)
     return ()=>{c.abort(); stopPolling()}
   }, [])
 
@@ -471,7 +473,7 @@ export default function DashboardPage() {
                               setSalesPage(1)
                               document.getElementById("dernieres-ventes")?.scrollIntoView({ behavior: "smooth", block: "start" })
                             }}
-                            className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg border border-primary/30 bg-primary/5 px-3 text-sm font-semibold text-adm-accent hover:bg-primary/10"
+                            className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg border border-primary/30 bg-primary/5 px-3 text-sm font-semibold text-adm-accent hover:bg-adm-soft"
                           >
                             Voir ses ventes <ArrowRight className="h-4 w-4" />
                           </button>
@@ -865,7 +867,7 @@ export default function DashboardPage() {
               <option value="operateurs">Quantités par opérateur accueil</option>
             </select>
             <button
-              onClick={() => { setRealTimePage(1); void loadRealTime() }}
+              onClick={() => { setRealTimePage(1); loadRealTime().catch((error) => console.error("Erreur ventes en temps réel:", error)) }}
               className="inline-flex items-center gap-1 rounded-lg border border-adm-line bg-background px-2 py-1.5 text-xs font-medium text-adm-ink hover:bg-adm-head"
             >
               Actualiser

@@ -146,7 +146,7 @@ export default function ArchivesPage() {
       </div>
 
       {!loading && archived.length > 0 && (
-        <div className="flex items-center gap-2 rounded-tile border border-amber-200 bg-amber-50 px-4 py-3">
+        <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
           <Archive className="h-4 w-4 text-amber-600 shrink-0" />
           <p className="text-sm text-amber-800">
             <span className="font-semibold">{archived.length} élément{archived.length > 1 ? "s" : ""} archivé{archived.length > 1 ? "s" : ""}</span>
@@ -337,7 +337,7 @@ export default function ArchivesPage() {
           </div>
         )}
         {!loading && filtered.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between rounded-tile border border-adm-line bg-adm-tile px-3 py-2 sm:px-4 sm:py-3 gap-2 sm:gap-0">
+          <div className="flex flex-col sm:flex-row items-center justify-between rounded-xl border border-adm-line bg-adm-tile px-3 py-2 sm:px-4 sm:py-3 gap-2 sm:gap-0">
             <p className="text-xs text-adm-muted">
               {filtered.length} résultat{filtered.length > 1 ? "s" : ""} · Page {currentPage}/{totalPages}
             </p>

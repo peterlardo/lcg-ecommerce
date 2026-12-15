@@ -277,14 +277,14 @@ export default function NouveauClientPage() {
               <div className="flex flex-wrap gap-2 mt-3">
                 <Link
                   href={created.type === "B2B" ? "/admin/clients-b2b" : "/admin/clients"}
-                  className="inline-flex items-center min-h-12 px-4 rounded-tile bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
+                  className="inline-flex items-center min-h-12 px-4 rounded-xl bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
                 >
                   Voir le fichier clients
                 </Link>
                 {created.type === "B2B" && (
                   <Link
                     href="/admin/devis-b2b"
-                    className="inline-flex items-center min-h-12 px-4 rounded-tile bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
+                    className="inline-flex items-center min-h-12 px-4 rounded-xl bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
                   >
                     Faire un devis
                   </Link>
@@ -296,7 +296,7 @@ export default function NouveauClientPage() {
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-800 text-base px-4 py-3 rounded-tile" role="alert">
+        <div className="bg-red-50 border border-red-200 text-red-800 text-base px-4 py-3 rounded-xl" role="alert">
           {error}
         </div>
       )}
@@ -410,7 +410,7 @@ export default function NouveauClientPage() {
               <p className="text-base text-amber-800">Vérifiez qu&apos;il ne s&apos;agit pas du même client avant de l&apos;enregistrer une seconde fois.</p>
               <ul className="mt-3 space-y-2">
                 {shownDuplicates.map((d) => (
-                  <li key={d.id} className="bg-white border border-amber-200 rounded-tile px-3.5 py-2.5">
+                  <li key={d.id} className="bg-white border border-amber-200 rounded-xl px-3.5 py-2.5">
                     <p className="text-base font-semibold text-adm-ink">
                       {d.label} <span className="font-normal text-adm-muted">· {d.type === "B2B" ? "entreprise" : "particulier"}{d.isActive ? "" : " · inactif"}</span>
                     </p>
@@ -427,7 +427,7 @@ export default function NouveauClientPage() {
                     type="button"
                     onClick={() => void save(true)}
                     disabled={saving}
-                    className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-tile bg-amber-600 text-white text-base font-semibold hover:bg-amber-700 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl bg-amber-600 text-white text-base font-semibold hover:bg-amber-700 disabled:opacity-60"
                   >
                     {saving && <Loader2 className="h-5 w-5 animate-spin" />}
                     C&apos;est un autre client : enregistrer quand même
@@ -435,7 +435,7 @@ export default function NouveauClientPage() {
                   <button
                     type="button"
                     onClick={() => setConfirmDuplicate(false)}
-                    className="inline-flex items-center min-h-12 px-4 rounded-tile bg-white border border-amber-300 text-base font-medium text-amber-900 hover:bg-amber-100"
+                    className="inline-flex items-center min-h-12 px-4 rounded-xl bg-white border border-amber-300 text-base font-medium text-amber-900 hover:bg-amber-100"
                   >
                     Corriger la saisie
                   </button>
@@ -453,7 +453,7 @@ export default function NouveauClientPage() {
               type="button"
               onClick={locate}
               disabled={locating}
-              className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-tile bg-white border border-adm-field text-base font-medium text-adm-ink hover:border-primary hover:text-adm-accent disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl bg-white border border-adm-field text-base font-medium text-adm-ink hover:border-primary hover:text-adm-accent disabled:opacity-60"
             >
               {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <LocateFixed className="h-5 w-5" />}
               {position ? "Reprendre ma position" : "Je suis chez le client : relever ma position"}

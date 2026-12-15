@@ -526,7 +526,7 @@ export default function LotsPage() {
                       type="button"
                       onClick={adjustLotStock}
                       disabled={adjusting}
-                      className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+                      className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60"
                     >
                       {adjusting ? "Correction…" : "Corriger le stock"}
                     </button>

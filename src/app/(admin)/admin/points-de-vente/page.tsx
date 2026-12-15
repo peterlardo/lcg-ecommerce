@@ -340,7 +340,7 @@ export default function PointsDeVentePage() {
                     </thead>
                     <tbody className="divide-y divide-border">
                       {detail.stocks.map((stock) => (
-                        <tr key={stock.id} className="hover:bg-adm-head/30">
+                        <tr key={stock.id} className="hover:bg-adm-head">
                           <td className="px-2 py-2 sm:px-4 sm:py-3 font-medium text-adm-ink">{stock.variant.product.name}</td>
                           <td className="px-2 py-2 sm:px-4 sm:py-3 text-adm-muted">{stock.variant.format}</td>
                           <td className="px-2 py-2 sm:px-4 sm:py-3 font-semibold text-adm-ink">{stock.quantity}</td>
@@ -395,7 +395,7 @@ export default function PointsDeVentePage() {
                         </thead>
                         <tbody className="divide-y divide-border">
                           {detail.weeklyCash.filter((w) => w.sessions > 0).slice(0, 8).map((week, i) => (
-                            <tr key={i} className="hover:bg-adm-head/30">
+                            <tr key={i} className="hover:bg-adm-head">
                               <td className="px-2 py-2 sm:px-4 sm:py-2.5 text-xs text-adm-muted">{week.label}</td>
                               <td className="px-2 py-2 sm:px-4 sm:py-2.5 font-medium text-adm-ink">{week.sessions}</td>
                               <td className="px-2 py-2 sm:px-4 sm:py-2.5 text-adm-ink hidden sm:table-cell">{formatPrice(week.totalOpened)}</td>
