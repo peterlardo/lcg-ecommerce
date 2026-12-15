@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { AlertCircle, CheckCircle2, FileText, Package, Search, XCircle } from "lucide-react"
+import { MOVEMENT_LBL, MOVEMENT_NEGATIVE_TYPES } from "@/lib/report-labels"
 
 interface LotOption {
   id: string
@@ -266,12 +267,12 @@ export default function TracabilitePage() {
                 {data.movements.map((m) => (
                   <div key={m.id} className="flex items-center justify-between rounded-lg bg-gray-50 px-3 sm:px-4 py-2 sm:py-2.5 text-sm">
                     <div>
-                      <p className="font-medium">{m.type}</p>
+                      <p className="font-medium">{MOVEMENT_LBL[m.type] ?? m.type}</p>
                       <p className="text-xs text-gray-500">{m.reason || m.reference || "-"}</p>
                     </div>
                     <div className="text-right">
-                      <p className={`font-bold ${m.type.includes("SALE") || m.type.includes("LOSS") ? "text-red-600" : "text-green-600"}`}>
-                        {m.type.includes("SALE") || m.type.includes("LOSS") ? "-" : "+"}{m.quantity}
+                      <p className={`font-bold ${MOVEMENT_NEGATIVE_TYPES.has(m.type) ? "text-red-600" : "text-green-600"}`}>
+                        {MOVEMENT_NEGATIVE_TYPES.has(m.type) ? "-" : "+"}{Math.abs(m.quantity)}
                       </p>
                       <p className="text-xs text-gray-500">{fmtDateTime(m.createdAt)}</p>
                     </div>
