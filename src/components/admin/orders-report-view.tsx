@@ -123,6 +123,7 @@ export function OrdersReportView({ report }: { report: OrdersReport }) {
         <Card label="Panier moyen" value={formatPrice(summary.avgOrder)} />
         <Card label="Frais de livraison" value={formatPrice(summary.deliveryFees)} />
         <Card label="Montant annulé" value={formatPrice(summary.cancelledAmount)} />
+        <Card label="Remises" value={formatPrice(summary.discounts)} hint="hors annulées" />
       </div>
 
       <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">

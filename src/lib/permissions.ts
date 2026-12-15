@@ -53,7 +53,7 @@ export const MODULE_ROLES: Record<string, string[]> = {
 }
 
 /** Écrans pilotés par le droit d'un module voisin. */
-export const MODULE_ALIASES: Record<string, string> = { livreurs: "livraisons", archives: "commandes", "devis-b2b": "b2b", "bons-b2b": "b2b", "contrats-b2b": "contrats", "tarifs-b2b": "contrats", "fiches-production": "production", "programmes-production": "production" }
+export const MODULE_ALIASES: Record<string, string> = { livreurs: "livraisons", archives: "commandes", "devis-b2b": "b2b", "bons-b2b": "b2b", "contrats-b2b": "contrats", "tarifs-b2b": "contrats", "fiches-production": "production", "programmes-production": "production", "tableau-production": "production", "sorties-chambres-froides": "production" }
 
 /** Rôles historiques de l'administration : sans aucun droit défini, ils voient tout le menu. */
 export const LEGACY_ADMIN_ROLES = ["ADMIN", "STOCK_MANAGER", "DELIVERY_AGENT", "COMMERCIAL", "COMPTABLE"]
@@ -79,6 +79,11 @@ export const COMMERCIAL_MANAGER_ROLE = "RESPONSABLE_COMMERCIAL"
 /** Écran d'inscription d'un client (B2B ou B2C) : ouvert d'office aux commerciaux et à leur responsable. */
 export const NEW_CLIENT_MODULE = "nouveau-client"
 export const COMMERCIAL_ROLES = ["COMMERCIAL", COMMERCIAL_MANAGER_ROLE]
+
+/** Profil « PRODUCTION ET QUALITE » : son tableau de bord est le tableau de bord production. */
+export function isProductionRole(role: string | null | undefined): boolean {
+  return role === "PRODUCTION"
+}
 
 export function isCommercialRole(role: string | null | undefined): boolean {
   return !!role && COMMERCIAL_ROLES.includes(role)

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { AlertCircle, BriefcaseBusiness, RefreshCw } from "lucide-react"
+import { AlertCircle, BriefcaseBusiness, Check, Clock, RefreshCw } from "lucide-react"
 import { formatPrice } from "@/lib/utils"
 import { DailyStatsCards } from "@/components/admin/daily-stats-cards"
+import { RECEIPT_METHOD_LABEL } from "@/lib/payment-methods"
 
 interface RecentDocument {
   id: string
@@ -23,6 +24,19 @@ const PAYMENT_STATE: Record<string, { label: string; className: string }> = {
   PARTIAL: { label: "Partiellement payée", className: "bg-amber-100 text-amber-800" },
   UNPAID: { label: "Non payée", className: "bg-rose-100 text-rose-700" },
   CANCELLED: { label: "Annulée par avoir", className: "bg-gray-100 text-gray-500" },
+}
+
+/** Règlement saisi mais pas encore validé par la caisse ou l'administrateur. */
+interface PendingPayment {
+  id: string
+  invoiceId: string
+  invoiceReference: string
+  clientName: string
+  amount: number
+  method: string
+  reference: string | null
+  createdAt: string
+  receivedBy: string | null
 }
 
 interface CommercialDashboard {
@@ -47,6 +61,8 @@ interface CommercialDashboard {
   recentDevis: RecentDocument[]
   recentLivraisons: RecentDocument[]
   recentFactures?: RecentDocument[]
+  pendingPayments?: PendingPayment[]
+  canValidate?: boolean
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
@@ -60,6 +76,10 @@ const STATUS: Record<string, { label: string; className: string }> = {
 }
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })
+}
 
 function monthLabel(yearMonth: string): string {
   const [year, month] = yearMonth.split("-")
@@ -130,7 +150,30 @@ export default function CommercialDashboardPage() {
   const [dash, setDash] = useState<CommercialDashboard | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [message, setMessage] = useState("")
+  const [busy, setBusy] = useState("")
   const [reload, setReload] = useState(0)
+
+  /** Valide d'un coup tous les règlements en attente d'une facture. */
+  const validateInvoice = async (invoiceId: string, reference: string) => {
+    if (busy) return
+    setBusy(invoiceId)
+    setError("")
+    try {
+      const res = await fetch(`/api/encaissements/${invoiceId}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "validate" }) })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        setError(data?.error || "Validation impossible")
+        return
+      }
+      setMessage(`${Number(data?.validated ?? 0)} règlement(s) validé(s) sur ${reference}.`)
+      setReload((n) => n + 1)
+    } catch {
+      setError("Connexion au serveur impossible : rien n'a été validé")
+    } finally {
+      setBusy("")
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -189,7 +232,65 @@ export default function CommercialDashboardPage() {
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
+      {message && (
+        <div role="status" className="flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" /> {message}</span>
+        </div>
+      )}
       {loading && !dash && <p className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-500">Chargement...</p>}
+
+      {/* règlements saisis (virement, chèque, espèces) pas encore validés : l'argent n'est pas compté avant validation */}
+      {dash && dash.pendingPayments && dash.pendingPayments.length > 0 && (
+        <section className="rounded-xl border border-amber-300 bg-amber-50 p-3 sm:p-5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-semibold text-amber-900">
+              <Clock className="h-5 w-5 shrink-0" />
+              {dash.pendingPayments.length} règlement(s) en attente de validation — {formatPrice(dash.paiementsPending)}
+            </h2>
+            <Link href="/admin/encaissements" className="inline-flex min-h-11 items-center text-sm font-semibold text-amber-900 underline underline-offset-2">Voir tous les encaissements</Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead>
+                <tr className="text-xs text-amber-800">
+                  <th className="py-1.5 pr-3 font-medium">Facture</th>
+                  <th className="py-1.5 pr-3 font-medium">Client</th>
+                  <th className="py-1.5 pr-3 font-medium">Moyen</th>
+                  <th className="py-1.5 pr-3 font-medium">Saisi par</th>
+                  <th className="py-1.5 pr-3 text-right font-medium">Montant</th>
+                  <th className="py-1.5 font-medium" />
+                </tr>
+              </thead>
+              <tbody>
+                {dash.pendingPayments.map((p) => (
+                  <tr key={p.id} className="border-t border-amber-200">
+                    <td className="py-2.5 pr-3">
+                      <Link href={`/admin/bons-b2b/${p.invoiceId}/document`} className="font-mono text-xs text-amber-900 underline-offset-2 hover:underline">{p.invoiceReference}</Link>
+                      <span className="ml-2 text-xs text-amber-800">{shortDate(p.createdAt)}</span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-amber-900">{p.clientName}</td>
+                    <td className="py-2.5 pr-3 text-amber-900">
+                      {RECEIPT_METHOD_LABEL[p.method] ?? p.method}
+                      {p.reference && <span className="ml-1 font-mono text-xs text-amber-800">réf. {p.reference}</span>}
+                    </td>
+                    <td className="py-2.5 pr-3 text-amber-800">{p.receivedBy ?? "—"}</td>
+                    <td className="whitespace-nowrap py-2.5 pr-3 text-right font-semibold text-amber-900">{formatPrice(p.amount)}</td>
+                    <td className="py-2.5 text-right">
+                      {dash.canValidate ? (
+                        <button type="button" onClick={() => validateInvoice(p.invoiceId, p.invoiceReference)} disabled={busy === p.invoiceId} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-600 px-3 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60">
+                          <Check className="h-4 w-4" /> {busy === p.invoiceId ? "…" : "Valider"}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-amber-800">validation par la caisse</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {dash && (
         <>

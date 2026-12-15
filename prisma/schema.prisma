@@ -246,6 +246,7 @@ model ProductVariant {
   contractItems     B2bContractItem[]
   clientPrices      ClientPrice[]
   productionParam   ProductionParam?
+  coldRoomExits     ColdRoomExit[]
 }
 
 enum CouponType {
@@ -1106,4 +1107,46 @@ model PaymentReminder {
   createdById String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// Chambre froide du dépôt (2 au départ, 4 au plus).
+model ColdRoom {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  exits ColdRoomExit[]
+}
+
+/// Registre des sorties des chambres froides : registre de contrôle, sans effet sur le stock du site.
+model ColdRoomExit {
+  id            String   @id @default(cuid())
+  /// Jour de la sortie (minuit UTC, comme les dates du registre de production)
+  date          DateTime
+  time          String?
+  /// N° de bon de sortie : BS-AAMMJJ-NN
+  voucherNumber String   @unique
+  coldRoomId    String
+  variantId     String
+  lotNumber     String?
+  quantity      Int
+  unit          String?
+  reason        String
+  destination   String?
+  carrier       String?
+  storekeeper   String?
+  observations  String?
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  coldRoom ColdRoom       @relation(fields: [coldRoomId], references: [id])
+  variant  ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@index([date])
+  @@index([coldRoomId, date])
+  @@index([variantId, date])
 }

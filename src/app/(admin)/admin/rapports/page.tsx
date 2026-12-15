@@ -20,14 +20,15 @@ import {
   exportLotsPDF, exportLotsExcel,
   exportJourneePDF, exportJourneeExcel,
   exportGlobalPDF, exportGlobalExcel,
+  exportColdRoomPDF, exportColdRoomExcel,
 } from "@/lib/report-export"
-import type { ReportPayload, JourneeReport, GlobalReport, OrdersReport, FicheProductionReport } from "@/lib/report-types"
+import type { ReportPayload, JourneeReport, GlobalReport, OrdersReport, FicheProductionReport, ColdRoomReport } from "@/lib/report-types"
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock-threshold"
 import { GlobalReportView } from "@/components/admin/global-report-view"
 import { OrdersReportView } from "@/components/admin/orders-report-view"
 import { DateRangePicker } from "@/components/admin/date-range-picker"
 
-type Tab = "global" | "journee" | "ventes" | "stocks" | "appro" | "commandes" | "reservations" | "production" | "lots" | "caisse"
+type Tab = "global" | "journee" | "ventes" | "stocks" | "appro" | "commandes" | "reservations" | "production" | "chambres-froides" | "lots" | "caisse"
 
 const tabList: { id: Tab; label: string }[] = [
   { id: "global", label: "Global" },
@@ -38,6 +39,7 @@ const tabList: { id: Tab; label: string }[] = [
   { id: "appro", label: "Approvisionnements" },
   { id: "reservations", label: "Pré-commandes" },
   { id: "production", label: "Production" },
+  { id: "chambres-froides", label: "Sorties chambres froides" },
   { id: "lots", label: "Lots" },
   { id: "caisse", label: "Caisse" },
 ]
@@ -51,11 +53,26 @@ const todayIso = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
+// Date.now() est impur en cours de rendu : coupure calculée une fois au chargement du module.
+const EXPIRY_CUTOFF_MS = Date.now() + 30 * 86400000
 const SUPPLY_LBL: Record<string, string> = { IN: "Entree", PRODUCTION: "Production", TRANSFER_IN: "Transfert", RETURN: "Retour" }
 const LOT_STATUS: Record<string, string> = { ACTIVE: "Actif", EXHAUSTED: "Epuise", EXPIRED: "Expire", DISABLED: "Désactivé" }
 
 const ax = { tick: { fontSize: 12 }, stroke: "#9ca3af" }
 const tt = { contentStyle: { borderRadius: "8px", border: "1px solid #e5e7eb" } }
+
+function KpiCard({ label, value, hint, tone }: { label: string; value: string | number; hint?: string; tone?: "warn" | "danger" }) {
+  const box = tone === "danger" ? "border-red-200 bg-red-50/50" : tone === "warn" ? "border-yellow-200 bg-yellow-50/50" : "border-gray-200 bg-white"
+  const labelCls = tone === "danger" ? "text-red-700" : tone === "warn" ? "text-yellow-700" : "text-gray-500"
+  const valueCls = tone === "danger" ? "text-red-800" : tone === "warn" ? "text-yellow-800" : "text-gray-900"
+  return (
+    <div className={`rounded-xl border p-4 ${box}`}>
+      <p className={`text-xs font-medium ${labelCls}`}>{label}</p>
+      <p className={`mt-1 text-lg font-bold ${valueCls}`}>{value}</p>
+      {hint && <p className={`text-xs ${tone ? labelCls : "text-gray-500"}`}>{hint}</p>}
+    </div>
+  )
+}
 
 export default function RapportsPage() {
   const [data, setData] = useState<ReportPayload | null>(null)
@@ -69,7 +86,7 @@ export default function RapportsPage() {
   // "all" = tous les points de vente, sinon id du point de vente.
   const [pos, setPos] = useState<string>("all")
   // Onglet « Journée » : date sélectionnée + rapport consolidé du jour.
-  const [dayDate, setDayDate] = useState<string>(todayIso)
+  const [dayDate, setDayDate] = useState<string>(todayIso())
   const [dayData, setDayData] = useState<JourneeReport | null>(null)
   const [dayError, setDayError] = useState("")
   // Onglet « Global » : synthèse consolidée de tous les processus.
@@ -84,6 +101,13 @@ export default function RapportsPage() {
   const [prodFichesData, setProdFichesData] = useState<FicheProductionReport | null>(null)
   const [prodFichesLoading, setProdFichesLoading] = useState(false)
   const [prodFichesError, setProdFichesError] = useState("")
+  // Onglet « Sorties chambres froides » : jour ou mois.
+  const [coldRoomMode, setColdRoomMode] = useState<"day" | "month">("day")
+  const [coldRoomDayDate, setColdRoomDayDate] = useState<string>(todayIso())
+  const [coldRoomMonth, setColdRoomMonth] = useState<string>(todayIso().slice(0, 7))
+  const [coldRoomData, setColdRoomData] = useState<ColdRoomReport | null>(null)
+  const [coldRoomLoading, setColdRoomLoading] = useState(false)
+  const [coldRoomError, setColdRoomError] = useState("")
   // Onglet « Ventes » : détail par article vendu (recherche + affichage étendu).
   const [salesDetailQuery, setSalesDetailQuery] = useState("")
   const [salesDetailsAll, setSalesDetailsAll] = useState(false)
@@ -279,14 +303,58 @@ export default function RapportsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, period, pos, fromDate, toDate])
 
+  const fetchColdRoom = async (signal?: AbortSignal) => {
+    try {
+      const query = coldRoomMode === "day" ? `date=${coldRoomDayDate}` : `month=${coldRoomMonth}`
+      const res = await fetch(`/api/chambres-froides/sorties?${query}`, { signal })
+      if (!res.ok) throw new Error("Impossible de charger les sorties chambres froides")
+      const body = await res.json()
+      setColdRoomData(coldRoomMode === "day" ? { mode: "day", data: body } : { mode: "month", data: body })
+      setColdRoomError("")
+    } catch (err) {
+      if (!signal?.aborted) setColdRoomError(err instanceof Error ? err.message : "Erreur")
+    } finally {
+      if (!signal?.aborted) setColdRoomLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (tab !== "chambres-froides") return
+    const controller = new AbortController()
+    const init = async () => {
+      setColdRoomLoading(true)
+      await fetchColdRoom(controller.signal)
+    }
+    void init()
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, coldRoomMode, coldRoomDayDate, coldRoomMonth])
+
   const s = data?.summary
   // Colonnes de stock par point de vente, quand le rapport couvre tous les points de vente.
   const posColumns = pos === "all" && (data?.pointsOfSale.length ?? 0) > 1 ? data!.pointsOfSale : []
+
+  // Valeurs derivees des cartes KPI (calculees une fois, quel que soit l'onglet affiche).
+  const salesQtyTotal = (data?.salesByFormat ?? []).reduce((a, f) => a + f.quantity, 0)
+  const stockValue = (data?.allStockVariants ?? []).reduce((a, v) => a + v.stock * v.price, 0)
+  const topCategory = [...(data?.stockByCategory ?? [])].sort((a, b) => b.totalStock - a.totalStock)[0]
+  const supplyTotal = (data?.supplyByType ?? []).reduce((a, t) => a + t.quantity, 0)
+  const pertesTotal = (s?.totalLoss ?? 0) + (data?.productionSummary?.totalAdjustOut ?? 0)
+  const conformRate =
+    prodFichesData && prodFichesData.summary.produced > 0
+      ? Math.round((prodFichesData.summary.conform / prodFichesData.summary.produced) * 1000) / 10
+      : 0
+  const lotsValue = (data?.lots ?? []).reduce((a, l) => a + l.remainingQuantity * (l.price ?? 0), 0)
+  const lotsExpiring = (data?.lots ?? []).filter(
+    (l) => l.status === "ACTIVE" && l.expiryDate && new Date(l.expiryDate).getTime() <= EXPIRY_CUTOFF_MS,
+  ).length
+  const cashGapTotal = (data?.cashSessionsByDay ?? []).reduce((a, d) => a + (d.gap ?? 0), 0)
 
   const exportPDF = () => {
     if (tab === "global") { if (globalData) exportGlobalPDF(globalData); return }
     if (tab === "journee") { if (dayData) exportJourneePDF(dayData); return }
     if (tab === "production") { if (prodFichesData) exportProductionPDF(data, prodFichesData); return }
+    if (tab === "chambres-froides") { if (coldRoomData) exportColdRoomPDF(coldRoomData); return }
     if (!data) return
     switch (tab) {
       case "ventes": exportVentesPDF(data); break
@@ -302,6 +370,7 @@ export default function RapportsPage() {
     if (tab === "global") { if (globalData) exportGlobalExcel(globalData); return }
     if (tab === "journee") { if (dayData) exportJourneeExcel(dayData); return }
     if (tab === "production") { if (prodFichesData) exportProductionExcel(data, prodFichesData); return }
+    if (tab === "chambres-froides") { if (coldRoomData) exportColdRoomExcel(coldRoomData); return }
     if (!data) return
     switch (tab) {
       case "ventes": exportVentesExcel(data); break
@@ -334,10 +403,10 @@ export default function RapportsPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Rapports</h1>
           <p className="mt-1 text-sm text-gray-500">Tableaux de bord detailles par domaine.</p>
         </div>
-        <button onClick={() => (tab === "journee" ? refreshDay() : tab === "global" ? fetchGlobal() : tab === "commandes" ? (customPeriodIncomplete ? undefined : fetchOrders()) : tab === "production" ? (customPeriodIncomplete ? undefined : fetchProdFiches()) : load())} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50">
+        <button onClick={() => (tab === "journee" ? refreshDay() : tab === "global" ? fetchGlobal() : tab === "commandes" ? (customPeriodIncomplete ? undefined : fetchOrders()) : tab === "production" ? (customPeriodIncomplete ? undefined : fetchProdFiches()) : tab === "chambres-froides" ? fetchColdRoom() : load())} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50">
           <RefreshCw className="h-4 w-4" /> Actualiser
         </button>
-        {!loading && tab !== "commandes" && (data || (tab === "global" && globalData) || (tab === "production" && prodFichesData)) && (
+        {!loading && tab !== "commandes" && (data || (tab === "global" && globalData) || (tab === "production" && prodFichesData) || (tab === "chambres-froides" && coldRoomData)) && (
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={exportPDF} disabled={tab === "production" && !prodFichesData} className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs sm:text-sm font-medium text-red-700 hover:bg-red-100 transition-colors disabled:opacity-50">
               <Download className="h-4 w-4" /> PDF
@@ -377,6 +446,47 @@ export default function RapportsPage() {
             />
             {dayData && <span className="text-xs text-gray-400">({dayData.label})</span>}
           </div>
+        ) : tab === "chambres-froides" ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <label htmlFor="cold-room-mode" className="shrink-0 text-sm font-medium text-gray-500">Vue :</label>
+              <select
+                id="cold-room-mode"
+                value={coldRoomMode}
+                onChange={(e) => setColdRoomMode(e.target.value as "day" | "month")}
+                className="min-w-[100px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:border-primary-500 focus:outline-none"
+              >
+                <option value="day">Jour</option>
+                <option value="month">Mois</option>
+              </select>
+            </div>
+            <div className="flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-gray-400" />
+              <span className="shrink-0 text-sm font-medium text-gray-500">{coldRoomMode === "day" ? "Date :" : "Mois :"}</span>
+              {coldRoomMode === "day" ? (
+                <input
+                  type="date"
+                  value={coldRoomDayDate}
+                  max={todayIso()}
+                  onChange={(e) => setColdRoomDayDate(e.target.value)}
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-primary-500 focus:outline-none"
+                />
+              ) : (
+                <input
+                  type="month"
+                  value={coldRoomMonth}
+                  max={todayIso().slice(0, 7)}
+                  onChange={(e) => setColdRoomMonth(e.target.value)}
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-primary-500 focus:outline-none"
+                />
+              )}
+            </div>
+            {coldRoomData && (
+              <span className="text-xs text-gray-400">
+                ({coldRoomData.mode === "day" ? coldRoomData.data.date : coldRoomData.data.month})
+              </span>
+            )}
+          </div>
         ) : (
           <>
             <div className="flex items-center gap-2">
@@ -401,7 +511,7 @@ export default function RapportsPage() {
           </>
         )}
 
-        {((tab === "global" ? globalData?.pointsOfSale.length : data?.pointsOfSale.length) ?? 0) > 1 && (
+        {tab !== "chambres-froides" && ((tab === "global" ? globalData?.pointsOfSale.length : data?.pointsOfSale.length) ?? 0) > 1 && (
           <div className="flex items-center gap-2">
             <label htmlFor="report-pos" className="shrink-0 text-sm font-medium text-gray-500">Point de vente :</label>
             <select
@@ -418,7 +528,7 @@ export default function RapportsPage() {
         )}
       </div>
 
-      {(data?.byPointOfSale.length ?? 0) > 1 && (
+      {tab !== "chambres-froides" && (data?.byPointOfSale.length ?? 0) > 1 && (
         <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
           <h2 className="mb-3 text-xs sm:text-sm font-semibold text-gray-900">Par point de vente ({data?.periodLabel ?? "Mois"})</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -468,6 +578,9 @@ export default function RapportsPage() {
                   <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Commandes</p><p className="mt-1 text-lg font-bold text-gray-900">{dayData.summary.orders}</p></div>
                   <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Articles vendus</p><p className="mt-1 text-lg font-bold text-gray-900">{dayData.summary.items}</p></div>
                   <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Panier moyen</p><p className="mt-1 text-lg font-bold text-gray-900">{formatPrice(dayData.summary.avgOrder)}</p></div>
+                  <KpiCard label="Annulees" value={dayData.summary.cancelled} tone="danger" />
+                  <KpiCard label="Payees" value={dayData.summary.paidOrders} />
+                  <KpiCard label="Ecart caisse" value={formatPrice(dayData.cashSummary.totalGap)} tone={dayData.cashSummary.totalGap !== 0 ? "warn" : undefined} hint={`${dayData.cashSummary.sessions} session(s)`} />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
@@ -609,6 +722,7 @@ export default function RapportsPage() {
                 <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">CA {data?.periodLabel ?? "Mois"}</p><p className="mt-1 text-lg font-bold text-gray-900">{formatPrice(s?.revenue30 ?? 0)}</p></div>
                 <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Commandes {data?.periodLabel ?? "Mois"}</p><p className="mt-1 text-lg font-bold text-gray-900">{s?.orders30 ?? 0}</p></div>
                 <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Panier moyen</p><p className="mt-1 text-lg font-bold text-gray-900">{formatPrice(s?.avgOrder ?? 0)}</p></div>
+                <KpiCard label={`Articles vendus (${data?.periodLabel ?? "Periode"})`} value={salesQtyTotal} />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
                 <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
@@ -722,6 +836,9 @@ export default function RapportsPage() {
                 <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Variantes</p><p className="mt-1 text-lg font-bold text-gray-900">{s?.totalVariants ?? 0}</p></div>
                 <div className="rounded-xl border border-yellow-200 bg-yellow-50/50 p-4"><p className="text-xs font-medium text-yellow-700">Stock faible</p><p className="mt-1 text-lg font-bold text-yellow-800">{s?.lowStock ?? 0}</p></div>
                 <div className="rounded-xl border border-red-200 bg-red-50/50 p-4"><p className="text-xs font-medium text-red-700">Rupture</p><p className="mt-1 text-lg font-bold text-red-800">{s?.outOfStock ?? 0}</p></div>
+                <KpiCard label="Valeur du stock" value={formatPrice(stockValue)} />
+                <KpiCard label="Categories" value={(data?.stockByCategory ?? []).length} hint={topCategory ? `Top : ${topCategory.name}` : undefined} />
+                <KpiCard label="Top categorie" value={topCategory ? `${topCategory.totalStock} u.` : "-"} hint={topCategory?.name} />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
                 <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
@@ -744,6 +861,8 @@ export default function RapportsPage() {
             <div className="space-y-4 sm:space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {(data?.supplyByType ?? []).filter((t) => t.quantity > 0).map((t) => <div key={t.type} className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">{SUPPLY_LBL[t.type] ?? t.type}</p><p className="mt-1 text-lg font-bold text-gray-900">{t.quantity} u.</p><p className="text-xs text-gray-500">{t.count} mvmt(s)</p></div>)}
+                <KpiCard label="Total entrees (periode)" value={`${supplyTotal} u.`} />
+                <KpiCard label="Pertes & ajustements" value={pertesTotal} tone={pertesTotal > 0 ? "warn" : undefined} />
               </div>
               <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Approvisionnements ({data?.periodLabel ?? "Mois"})</h2>
@@ -775,6 +894,7 @@ export default function RapportsPage() {
                 <div className="rounded-xl border border-yellow-200 bg-yellow-50/50 p-4"><p className="text-xs font-medium text-yellow-700">En attente</p><p className="mt-1 text-lg font-bold text-yellow-800">{data?.reservationsByStatus?.pending ?? 0}</p></div>
                 <div className="rounded-xl border border-green-200 bg-green-50/50 p-4"><p className="text-xs font-medium text-green-700">Confirmees</p><p className="mt-1 text-lg font-bold text-green-800">{data?.reservationsByStatus?.confirmed ?? 0}</p></div>
                 <div className="rounded-xl border border-red-200 bg-red-50/50 p-4"><p className="text-xs font-medium text-red-700">Annulees</p><p className="mt-1 text-lg font-bold text-red-800">{data?.reservationsByStatus?.cancelled ?? 0}</p></div>
+                <KpiCard label="Aujourd'hui" value={s?.todayReservations ?? 0} hint={s ? `dont ${s.todayReservationsPending} en attente` : undefined} />
               </div>
               <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Pré-commandes / jour</h2>
@@ -804,6 +924,7 @@ export default function RapportsPage() {
                     <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Total produit</p><p className="mt-1 text-lg font-bold text-blue-800">{prodFichesData.summary.produced}</p></div>
                     <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Produits / lots</p><p className="mt-1 text-lg font-bold text-gray-900">{prodFichesData.summary.lots}</p></div>
                     <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Periode</p><p className="mt-1 text-sm font-bold text-gray-900">{prodFichesData.periodLabel}</p></div>
+                    <KpiCard label="Taux de conformite" value={`${conformRate} %`} hint={`conforme / produit`} />
                   </div>
 
                   <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
@@ -857,6 +978,7 @@ export default function RapportsPage() {
                   <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Ordres</p><p className="mt-1 text-lg font-bold text-gray-900">{data?.productionSummary?.productionCount ?? 0}</p></div>
                   <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Entrees stock</p><p className="mt-1 text-lg font-bold text-blue-800">{data?.productionSummary?.totalIn ?? 0}</p></div>
                   <div className="rounded-xl border border-red-200 bg-red-50/50 p-4"><p className="text-xs font-medium text-red-700">Pertes</p><p className="mt-1 text-lg font-bold text-red-800">{data?.productionSummary?.totalLoss ?? 0}</p></div>
+                  <KpiCard label="Ajustements sortants" value={data?.productionSummary?.totalAdjustOut ?? 0} />
                 </div>
                 <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
                   <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Production stock / jour</h2>
@@ -870,6 +992,139 @@ export default function RapportsPage() {
             </div>
           )}
 
+          {tab === "chambres-froides" && (
+            <div className="space-y-4 sm:space-y-6">
+              {coldRoomError ? (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{coldRoomError}</div>
+              ) : !coldRoomData || coldRoomLoading ? (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-8 text-center text-xs sm:text-sm text-gray-500">Chargement des sorties chambres froides...</div>
+              ) : coldRoomData.mode === "day" ? (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Chambres</p><p className="mt-1 text-lg font-bold text-gray-900">{coldRoomData.data.rooms.length}</p></div>
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Bons de sortie</p><p className="mt-1 text-lg font-bold text-gray-900">{coldRoomData.data.exits.length}</p></div>
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Quantite sortie</p><p className="mt-1 text-lg font-bold text-blue-800">{coldRoomData.data.exits.reduce((total, exit) => total + exit.quantity, 0)}</p></div>
+                    <div className="rounded-xl border border-yellow-200 bg-yellow-50/50 p-4"><p className="text-xs font-medium text-yellow-700">Ecart site</p><p className="mt-1 text-lg font-bold text-yellow-800">{coldRoomData.data.comparison.reduce((total, row) => total + row.gap, 0)}</p></div>
+                  </div>
+                  <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                    <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Sorties du {new Date(`${coldRoomData.data.date}T12:00:00`).toLocaleDateString("fr-FR")}</h2>
+                    {coldRoomData.data.exits.length === 0 ? (
+                      <p className="text-xs sm:text-sm text-gray-500">Aucune sortie enregistree pour cette journee.</p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full min-w-[900px] text-xs sm:text-sm">
+                          <thead className="bg-gray-50/80"><tr>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Bon</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Heure</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Chambre</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Produit</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Format</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Lot</th>
+                            <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Quantite</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Motif</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Destination</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Magasinier</th>
+                          </tr></thead>
+                          <tbody className="divide-y divide-gray-100">
+                            {coldRoomData.data.exits.map((exit) => (
+                              <tr key={exit.id}>
+                                <td className="px-2 py-2 font-mono text-xs font-semibold text-primary-700">{exit.voucherNumber}</td>
+                                <td className="px-2 py-2">{exit.time}</td>
+                                <td className="px-2 py-2">{exit.coldRoom.code}</td>
+                                <td className="px-2 py-2 font-medium">{exit.product}</td>
+                                <td className="px-2 py-2 text-gray-600">{exit.format}</td>
+                                <td className="px-2 py-2 font-mono text-xs">{exit.lotNumber || "-"}</td>
+                                <td className="px-2 py-2 text-right font-semibold">{exit.quantity} {exit.unit}</td>
+                                <td className="px-2 py-2">{exit.reason}</td>
+                                <td className="px-2 py-2 text-gray-600">{exit.destination || "-"}</td>
+                                <td className="px-2 py-2 text-gray-600">{exit.storekeeper || "-"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </section>
+                  <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                    <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Rapprochement avec le site</h2>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[760px] text-xs sm:text-sm">
+                        <thead className="bg-gray-50/80"><tr>
+                          <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Produit</th>
+                          <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Format</th>
+                          <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Enregistre</th>
+                          <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Ventes</th>
+                          <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Transferts</th>
+                          <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Autres</th>
+                          <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Site</th>
+                          <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Ecart</th>
+                        </tr></thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {coldRoomData.data.comparison.map((row) => (
+                            <tr key={row.variantId}>
+                              <td className="px-2 py-2 font-medium">{row.product}</td>
+                              <td className="px-2 py-2 text-gray-600">{row.format}</td>
+                              <td className="px-2 py-2 text-right">{row.registered} {row.unit}</td>
+                              <td className="px-2 py-2 text-right">{row.sold}</td>
+                              <td className="px-2 py-2 text-right">{row.transfers}</td>
+                              <td className="px-2 py-2 text-right">{row.other}</td>
+                              <td className="px-2 py-2 text-right">{row.siteTotal}</td>
+                              <td className={`px-2 py-2 text-right font-semibold ${row.gap === 0 ? "text-gray-500" : "text-red-600"}`}>{row.gap > 0 ? "+" : ""}{row.gap}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                </>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Chambres</p><p className="mt-1 text-lg font-bold text-gray-900">{coldRoomData.data.rooms.length}</p></div>
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Jours avec sorties</p><p className="mt-1 text-lg font-bold text-gray-900">{coldRoomData.data.report.length}</p></div>
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Quantite sortie</p><p className="mt-1 text-lg font-bold text-blue-800">{coldRoomData.data.report.reduce((total, day) => total + day.rows.reduce((sum, row) => sum + row.total, 0), 0)}</p></div>
+                    <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Mois</p><p className="mt-1 text-lg font-bold text-gray-900">{coldRoomData.data.month}</p></div>
+                  </div>
+                  <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+                    <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Sorties par jour et par chambre</h2>
+                    {coldRoomData.data.report.length === 0 ? (
+                      <p className="text-xs sm:text-sm text-gray-500">Aucune sortie enregistree pour ce mois.</p>
+                    ) : (
+                      <div className="overflow-x-auto max-h-[520px]">
+                        <table className="w-full min-w-[860px] text-xs sm:text-sm">
+                          <thead className="sticky top-0 bg-gray-50/95"><tr>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Date</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Produit</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold uppercase text-gray-500">Format</th>
+                            {coldRoomData.data.rooms.map((room) => <th key={room.id} className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">{room.code}</th>)}
+                            <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Total</th>
+                            <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Ventes</th>
+                            <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Transferts</th>
+                            <th className="px-2 py-2 text-right text-xs font-semibold uppercase text-gray-500">Autres</th>
+                          </tr></thead>
+                          <tbody className="divide-y divide-gray-100">
+                            {coldRoomData.data.report.flatMap((day) => day.rows.map((row) => (
+                              <tr key={`${day.date}-${row.variantId}`}>
+                                <td className="px-2 py-2">{new Date(`${day.date}T12:00:00`).toLocaleDateString("fr-FR")}</td>
+                                <td className="px-2 py-2 font-medium">{row.product}</td>
+                                <td className="px-2 py-2 text-gray-600">{row.format}</td>
+                                {coldRoomData.data.rooms.map((room) => <td key={room.id} className="px-2 py-2 text-right">{row.byRoom[room.code] ?? 0}</td>)}
+                                <td className="px-2 py-2 text-right font-semibold">{row.total} {row.unit}</td>
+                                <td className="px-2 py-2 text-right">{row.site.sold}</td>
+                                <td className="px-2 py-2 text-right">{row.site.transfers}</td>
+                                <td className="px-2 py-2 text-right">{row.site.other}</td>
+                              </tr>
+                            )))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </section>
+                </>
+              )}
+            </div>
+          )}
+
           {tab === "lots" && (
             <div className="space-y-4 sm:space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -877,6 +1132,8 @@ export default function RapportsPage() {
                 <div className="rounded-xl border border-green-200 bg-green-50/50 p-4"><p className="text-xs font-medium text-green-700">Lots actifs</p><p className="mt-1 text-lg font-bold text-green-800">{data?.lotSummary?.activeLots ?? 0}</p></div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Total produit</p><p className="mt-1 text-lg font-bold text-blue-800">{data?.lotSummary?.totalProduced ?? 0}</p></div>
                 <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-4"><p className="text-xs font-medium text-orange-700">Stock restant</p><p className="mt-1 text-lg font-bold text-orange-800">{data?.lotSummary?.totalRemaining ?? 0}</p></div>
+                <KpiCard label="Valeur du stock restant" value={formatPrice(lotsValue)} />
+                <KpiCard label="Expirent < 30 j" value={lotsExpiring} tone={lotsExpiring > 0 ? "warn" : undefined} />
               </div>
               <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Tous les lots</h2>
@@ -910,6 +1167,9 @@ export default function RapportsPage() {
                 <div className="rounded-xl border border-green-200 bg-green-50/50 p-4"><p className="text-xs font-medium text-green-700">Ouvertes</p><p className="mt-1 text-lg font-bold text-green-800">{data?.cashSessionsSummary?.openSessions ?? 0}</p></div>
                 <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Fermees</p><p className="mt-1 text-lg font-bold text-gray-900">{data?.cashSessionsSummary?.closedSessions ?? 0}</p></div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4"><p className="text-xs font-medium text-blue-700">Solde total</p><p className="mt-1 text-lg font-bold text-blue-800">{formatPrice(data?.cashSessionsSummary?.totalOpening ?? 0)}</p></div>
+                <KpiCard label="Cloture totale" value={formatPrice(data?.cashSessionsSummary?.totalClosing ?? 0)} />
+                <KpiCard label="Attendu (jour)" value={formatPrice(s?.cashExpected ?? 0)} hint="encaissement espèces attendu" />
+                <KpiCard label="Ecart" value={formatPrice(cashGapTotal)} tone={cashGapTotal !== 0 ? "warn" : undefined} hint="cloture - ouverture (jours fermes)" />
               </div>
               <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
                 <h2 className="mb-4 text-xs sm:text-sm font-semibold text-gray-900">Sessions / jour</h2>

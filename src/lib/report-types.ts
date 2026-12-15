@@ -801,3 +801,98 @@ export interface GlobalReport {
   b2b: GlobalB2bKpi
   details: GlobalDetails
 }
+
+export interface ColdRoomRoom {
+  id: string
+  code: string
+  name: string
+  sortOrder?: number
+  isActive?: boolean
+}
+
+export interface ColdRoomExitRow {
+  id: string
+  voucherNumber: string
+  date: string
+  time: string
+  coldRoomId: string
+  variantId: string
+  lotNumber: string | null
+  quantity: number
+  unit: string
+  reason: string
+  destination: string | null
+  carrier: string | null
+  storekeeper: string | null
+  observations: string | null
+  createdById: string | null
+  createdAt: string
+  updatedAt: string
+  product: string
+  format: string
+  coldRoom: { code: string; name: string }
+}
+
+export interface ColdRoomVariantRow {
+  id: string
+  product: string
+  format: string
+  unit: string
+  stock: number
+  produced: boolean
+}
+
+export interface ColdRoomLotRow {
+  lotNumber: string
+  variantId: string
+  remaining: number
+  expiryDate: string | null
+}
+
+export interface ColdRoomComparisonRow {
+  variantId: string
+  product: string
+  format: string
+  unit: string
+  registered: number
+  sold: number
+  transfers: number
+  other: number
+  siteTotal: number
+  gap: number
+}
+
+export interface ColdRoomDayReport {
+  date: string
+  rooms: ColdRoomRoom[]
+  exits: ColdRoomExitRow[]
+  variants: ColdRoomVariantRow[]
+  lots: ColdRoomLotRow[]
+  comparison: ColdRoomComparisonRow[]
+}
+
+export interface ColdRoomMonthCell {
+  variantId: string
+  product: string
+  format: string
+  unit: string
+  byRoom: Record<string, number>
+  byReason: Record<string, number>
+  total: number
+  site: { sold: number; transfers: number; other: number }
+}
+
+export interface ColdRoomMonthDay {
+  date: string
+  rows: ColdRoomMonthCell[]
+}
+
+export interface ColdRoomMonthReport {
+  month: string
+  rooms: ColdRoomRoom[]
+  report: ColdRoomMonthDay[]
+}
+
+export type ColdRoomReport =
+  | { mode: "day"; data: ColdRoomDayReport }
+  | { mode: "month"; data: ColdRoomMonthReport }

@@ -3,7 +3,7 @@ import autoTable from "jspdf-autotable"
 import * as XLSX from "xlsx"
 import { LOGO_BADGE_BASE64 } from "./logo-badge-base64"
 import { drawCoverPage } from "./pdf-cover"
-import type { ReportPayload, JourneeReport, GlobalReport, GlobalDetails, OrdersReport, OrdersReportLine, FicheProductionReport } from "./report-types"
+import type { ReportPayload, JourneeReport, GlobalReport, GlobalDetails, OrdersReport, OrdersReportLine, FicheProductionReport, ColdRoomReport } from "./report-types"
 import { orderItemsText, type OrdersBreakdownRow, type OrdersDayRow, type OrdersSummary } from "./orders-report"
 import {
   B2B_DOC_LBL,
@@ -23,7 +23,7 @@ import {
 
 type VentesData = Pick<ReportPayload, "summary" | "topProducts" | "paymentBreakdown30" | "daily7" | "salesDetails" | "salesDetailsTotal" | "salesByFormat" | "periodLabel">
 type StocksData = Pick<ReportPayload, "summary" | "stockByCategory" | "allStockVariants" | "stockAlerts">
-type ApproData = Pick<ReportPayload, "supplyByType" | "supplyMovements">
+type ApproData = Pick<ReportPayload, "supplyByType" | "supplyMovements" | "summary" | "productionSummary">
 /** Ce que l'écran affiche : les exports suivent les filtres appliqués. */
 interface CommandesData {
   report: OrdersReport
@@ -32,9 +32,9 @@ interface CommandesData {
   days: OrdersDayRow[]
   filtered: boolean
 }
-type ReservationsData = Pick<ReportPayload, "reservationsByStatus" | "reservations" | "reservationsByDay">
+type ReservationsData = Pick<ReportPayload, "reservationsByStatus" | "reservations" | "reservationsByDay" | "summary">
 type ProductionData = Pick<ReportPayload, "productionSummary" | "productionByDay" | "productionMovements">
-type CaisseData = Pick<ReportPayload, "cashSessionsSummary" | "cashSessionsByDay">
+type CaisseData = Pick<ReportPayload, "cashSessionsSummary" | "cashSessionsByDay" | "summary">
 type LotsData = Pick<ReportPayload, "lotSummary" | "lots">
 
 const STATUS_LBL: Record<string, string> = { PENDING: "En attente", SENT_TO_CASHIER: "Caisse", CONFIRMED: "Confirmee", PROCESSING: "En cours", READY: "Prete", OUT_FOR_DELIVERY: "En livraison", DELIVERED: "Livre", CANCELLED: "Annulee" }
@@ -318,7 +318,9 @@ export function exportStocksPDF(data: StocksData) {
   doc.text("Unites stock: " + data.summary.stockUnits, 14, y); y += 6
   doc.text("Variantes: " + data.summary.totalVariants, 14, y); y += 6
   doc.text("Stock faible: " + data.summary.lowStock, 14, y); y += 6
-  doc.text("Rupture: " + data.summary.outOfStock, 14, y); y += 12
+  doc.text("Rupture: " + data.summary.outOfStock, 14, y); y += 6
+  doc.text("Valeur du stock: " + fmt(data.allStockVariants.reduce((a, v) => a + v.stock * v.price, 0)), 14, y); y += 6
+  doc.text("Categories: " + data.stockByCategory.length, 14, y); y += 12
 
   doc.setFontSize(13)
   doc.setFont("helvetica", "bold")
@@ -350,6 +352,16 @@ export function exportStocksPDF(data: StocksData) {
 
 export function exportStocksExcel(data: StocksData) {
   const wb = XLSX.utils.book_new()
+  const resume: (string | number)[][] = [
+    ["Indicateur", "Valeur"],
+    ["Unites stock", data.summary.stockUnits],
+    ["Variantes", data.summary.totalVariants],
+    ["Stock faible", data.summary.lowStock],
+    ["Rupture", data.summary.outOfStock],
+    ["Valeur du stock", data.allStockVariants.reduce((a, v) => a + v.stock * v.price, 0)],
+    ["Categories", data.stockByCategory.length],
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Resume")
   const cats: (string | number)[][] = [["Categorie", "Stock total", "Variantes"], ...data.stockByCategory.map((c) => [c.name, c.totalStock, c.variants])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cats), "Par categorie")
   const vars: (string | number)[][] = [["Produit", "Format", "Categorie", "Stock"], ...data.allStockVariants.map((v) => [v.productName, v.format, v.categoryName, v.stock])]
@@ -382,6 +394,12 @@ export function exportApproPDF(data: ApproData) {
   })
   y = (doc as AutoTableDoc).lastAutoTable.finalY + 10
 
+  doc.setFontSize(10)
+  doc.setFont("helvetica", "normal")
+  doc.setTextColor(60, 60, 60)
+  doc.text("Total entrees (periode): " + types.reduce((a, t) => a + t.quantity, 0) + " u.", 14, y); y += 6
+  doc.text("Pertes & ajustements: " + ((data.summary?.totalLoss ?? 0) + (data.productionSummary?.totalAdjustOut ?? 0)), 14, y); y += 12
+
   doc.setFontSize(13)
   doc.setFont("helvetica", "bold")
   doc.setTextColor(31, 79, 163)
@@ -402,6 +420,12 @@ export function exportApproPDF(data: ApproData) {
 
 export function exportApproExcel(data: ApproData) {
   const wb = XLSX.utils.book_new()
+  const resume: (string | number)[][] = [
+    ["Indicateur", "Valeur"],
+    ["Total entrees (periode)", data.supplyByType.reduce((a, t) => a + t.quantity, 0)],
+    ["Pertes & ajustements", (data.summary?.totalLoss ?? 0) + (data.productionSummary?.totalAdjustOut ?? 0)],
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Indicateurs")
   const types: (string | number)[][] = [["Type", "Quantite", "Mouvements"], ...data.supplyByType.filter((t) => t.quantity > 0).map((t) => [SUPPLY_LBL[t.type] ?? t.type, t.quantity, t.count])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(types), "Resume")
   const mvts: (string | number)[][] = [["Date", "Produit", "Format", "Type", "Qte", "Raison"], ...data.supplyMovements.map((m) => [new Date(m.createdAt).toLocaleDateString("fr-FR"), m.productName, m.format, SUPPLY_LBL[m.type] ?? m.type, m.quantity, m.reason || ""])]
@@ -586,7 +610,8 @@ export function exportReservationsPDF(data: ReservationsData) {
   doc.text("Total: " + rs.total, 14, y); y += 6
   doc.text("En attente: " + rs.pending, 14, y); y += 6
   doc.text("Confirmees: " + rs.confirmed, 14, y); y += 6
-  doc.text("Annulees: " + rs.cancelled, 14, y); y += 12
+  doc.text("Annulees: " + rs.cancelled, 14, y); y += 6
+  doc.text("Aujourd'hui: " + (data.summary?.todayReservations ?? 0) + " (dont " + (data.summary?.todayReservationsPending ?? 0) + " en attente)", 14, y); y += 12
 
   doc.setFontSize(13)
   doc.setFont("helvetica", "bold")
@@ -605,6 +630,16 @@ export function exportReservationsPDF(data: ReservationsData) {
 
 export function exportReservationsExcel(data: ReservationsData) {
   const wb = XLSX.utils.book_new()
+  const resume: (string | number)[][] = [
+    ["Indicateur", "Valeur"],
+    ["Total", data.reservationsByStatus.total],
+    ["En attente", data.reservationsByStatus.pending],
+    ["Confirmees", data.reservationsByStatus.confirmed],
+    ["Annulees", data.reservationsByStatus.cancelled],
+    ["Aujourd'hui", data.summary?.todayReservations ?? 0],
+    ["Aujourd'hui en attente", data.summary?.todayReservationsPending ?? 0],
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Resume")
   const res: (string | number)[][] = [["Client", "Type", "Date", "Heure", "Statut"], ...data.reservations.map((r) => [r.client, r.type, r.date, r.heure, STATUS_LBL[r.status] ?? r.status])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(res), "Reservations")
   const daily: (string | number)[][] = [["Jour", "Reservations"], ...data.reservationsByDay.map((d) => [d.name, d.reservations])]
@@ -633,6 +668,7 @@ export function exportProductionPDF(data: ProductionData | null | undefined, fic
     doc.text(`Periode: ${fiches.periodLabel}`, 14, y); y += 6
     doc.text(`Fiches/jours: ${fs.fiches} / ${fs.daysWithFiche} (sur ${fs.daysInPeriod} j)`, 14, y); y += 6
     doc.text(`Conforme: ${fs.conform}  |  Rejete: ${fs.rejected}  |  Produit: ${fs.produced}`, 14, y); y += 6
+    doc.text(`Taux de conformite: ${fs.produced > 0 ? Math.round((fs.conform / fs.produced) * 1000) / 10 : 0} %`, 14, y); y += 6
     doc.text(`Produits/lots: ${fs.lots}`, 14, y); y += 10
 
     if (fiches.byProduct.length > 0) {
@@ -696,7 +732,8 @@ export function exportProductionPDF(data: ProductionData | null | undefined, fic
     doc.text("Total produit: " + ps.totalProduced, 14, y); y += 6
     doc.text("Ordres: " + ps.productionCount, 14, y); y += 6
     doc.text("Entrees stock: " + ps.totalIn, 14, y); y += 6
-    doc.text("Pertes: " + ps.totalLoss, 14, y); y += 10
+    doc.text("Pertes: " + ps.totalLoss, 14, y); y += 6
+    doc.text("Ajustements sortants: " + (ps.totalAdjustOut ?? 0), 14, y); y += 10
 
     if ((data.productionByDay ?? []).some((d) => d.quantity > 0)) {
       doc.setFont("helvetica", "bold"); doc.setTextColor(31, 79, 163)
@@ -744,6 +781,7 @@ export function exportProductionExcel(data: ProductionData | null | undefined, f
       ["Rejete", fs.rejected],
       ["Conforme", fs.conform],
       ["Produits/lots", fs.lots],
+      ["Taux de conformite (%)", fs.produced > 0 ? Math.round((fs.conform / fs.produced) * 1000) / 10 : 0],
     ]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Fiches resume")
     const parJour: (string | number)[][] = [["Jour", "Date", "Fiche", "Produit", "Rejete", "Conforme"], ...fiches.byDay.map((d) => [d.name, d.date, d.hasFiche ? (d.sheetNumber || "Oui") : "Aucune", d.produced, d.rejected, d.conform])]
@@ -760,7 +798,7 @@ export function exportProductionExcel(data: ProductionData | null | undefined, f
 
   if (data) {
     const ps = data.productionSummary
-    const summary: (string | number)[][] = [["Indicateur", "Valeur"], ["Total produit (mouvements)", ps.totalProduced], ["Ordres", ps.productionCount], ["Entrees stock", ps.totalIn], ["Pertes", ps.totalLoss]]
+    const summary: (string | number)[][] = [["Indicateur", "Valeur"], ["Total produit (mouvements)", ps.totalProduced], ["Ordres", ps.productionCount], ["Entrees stock", ps.totalIn], ["Pertes", ps.totalLoss], ["Ajustements sortants", ps.totalAdjustOut ?? 0]]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), fiches ? "Stock resume" : "Resume")
     const daily: (string | number)[][] = [["Jour", "Quantite"], ...data.productionByDay.map((d) => [d.name, d.quantity])]
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(daily), fiches ? "Stock par jour" : "Par jour")
@@ -790,7 +828,9 @@ export function exportCaissePDF(data: CaisseData) {
   doc.text("Ouvertes: " + cs.openSessions, 14, y); y += 6
   doc.text("Fermees: " + cs.closedSessions, 14, y); y += 6
   doc.text("Solde total ouverture: " + fmt(cs.totalOpening), 14, y); y += 6
-  doc.text("Solde total cloture: " + fmt(cs.totalClosing), 14, y); y += 12
+  doc.text("Solde total cloture: " + fmt(cs.totalClosing), 14, y); y += 6
+  doc.text("Attendu (jour): " + fmt(data.summary?.cashExpected ?? 0), 14, y); y += 6
+  doc.text("Ecart cumule: " + fmt(data.cashSessionsByDay.reduce((a, d) => a + (d.gap ?? 0), 0)), 14, y); y += 12
 
   doc.setFontSize(13)
   doc.setFont("helvetica", "bold")
@@ -813,6 +853,17 @@ export function exportCaissePDF(data: CaisseData) {
 
 export function exportCaisseExcel(data: CaisseData) {
   const wb = XLSX.utils.book_new()
+  const resume: (string | number)[][] = [
+    ["Indicateur", "Valeur"],
+    ["Sessions", data.cashSessionsSummary.totalSessions],
+    ["Ouvertes", data.cashSessionsSummary.openSessions],
+    ["Fermees", data.cashSessionsSummary.closedSessions],
+    ["Solde ouverture", data.cashSessionsSummary.totalOpening],
+    ["Solde cloture", data.cashSessionsSummary.totalClosing],
+    ["Attendu (jour)", data.summary?.cashExpected ?? 0],
+    ["Ecart cumule", data.cashSessionsByDay.reduce((a, d) => a + (d.gap ?? 0), 0)],
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Resume")
   const daily: (string | number | null)[][] = [["Date", "Sessions", "Ouverture", "Cloture", "Ecart"], ...data.cashSessionsByDay.map((d) => [d.name, d.sessions, d.openingTotal, d.closingTotal, d.gap])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(daily), "Recapitulatif")
   XLSX.writeFile(wb, "rapport-caisse-" + todayShort() + ".xlsx")
@@ -838,7 +889,9 @@ export function exportLotsPDF(data: LotsData) {
   doc.text("Total lots: " + ls.totalLots, 14, y); y += 6
   doc.text("Lots actifs: " + ls.activeLots, 14, y); y += 6
   doc.text("Total produit: " + ls.totalProduced, 14, y); y += 6
-  doc.text("Stock restant: " + ls.totalRemaining, 14, y); y += 12
+  doc.text("Stock restant: " + ls.totalRemaining, 14, y); y += 6
+  doc.text("Valeur du stock restant: " + fmt(data.lots.reduce((a, l) => a + l.remainingQuantity * (l.price ?? 0), 0)), 14, y); y += 6
+  doc.text("Expirent < 30 j: " + data.lots.filter((l) => l.status === "ACTIVE" && l.expiryDate && new Date(l.expiryDate).getTime() <= Date.now() + 30 * 86400000).length, 14, y); y += 12
 
   doc.setFontSize(13)
   doc.setFont("helvetica", "bold")
@@ -863,7 +916,7 @@ export function exportLotsPDF(data: LotsData) {
 export function exportLotsExcel(data: LotsData) {
   const wb = XLSX.utils.book_new()
   const ls = data.lotSummary
-  const summary: (string | number)[][] = [["Indicateur", "Valeur"], ["Total lots", ls.totalLots], ["Lots actifs", ls.activeLots], ["Total produit", ls.totalProduced], ["Stock restant", ls.totalRemaining]]
+  const summary: (string | number)[][] = [["Indicateur", "Valeur"], ["Total lots", ls.totalLots], ["Lots actifs", ls.activeLots], ["Total produit", ls.totalProduced], ["Stock restant", ls.totalRemaining], ["Valeur du stock restant", data.lots.reduce((a, l) => a + l.remainingQuantity * (l.price ?? 0), 0)], ["Expirent < 30 j", data.lots.filter((l) => l.status === "ACTIVE" && l.expiryDate && new Date(l.expiryDate).getTime() <= Date.now() + 30 * 86400000).length]]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Resume")
   const lots: (string | number)[][] = [["Numero", "Produit", "Format", "Produit (qte)", "Restant", "Statut", "Allocations", "Production", "Expiration"], ...data.lots.map((l) => [l.lotNumber, l.productName, l.format, l.initialQuantity, l.remainingQuantity, LOT_STATUS_LBL[l.status] ?? l.status, l.allocationCount, new Date(l.productionDate).toLocaleDateString("fr-FR"), l.expiryDate ? new Date(l.expiryDate).toLocaleDateString("fr-FR") : ""])]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lots), "Lots")
@@ -1286,6 +1339,7 @@ export function exportJourneePDF(data: JourneeReport) {
   y = kv(doc, y, "Panier moyen", fmt(data.summary.avgOrder))
   y = kv(doc, y, "Commandes payées", String(data.summary.paidOrders))
   y = kv(doc, y, "Annulées", String(data.summary.cancelled))
+  y = kv(doc, y, "Écart caisse", fmt(data.cashSummary.totalGap))
   y += 6
 
   // ── Encaissements ──
@@ -1428,6 +1482,7 @@ export function exportJourneeExcel(data: JourneeReport) {
     ["Panier moyen", data.summary.avgOrder],
     ["Commandes payées", data.summary.paidOrders],
     ["Annulées", data.summary.cancelled],
+    ["Écart caisse", data.cashSummary.totalGap],
   ]
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Resume")
 
@@ -2041,4 +2096,248 @@ export function exportGlobalExcel(data: GlobalReport) {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b2bDet), "B2B documents")
 
   XLSX.writeFile(wb, "rapport-global-" + todayShort() + ".xlsx")
+}
+
+export function exportColdRoomPDF(report: ColdRoomReport) {
+  const title = "Sorties chambres froides"
+  const label = report.mode === "day" ? "Journée du " + report.data.date : "Mois " + report.data.month
+  const doc = createDoc()
+  addCoverPage(doc, title, REPORT_VERSION, label)
+  doc.addPage()
+  addPageHeader(doc, title)
+  let y = 30
+
+  const pageHeight = doc.internal.pageSize.height
+  const spaceFor = (needed: number) => {
+    if (y + needed > pageHeight - 18) {
+      doc.addPage()
+      addPageHeader(doc, title)
+      y = 30
+    }
+  }
+
+  if (report.mode === "day") {
+    const data = report.data
+    const totalQty = data.exits.reduce((sum, row) => sum + row.quantity, 0)
+    y = sectionTitle(doc, y, "Synthèse")
+    y = kv(doc, y, "Journée", data.date)
+    y = kv(doc, y, "Chambres froides", String(data.rooms.length))
+    y = kv(doc, y, "Bons de sortie", String(data.exits.length))
+    y = kv(doc, y, "Quantité sortie", String(totalQty))
+    y += 6
+
+    spaceFor(30)
+    y = sectionTitle(doc, y, "Sorties de la journée")
+    autoTable(doc, {
+      startY: y,
+      head: [["Bon", "Heure", "Chambre", "Produit", "Format", "Lot", "Qté", "Motif", "Destination", "Magasinier"]],
+      body: data.exits.length > 0
+        ? data.exits.map((row) => [
+          row.voucherNumber,
+          row.time,
+          row.coldRoom.code,
+          row.product,
+          row.format,
+          row.lotNumber ?? "",
+          String(row.quantity),
+          row.reason,
+          row.destination ?? "",
+          row.storekeeper ?? "",
+        ])
+        : [["-", "", "", "", "", "", "", "", "", ""]],
+      styles: { fontSize: 7, textColor: [40, 40, 40], overflow: "linebreak" },
+      headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+      foot: [["TOTAL", "", "", "", "", "", String(totalQty), "", "", ""]],
+      footStyles: { fillColor: [235, 240, 250], fontStyle: "bold", textColor: [31, 79, 163] },
+    })
+    y = (doc as AutoTableDoc).lastAutoTable.finalY + 10
+
+    spaceFor(30)
+    y = sectionTitle(doc, y, "Rapprochement avec le site")
+    autoTable(doc, {
+      startY: y,
+      head: [["Produit", "Format", "Enregistré", "Ventes", "Transferts", "Autres", "Site", "Écart"]],
+      body: data.comparison.length > 0
+        ? data.comparison.map((row) => [
+          row.product,
+          row.format,
+          String(row.registered),
+          String(row.sold),
+          String(row.transfers),
+          String(row.other),
+          String(row.siteTotal),
+          String(row.gap),
+        ])
+        : [["-", "", "", "", "", "", "", ""]],
+      styles: { fontSize: 8, textColor: [40, 40, 40] },
+      headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+    })
+
+    finalizePDF(doc, title, "sorties-chambres-froides-" + data.date + ".pdf")
+    return
+  }
+
+  const data = report.data
+  const totalQty = data.report.reduce((sum, day) => sum + day.rows.reduce((inner, row) => inner + row.total, 0), 0)
+  const activeDays = data.report.filter((day) => day.rows.length > 0).length
+  y = sectionTitle(doc, y, "Synthèse")
+  y = kv(doc, y, "Mois", data.month)
+  y = kv(doc, y, "Chambres froides", String(data.rooms.length))
+  y = kv(doc, y, "Jours avec sorties", String(activeDays))
+  y = kv(doc, y, "Quantité sortie", String(totalQty))
+  y += 6
+
+  spaceFor(30)
+  y = sectionTitle(doc, y, "Sorties par jour et par chambre")
+  const roomCodes = data.rooms.map((room) => room.code)
+  autoTable(doc, {
+    startY: y,
+    head: [["Date", "Produit", "Format", "Unité", ...roomCodes, "Total", "Ventes site", "Transferts", "Autres"]],
+    body: data.report.length > 0
+      ? data.report.flatMap((day) => day.rows.length > 0
+        ? day.rows.map((row) => [
+          day.date,
+          row.product,
+          row.format,
+          row.unit,
+          ...roomCodes.map((code) => String(row.byRoom[code] ?? 0)),
+          String(row.total),
+          String(row.site.sold),
+          String(row.site.transfers),
+          String(row.site.other),
+        ])
+        : [[day.date, "-", "", "", ...roomCodes.map(() => ""), "", "", "", ""]])
+      : [["-", "", "", "", ...roomCodes.map(() => ""), "", "", "", ""]],
+    styles: { fontSize: 6.5, textColor: [40, 40, 40], overflow: "linebreak" },
+    headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+    foot: [["TOTAL", "", "", "", ...roomCodes.map(() => ""), String(totalQty), "", "", ""]],
+    footStyles: { fillColor: [235, 240, 250], fontStyle: "bold", textColor: [31, 79, 163] },
+  })
+  y = (doc as AutoTableDoc).lastAutoTable.finalY + 10
+
+  const byReason = new Map<string, number>()
+  for (const day of data.report) {
+    for (const row of day.rows) {
+      for (const [reason, quantity] of Object.entries(row.byReason)) {
+        byReason.set(reason, (byReason.get(reason) ?? 0) + quantity)
+      }
+    }
+  }
+
+  spaceFor(30)
+  y = sectionTitle(doc, y, "Totaux par motif")
+  autoTable(doc, {
+    startY: y,
+    head: [["Motif", "Quantité"]],
+    body: byReason.size > 0
+      ? Array.from(byReason.entries()).map(([reason, quantity]) => [reason, String(quantity)])
+      : [["-", ""]],
+    styles: { fontSize: 8.5, textColor: [40, 40, 40] },
+    headStyles: { fillColor: [31, 79, 163], textColor: [255, 255, 255], fontStyle: "bold" },
+    foot: [["TOTAL", String(totalQty)]],
+    footStyles: { fillColor: [235, 240, 250], fontStyle: "bold", textColor: [31, 79, 163] },
+  })
+
+  finalizePDF(doc, title, "sorties-chambres-froides-" + data.month + ".pdf")
+}
+
+export function exportColdRoomExcel(report: ColdRoomReport) {
+  const wb = XLSX.utils.book_new()
+
+  if (report.mode === "day") {
+    const data = report.data
+    const totalQty = data.exits.reduce((sum, row) => sum + row.quantity, 0)
+    const resume: (string | number)[][] = [
+      ["Indicateur", "Valeur"],
+      ["Journée", data.date],
+      ["Chambres froides", data.rooms.length],
+      ["Bons de sortie", data.exits.length],
+      ["Quantité sortie", totalQty],
+    ]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Resume")
+
+    const sorties: (string | number)[][] = [
+      ["Date", "Bon", "Heure", "Chambre", "Produit", "Format", "Lot", "Quantité", "Unité", "Motif", "Destination", "Transporteur", "Magasinier", "Observations"],
+      ...data.exits.map((row) => [
+        row.date,
+        row.voucherNumber,
+        row.time,
+        row.coldRoom.code,
+        row.product,
+        row.format,
+        row.lotNumber ?? "",
+        row.quantity,
+        row.unit,
+        row.reason,
+        row.destination ?? "",
+        row.carrier ?? "",
+        row.storekeeper ?? "",
+        row.observations ?? "",
+      ]),
+    ]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sorties), "Sorties")
+
+    const rapprochement: (string | number)[][] = [
+      ["Produit", "Format", "Enregistré", "Ventes", "Transferts", "Autres", "Site", "Écart"],
+      ...data.comparison.map((row) => [
+        row.product,
+        row.format,
+        row.registered,
+        row.sold,
+        row.transfers,
+        row.other,
+        row.siteTotal,
+        row.gap,
+      ]),
+    ]
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rapprochement), "Rapprochement")
+
+    XLSX.writeFile(wb, "sorties-chambres-froides-" + data.date + ".xlsx")
+    return
+  }
+
+  const data = report.data
+  const totalQty = data.report.reduce((sum, day) => sum + day.rows.reduce((inner, row) => inner + row.total, 0), 0)
+  const activeDays = data.report.filter((day) => day.rows.length > 0).length
+  const resume: (string | number)[][] = [
+    ["Indicateur", "Valeur"],
+    ["Mois", data.month],
+    ["Chambres froides", data.rooms.length],
+    ["Jours avec sorties", activeDays],
+    ["Quantité sortie", totalQty],
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resume), "Resume")
+
+  const roomCodes = data.rooms.map((room) => room.code)
+  const sorties: (string | number)[][] = [
+    ["Date", "Produit", "Format", "Unité", ...roomCodes, "Total", "Ventes site", "Transferts", "Autres"],
+    ...data.report.flatMap((day) => day.rows.map((row) => [
+      day.date,
+      row.product,
+      row.format,
+      row.unit,
+      ...roomCodes.map((code) => row.byRoom[code] ?? 0),
+      row.total,
+      row.site.sold,
+      row.site.transfers,
+      row.site.other,
+    ])),
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sorties), "Sorties par jour")
+
+  const byReason = new Map<string, number>()
+  for (const day of data.report) {
+    for (const row of day.rows) {
+      for (const [reason, quantity] of Object.entries(row.byReason)) {
+        byReason.set(reason, (byReason.get(reason) ?? 0) + quantity)
+      }
+    }
+  }
+  const motifs: (string | number)[][] = [
+    ["Motif", "Quantité"],
+    ...Array.from(byReason.entries()).map(([reason, quantity]) => [reason, quantity]),
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(motifs), "Par motif")
+
+  XLSX.writeFile(wb, "sorties-chambres-froides-" + data.month + ".xlsx")
 }

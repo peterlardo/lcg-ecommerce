@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Ban, FileDown, Loader2, Plus, RefreshCw, Save } from "lucide-react"
+import { Ban, FileDown, Loader2, Plus, RefreshCw, Save, Trash2 } from "lucide-react"
 import { exportRegistreProductionPDF } from "@/lib/production-registre-pdf"
 
 type Param = { id: string; name: string; code: string; unit: string; weightKg: number; dailyObjective: number; variantId?: string | null }
@@ -97,6 +97,20 @@ export default function RegistreProductionPage() {
   const cancelEntry = async (e: Entry) => {
     const obs = (e.observations||"").toUpperCase().includes("ANNUL") ? e.observations : `ANNULÉ${e.observations?` - ${e.observations}`:""}`
     await saveEntry({ ...e, producedQty:0, rejectedQty:0, conformQty:0, isCancelled:true, observations: obs, qualityStatus: "Non conforme" })
+  }
+
+  const deleteEntry = async (e: Entry) => {
+    const stockLine = e.stockLotId ? `\n\nCe lot est entré en stock : ${e.conformQty} ${e.unit} seront retirés du stock du Comptoir LCG.` : ""
+    if (!window.confirm(`Supprimer définitivement le lot ${e.lotNumber} (${e.productName}) du registre ?${stockLine}\n\nCette action ne peut pas être annulée.`)) return
+    setSavingId(e.id); setError(null); setMessage(null)
+    try {
+      const res = await fetch(`/api/production-registre/${e.id}`, { method: "DELETE" })
+      const data = await res.json().catch(()=>({}))
+      if(!res.ok) throw new Error(data.error||"Erreur de suppression")
+      setEntries(prev=>prev.filter(x=>x.id!==e.id))
+      setMessage(`Lot ${e.lotNumber} supprimé${data.unstocked ? ` — ${data.unstocked} ${e.unit} retirés du stock` : ""}`)
+    } catch(err){ setError(err instanceof Error?err.message:"Erreur de suppression") }
+    finally { setSavingId(null) }
   }
 
   const updateLocal = (id:string, patch: Partial<Entry>) => setEntries(prev=>prev.map(e=>e.id===id?{...e,...patch, conformQty: Math.max(0,(Number(patch.producedQty ?? e.producedQty)||0)-(Number(patch.rejectedQty ?? e.rejectedQty)||0))}:e))
@@ -210,7 +224,7 @@ export default function RegistreProductionPage() {
                     <td className="px-2 py-2"><input className="w-28 rounded border border-gray-200 px-1 py-1" value={e.operator||""} onChange={(ev)=>updateLocal(e.id,{operator:ev.target.value})} /></td>
                     <td className="px-2 py-2"><select disabled={locked} className="rounded border border-gray-200 px-1 py-1 disabled:bg-gray-50" value={e.qualityStatus||""} onChange={(ev)=>updateLocal(e.id,{qualityStatus:ev.target.value})}>{QUALITY.map(q=><option key={q}>{q}</option>)}</select></td>
                     <td className="px-2 py-2"><input className="w-44 rounded border border-gray-200 px-1 py-1" value={e.observations||""} onChange={(ev)=>updateLocal(e.id,{observations:ev.target.value})} /></td>
-                    <td className="px-2 py-2 whitespace-nowrap"><div className="flex items-center gap-1"><button onClick={()=>saveEntry(e)} disabled={savingId===e.id} title="Enregistrer" className="rounded p-1.5 text-blue-700 hover:bg-blue-50 disabled:opacity-50">{savingId===e.id?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4" />}</button><button onClick={()=>cancelEntry(e)} disabled={savingId===e.id || e.isCancelled || locked} title={locked ? "Lot déjà en stock : faire un ajustement sur la page Stock" : "Annuler le lot (qtés 0 + ANNULÉ)"} className="rounded p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-40"><Ban className="h-4 w-4" /></button></div></td>
+                    <td className="px-2 py-2 whitespace-nowrap"><div className="flex items-center gap-1"><button onClick={()=>saveEntry(e)} disabled={savingId===e.id} title="Enregistrer" className="rounded p-1.5 text-blue-700 hover:bg-blue-50 disabled:opacity-50">{savingId===e.id?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4" />}</button><button onClick={()=>cancelEntry(e)} disabled={savingId===e.id || e.isCancelled || locked} title={locked ? "Lot déjà en stock : faire un ajustement sur la page Stock" : "Annuler le lot (qtés 0 + ANNULÉ)"} className="rounded p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-40"><Ban className="h-4 w-4" /></button><button onClick={()=>deleteEntry(e)} disabled={savingId===e.id} title="Supprimer le lot" aria-label={`Supprimer le lot ${e.lotNumber}`} className="rounded p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button></div></td>
                   </tr>
                 )})}
                 {!entries.length && <tr><td colSpan={17} className="px-4 py-8 text-center text-gray-500">Aucun lot enregistré pour cette date. Ajoutez une ligne au registre.</td></tr>}

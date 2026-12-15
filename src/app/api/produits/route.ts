@@ -7,6 +7,7 @@ import { getPrisma } from "@/lib/prisma"
 import { COMPTOIR_CODE, ensureOperationalStockLocations, ensurePointOfSaleStockRows } from "@/lib/stock-service"
 import { placeUnlocatedStockTx } from "@/lib/lot-coherence"
 import { parseVariants } from "@/lib/product-validation"
+import { cachedJson, PUBLIC_CACHE_CONTROL } from "@/lib/api-cache"
 
 export async function GET(request: Request) {
   try {
@@ -15,9 +16,12 @@ export async function GET(request: Request) {
     if (includeAll) {
       const session = await auth()
       if (!session?.user) return NextResponse.json({ error: "Non authentifie" }, { status: 401 })
+      const products = await getProducts({ includeInactive: true })
+      return NextResponse.json(products)
     }
-    const products = await getProducts({ includeInactive: includeAll })
-    return NextResponse.json(products)
+    // Catalogue public : TTL court, même payload pour tous (promos actives incluses).
+    const products = await cachedJson("produits-public", 30, () => getProducts({ includeInactive: false }))
+    return NextResponse.json(products, { headers: { "Cache-Control": PUBLIC_CACHE_CONTROL } })
   } catch (error) {
     console.error("GET /api/produits error:", error)
     return NextResponse.json({ error: "Erreur lors du chargement des produits" }, { status: 500 })

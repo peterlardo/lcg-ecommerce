@@ -14,6 +14,13 @@
       "id": "7002563810c64bbb99cab07da93bda44"
     }
   ],
+  // Exécute le Worker près de la base (Neon Francfort) : les nombreuses lectures par requête
+  // ne traversent plus chacune l'aller-retour Afrique ↔ Europe.
+  // Le placement « smart » est resté près des visiteurs (Durban) : placement ciblé sur la région de la base.
+  "placement": {
+    "mode": "targeted",
+    "region": "aws:eu-central-1"
+  },
   "observability": {
     "enabled": true
   },

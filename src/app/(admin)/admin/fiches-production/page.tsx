@@ -39,6 +39,8 @@ export default function FichesProductionPage(){
   const [params,setParams]=useState<Param[]>([])
   const [totals,setTotals]=useState({lots:0,produced:0,rejected:0,conform:0})
   const [refresh,setRefresh]=useState(0)
+  // Section 1 : "made" = produits fabriqués ce jour, "all" = tous, sinon le code d'un produit
+  const [productFilter,setProductFilter]=useState("made")
 
   useEffect(() => {
     let active = true
@@ -92,6 +94,9 @@ export default function FichesProductionPage(){
   }
 
   const pct = (part:number,total:number)=> total ? `${Math.round((part/total)*1000)/10} %` : ""
+  const shownProducts = productFilter === "all" ? byProduct
+    : productFilter === "made" ? byProduct.filter((r)=>r.lots>0)
+    : byProduct.filter((r)=>r.code===productFilter)
   const totalWeight = byProduct.reduce((a,r)=>a + (r.conform * (r.weightKg||0)), 0)
   const notInStock = entries.filter((e)=>!e.isCancelled && e.conformQty>0 && e.qualityStatus==="Conforme" && !e.stockLotId)
   const frDate = new Intl.DateTimeFormat("fr-FR", { day:"2-digit", month:"2-digit", year:"numeric", timeZone:"UTC" }).format(new Date(`${date}T00:00:00Z`))
@@ -139,10 +144,21 @@ export default function FichesProductionPage(){
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100"><h2 className="text-sm font-semibold text-blue-900">1. Production par produit</h2></div>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-100">
+              <h2 className="text-sm font-semibold text-blue-900">1. Production par produit</h2>
+              <label className="flex items-center gap-2 text-sm">
+                <span className="text-gray-600">Afficher</span>
+                <select value={productFilter} onChange={(e)=>setProductFilter(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm">
+                  <option value="made">Produits fabriqués ce jour ({byProduct.filter((r)=>r.lots>0).length})</option>
+                  <option value="all">Tous les produits ({byProduct.length})</option>
+                  {byProduct.map((r)=>(<option key={r.code} value={r.code}>{r.name}{r.lots ? ` — ${r.lots} lot${r.lots>1?"s":""}` : ""}</option>))}
+                </select>
+              </label>
+            </div>
             <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-sm"><thead className="bg-blue-50 text-left text-xs uppercase text-gray-700"><tr><th className="px-3 py-2">N°</th><th className="px-3 py-2">Produit</th><th className="px-3 py-2 text-right">Nb de lots</th><th className="px-3 py-2 text-right">Qté produite</th><th className="px-3 py-2 text-right">Rejeté</th><th className="px-3 py-2 text-right">Conforme</th><th className="px-3 py-2 text-right">Taux de rejet</th><th className="px-3 py-2 text-right">Objectif</th><th className="px-3 py-2 text-right">Réalisé</th><th className="px-3 py-2 text-right">Poids conforme (kg)</th></tr></thead>
               <tbody className="divide-y divide-gray-100">
-                {byProduct.map((r,i)=>{ const w=r.conform*(r.weightKg||0); return (<tr key={r.code}><td className="px-3 py-2">{i+1}</td><td className="px-3 py-2 font-medium">{r.name}</td><td className="px-3 py-2 text-right">{r.lots||""}</td><td className="px-3 py-2 text-right">{r.lots?r.produced:""}</td><td className="px-3 py-2 text-right text-red-700">{r.lots?r.rejected:""}</td><td className="px-3 py-2 text-right font-semibold text-green-700">{r.lots?r.conform:""}</td><td className="px-3 py-2 text-right">{pct(r.rejected,r.produced)}</td><td className="px-3 py-2 text-right">{r.objective||""}</td><td className="px-3 py-2 text-right">{r.objective && r.lots ? pct(r.conform, r.objective) : ""}</td><td className="px-3 py-2 text-right">{r.lots && w ? w.toLocaleString("fr-FR") : ""}</td></tr>) })}
+                {!shownProducts.length && <tr><td colSpan={10} className="px-4 py-4 text-center text-gray-500">{productFilter==="made" ? "Aucun produit fabriqué à cette date." : "Aucun produit."}</td></tr>}
+                {shownProducts.map((r,i)=>{ const w=r.conform*(r.weightKg||0); return (<tr key={r.code}><td className="px-3 py-2">{i+1}</td><td className="px-3 py-2 font-medium">{r.name}</td><td className="px-3 py-2 text-right">{r.lots||""}</td><td className="px-3 py-2 text-right">{r.lots?r.produced:""}</td><td className="px-3 py-2 text-right text-red-700">{r.lots?r.rejected:""}</td><td className="px-3 py-2 text-right font-semibold text-green-700">{r.lots?r.conform:""}</td><td className="px-3 py-2 text-right">{pct(r.rejected,r.produced)}</td><td className="px-3 py-2 text-right">{r.objective||""}</td><td className="px-3 py-2 text-right">{r.objective && r.lots ? pct(r.conform, r.objective) : ""}</td><td className="px-3 py-2 text-right">{r.lots && w ? w.toLocaleString("fr-FR") : ""}</td></tr>) })}
                 <tr className="bg-gray-50 font-semibold"><td className="px-3 py-2"></td><td className="px-3 py-2">Total de la journée</td><td className="px-3 py-2 text-right">{totals.lots||"–"}</td><td className="px-3 py-2 text-right">{totals.produced||"–"}</td><td className="px-3 py-2 text-right text-red-700">{totals.rejected||"–"}</td><td className="px-3 py-2 text-right text-green-700">{totals.conform||"–"}</td><td className="px-3 py-2 text-right">{pct(totals.rejected,totals.produced)}</td><td className="px-3 py-2"></td><td className="px-3 py-2"></td><td className="px-3 py-2 text-right">{totalWeight?totalWeight.toLocaleString("fr-FR"):"–"}</td></tr>
               </tbody></table></div>
           </section>

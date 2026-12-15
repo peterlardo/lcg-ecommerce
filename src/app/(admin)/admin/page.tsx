@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { isCommercialManager, isCommercialRole } from "@/lib/permissions"
+import { isCommercialManager, isCommercialRole, isProductionRole } from "@/lib/permissions"
 import { RECEIPT_METHOD_LABEL } from "@/lib/payment-methods"
 import {
   AlertCircle,
@@ -234,6 +234,8 @@ export default function DashboardPage() {
   const router = useRouter()
   useEffect(() => {
     if (isCommercialRole(role) && !isCommercialManager(role)) router.replace("/admin/commercial")
+    // Profil « PRODUCTION ET QUALITE » : son tableau de bord est le tableau de bord production.
+    else if (isProductionRole(role)) router.replace("/admin/tableau-production")
   }, [role, router])
   const userPermissions = session?.user?.permissions ?? []
   const visibleModules = isAdmin ? [] : userPermissions.filter((p) => p.canView).map((p) => p.module)

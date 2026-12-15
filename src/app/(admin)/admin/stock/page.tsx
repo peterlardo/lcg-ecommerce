@@ -201,43 +201,42 @@ export default function StockPage() {
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
       {loading && <p className="text-sm text-gray-500">Chargement des stocks...</p>}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {(payload?.locations ?? []).map((location) => {
-          const isSelected = selectedLocationId === location.id
-          return (
-            <button
-              key={location.id}
-              type="button"
-              onClick={() => setSelectedLocationId(location.id)}
-              className={`rounded-xl border p-4 text-left transition-all ${isSelected ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-gray-200 bg-white hover:bg-gray-50"}`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className={`text-sm font-semibold ${isSelected ? "text-primary" : "text-gray-900"}`}>{location.name}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">{location.code}</p>
-                </div>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${location.type === "VEHICLE" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>
-                  {location.type === "VEHICLE" ? "Stock Mobile" : "Comptoir"}
-                </span>
+      {/* Emplacement choisi dans un sélecteur ; le détail ne montre que celui-ci */}
+      {(payload?.locations ?? []).length > 0 && (
+        <div className="rounded-xl border border-gray-200 bg-white p-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <label className="text-xs font-medium text-gray-600">Emplacement
+              <select value={selectedLocationId} onChange={(e) => setSelectedLocationId(e.target.value)} className="mt-1 block w-full min-w-[16rem] rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-900">
+                {(payload?.locations ?? []).map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name} — {location.type === "VEHICLE" ? "Stock Mobile" : "Comptoir"} ({location.totalUnits} unités)
+                  </option>
+                ))}
+              </select>
+            </label>
+            {selectedLocation && (
+              <div className="flex gap-6 text-sm">
+                <div><span className="text-xs text-gray-500">Code</span><p className="font-medium text-gray-900">{selectedLocation.code}</p></div>
+                <div><span className="text-xs text-gray-500">Unités</span><p className="font-bold text-gray-900">{selectedLocation.totalUnits}</p></div>
+                <div><span className="text-xs text-gray-500">Valeur</span><p className="font-bold text-gray-900">{selectedLocation.stockValue.toLocaleString("fr-FR")} FCFA</p></div>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-xs text-gray-500">Unités</span><p className="font-bold text-gray-900">{location.totalUnits}</p></div>
-                <div><span className="text-xs text-gray-500">Valeur</span><p className="font-bold text-gray-900">{location.stockValue.toLocaleString("fr-FR")} FCFA</p></div>
+            )}
+          </div>
+          {selectedLocation && selectedLocation.stocks.length > 0 && (
+            <details className="mt-3 border-t border-gray-100 pt-3">
+              <summary className="cursor-pointer text-xs font-medium text-primary">Stock par format ({selectedLocation.stocks.length})</summary>
+              <div className="mt-2 grid grid-cols-1 gap-x-8 gap-y-1.5 sm:grid-cols-2">
+                {selectedLocation.stocks.map((s) => (
+                  <div key={s.variantId} className="flex items-center justify-between text-xs">
+                    <span className="truncate text-gray-600">{s.productName} ({s.format})</span>
+                    <span className={`ml-2 shrink-0 font-semibold ${s.quantity <= 0 ? "text-red-600" : s.quantity < 10 ? "text-yellow-700" : "text-gray-900"}`}>{s.quantity} {s.unit ?? ""}</span>
+                  </div>
+                ))}
               </div>
-              {location.stocks.length > 0 && (
-                <div className="mt-3 border-t border-gray-100 pt-3 space-y-1.5">
-                  {location.stocks.map((s) => (
-                    <div key={s.variantId} className="flex items-center justify-between text-xs">
-                      <span className="text-gray-600 truncate">{s.productName} ({s.format})</span>
-                      <span className={`ml-2 font-semibold shrink-0 ${s.quantity <= 0 ? "text-red-600" : s.quantity < 10 ? "text-yellow-700" : "text-gray-900"}`}>{s.quantity} {s.unit ?? ""}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </button>
-          )
-        })}
-      </div>
+            </details>
+          )}
+        </div>
+      )}
 
       {locationDashboard && (
         <div className="space-y-4">

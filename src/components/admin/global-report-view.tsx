@@ -53,6 +53,8 @@ export function GlobalReportView({ data }: { data: GlobalReport }) {
         <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Articles vendus</p><p className="mt-1 text-lg font-bold text-gray-900">{data.kpi.items}</p></div>
         <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Panier moyen</p><p className="mt-1 text-lg font-bold text-gray-900">{formatPrice(data.kpi.avgOrder)}</p></div>
         <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4"><p className="text-xs font-medium text-yellow-700">Annulées</p><p className="mt-1 text-lg font-bold text-yellow-800">{data.kpi.cancelledOrders}</p></div>
+        <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs font-medium text-gray-500">Créances B2B</p><p className="mt-1 text-lg font-bold text-gray-900">{formatPrice(data.b2b.creanceTotal)}</p><p className="text-xs text-gray-500">{data.b2b.openInvoices} facture(s) ouverte(s)</p></div>
+        <div className={`rounded-xl border p-4 ${data.b2b.creanceOverdue > 0 ? "border-red-200 bg-red-50/50" : "border-gray-200 bg-white"}`}><p className={`text-xs font-medium ${data.b2b.creanceOverdue > 0 ? "text-red-700" : "text-gray-500"}`}>Créances échues</p><p className={`mt-1 text-lg font-bold ${data.b2b.creanceOverdue > 0 ? "text-red-800" : "text-gray-900"}`}>{formatPrice(data.b2b.creanceOverdue)}</p><p className={`text-xs ${data.b2b.creanceOverdue > 0 ? "text-red-700" : "text-gray-500"}`}>{data.b2b.debtorClients} client(s) débiteur(s)</p></div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">

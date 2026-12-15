@@ -3,6 +3,7 @@ import { getPrisma } from "@/lib/prisma"
 import { requireManagementAccess } from "@/lib/api-auth"
 import { auth } from "@/lib/auth"
 import { b2bClientScope, clientDisplayName, creanceLines, currentMonth, INVOICE_CREDITS, invoiceSituation, seesAllB2b, type SessionUser } from "@/lib/commercial"
+import { isCashierRole } from "@/lib/permissions"
 
 export const dynamic = "force-dynamic"
 
@@ -93,6 +94,34 @@ export async function GET() {
       },
     })
 
+    // règlements saisis (virement, chèque, espèces remises par un commercial) pas encore validés
+    const unpaid = await prisma.customerPayment.findMany({
+      where: { validationStatus: "PENDING", b2bDocument: { is: inScope } },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: {
+        id: true, amount: true, method: true, reference: true, createdAt: true, receivedById: true,
+        b2bDocument: { select: { id: true, reference: true, client: { select: clientNames } } },
+      },
+    })
+    const receivedBy = unpaid.length
+      ? await prisma.user.findMany({
+          where: { id: { in: unpaid.map((p) => p.receivedById).filter((x): x is string => Boolean(x)) } },
+          select: { id: true, name: true },
+        })
+      : []
+    const pendingPayments = unpaid.map((p) => ({
+      id: p.id,
+      invoiceId: p.b2bDocument?.id ?? "",
+      invoiceReference: p.b2bDocument?.reference ?? "",
+      clientName: p.b2bDocument?.client ? clientDisplayName(p.b2bDocument.client) : "",
+      amount: p.amount,
+      method: p.method,
+      reference: p.reference,
+      createdAt: p.createdAt.toISOString(),
+      receivedBy: receivedBy.find((u) => u.id === p.receivedById)?.name ?? null,
+    }))
+
     const caMonth = Math.round(((ca._sum.total ?? 0) - (avoirsMois._sum.total ?? 0)) * 100) / 100
     const targetAmount = target?.targetAmount ?? 0
     const recent = (rows: typeof recentDevis) =>
@@ -130,6 +159,9 @@ export async function GET() {
         recentDevis: recent(recentDevis),
         recentLivraisons: recent(recentLivraisons),
         recentFactures: invoiceRows,
+        pendingPayments,
+        // la validation d'un règlement est réservée à l'administrateur et à la caisse
+        canValidate: user?.role === "ADMIN" || isCashierRole(user?.role),
       },
     })
   } catch (error) {

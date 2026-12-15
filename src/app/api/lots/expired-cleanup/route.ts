@@ -7,11 +7,10 @@ import { removeExpiredLotsTx } from "@/lib/lot-expired"
 export const maxDuration = 60
 
 /**
- * Nettoie les formats dont tous les lots sont inutilisables (aucun lot actif) :
- * - retire les lots expirés restants : archivés s'ils ont servi à des ventes ou des mouvements, effacés sinon ;
- * - retire du stock des points de vente les unités que plus aucun lot ne couvre
- *   (colonne « Sans lot »), avec un mouvement ADJUSTMENT_OUT pour la traçabilité.
- * Le stock global est ramené au stock restant couvert par des lots.
+ * Nettoie les formats désignés : retire leurs lots expirés restants
+ * (archivés s'ils ont servi à des ventes ou des mouvements, effacés sinon).
+ * Le stock des points de vente et le stock global ne sont jamais modifiés :
+ * supprimer un lot périmé ne retire aucune unité du stock.
  */
 export async function POST(req: Request) {
   const guard = await requireManagementAccess(undefined, [["production", "lots"], "delete"])
@@ -41,42 +40,7 @@ export async function POST(req: Request) {
           ...retired.archived.map((l) => ({ ...l, archived: true })),
         ]
 
-        const removed: { variantId: string; units: number }[] = []
-
-        for (const variantId of variantIds) {
-          const [activeLots, locations, variant] = await Promise.all([
-            tx.productionLot.aggregate({
-              where: { variantId, status: "ACTIVE", remainingQuantity: { gt: 0 } },
-              _sum: { remainingQuantity: true },
-            }),
-            tx.pointOfSaleStock.aggregate({ where: { variantId }, _sum: { quantity: true } }),
-            tx.productVariant.findUnique({ where: { id: variantId }, select: { stock: true } }),
-          ])
-          if (!variant) continue
-
-          const covered = activeLots._sum.remainingQuantity ?? 0
-          const locationStock = locations._sum.quantity ?? 0
-          // règle métier : on ne touche qu'aux formats sans AUCUN lot actif
-          if (covered > 0) continue
-          const units = Math.max(0, locationStock)
-          if (units === 0) continue
-
-          await tx.pointOfSaleStock.deleteMany({ where: { variantId } })
-          await tx.productVariant.update({ where: { id: variantId }, data: { stock: Math.max(0, variant.stock - units) } })
-
-          await tx.stockMovement.create({
-            data: {
-              variantId,
-              type: "ADJUSTMENT_OUT",
-              quantity: units,
-              reason: "Suppression du stock sans lot (cohérence)",
-              reference: `SANSSLOT-${Date.now()}-${variantId.slice(-6)}`,
-            },
-          })
-          removed.push({ variantId, units })
-        }
-
-        return { deleted: lots.length, removed, lots }
+        return { deleted: lots.length, removed: [] as { variantId: string; units: number }[], lots }
       },
       { timeout: 30000, maxWait: 10000 },
     )
