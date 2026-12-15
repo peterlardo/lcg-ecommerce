@@ -177,7 +177,7 @@ function formatTime(iso: string): string {
 }
 
 function Delta({ value, suffix }: { value: number; suffix?: string }) {
-  if (value === 0) return <span className="text-muted-foreground">0</span>
+  if (value === 0) return <span className="text-adm-muted">0</span>
   return (
     <span className={`inline-flex items-center gap-0.5 font-medium ${value > 0 ? "text-green-600" : "text-red-600"}`}>
       {value > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
@@ -473,26 +473,26 @@ export default function EtatStockPage() {
     unit: string,
     setPage: (page: number) => void,
   ) => (
-    <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
-      <p className="text-xs text-muted-foreground">
+    <div className="mt-3 flex items-center justify-between gap-2 border-t border-adm-line pt-3">
+      <p className="text-xs text-adm-muted">
         {total} {unit}
         {totalPages > 1 && ` · Page ${pageIndex}/${totalPages}`}
       </p>
       {totalPages > 1 && (
         <div className="flex items-center gap-1">
-          <button onClick={() => setPage(1)} disabled={pageIndex <= 1} aria-label="Première page" className="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">
+          <button onClick={() => setPage(1)} disabled={pageIndex <= 1} aria-label="Première page" className="rounded-md px-1.5 py-1 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">
             &laquo;
           </button>
-          <button onClick={() => setPage(pageIndex - 1)} disabled={pageIndex <= 1} aria-label="Page précédente" className="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">
+          <button onClick={() => setPage(pageIndex - 1)} disabled={pageIndex <= 1} aria-label="Page précédente" className="rounded-md px-1.5 py-1 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">
             &lsaquo;
           </button>
-          <span className="px-2 text-xs font-semibold text-foreground">
+          <span className="px-2 text-xs font-semibold text-adm-ink">
             {pageIndex}/{totalPages}
           </span>
-          <button onClick={() => setPage(pageIndex + 1)} disabled={pageIndex >= totalPages} aria-label="Page suivante" className="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">
+          <button onClick={() => setPage(pageIndex + 1)} disabled={pageIndex >= totalPages} aria-label="Page suivante" className="rounded-md px-1.5 py-1 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">
             &rsaquo;
           </button>
-          <button onClick={() => setPage(totalPages)} disabled={pageIndex >= totalPages} aria-label="Dernière page" className="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">
+          <button onClick={() => setPage(totalPages)} disabled={pageIndex >= totalPages} aria-label="Dernière page" className="rounded-md px-1.5 py-1 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">
             &raquo;
           </button>
         </div>
@@ -502,7 +502,7 @@ export default function EtatStockPage() {
 
   const kpis = [
     { label: "Stock de départ", value: `${totals?.stockDepart ?? 0}`, detail: "à l'ouverture de la journée", icon: Boxes, tone: "text-blue-600 bg-blue-100" },
-    { label: "Ventes du vendeur", value: `${totals?.ventes ?? 0}`, detail: `${formatPrice(totals?.ventesMontant ?? 0)} sur ${totals?.commandes ?? 0} commande(s)${(totals?.ventesNonDebitees ?? 0) > 0 ? ` · ${totals?.ventesNonDebitees} u. non débitées` : ""}`, icon: ShoppingCart, tone: "text-primary bg-primary/10" },
+    { label: "Ventes du vendeur", value: `${totals?.ventes ?? 0}`, detail: `${formatPrice(totals?.ventesMontant ?? 0)} sur ${totals?.commandes ?? 0} commande(s)${(totals?.ventesNonDebitees ?? 0) > 0 ? ` · ${totals?.ventesNonDebitees} u. non débitées` : ""}`, icon: ShoppingCart, tone: "text-adm-accent bg-primary/10" },
     { label: "Autres mouvements", value: `${totals?.autresMouvements ?? 0}`, detail: `+${totals?.entrees ?? 0} entrée(s) · ${totals?.autresSorties ?? 0} sortie(s)`, icon: Scale, tone: "text-orange-600 bg-orange-100" },
     { label: "Stock de clôture", value: `${totals?.stockCloture ?? 0}`, detail: `stock système : ${totals?.stockReel ?? 0}`, icon: Package, tone: "text-emerald-600 bg-emerald-100" },
   ]
@@ -510,23 +510,23 @@ export default function EtatStockPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="space-y-1">
-        <p className="text-xs text-muted-foreground sm:text-sm">Opérations</p>
+        <p className="text-xs text-adm-muted sm:text-sm">Opérations</p>
         <div className="mt-6 flex flex-col gap-2 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-foreground sm:text-2xl">État de stock &amp; caisse</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h1 className="text-xl font-bold text-adm-ink sm:text-2xl">État de stock &amp; caisse</h1>
+            <p className="mt-1 text-sm text-adm-muted">
               Stock de départ, ventes réalisées et clôture de caisse par vendeur
             </p>
           </div>
           <div className="flex items-center gap-3">
             {refreshedAt && (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-adm-muted">
                 Mis à jour à {refreshedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
               </span>
             )}
             <button
               onClick={() => void reload()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-adm-line px-3 py-2 text-xs font-medium text-adm-muted transition-colors hover:text-adm-ink"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Actualiser
             </button>
@@ -534,19 +534,19 @@ export default function EtatStockPage() {
         </div>
       </div>
 
-      <section className="rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5">
+      <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 grow basis-[47%] flex-col gap-1 sm:max-w-[220px] sm:basis-auto">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vendeur</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Vendeur</span>
             {data?.canSeeAllSellers === false ? (
-              <p className="flex h-9 items-center rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground">
+              <p className="flex h-9 items-center rounded-lg border border-adm-line bg-adm-head px-2.5 text-sm text-adm-ink">
                 {session?.user?.name || "Mon stock"}
               </p>
             ) : (
               <select
                 value={userId}
                 onChange={(event) => { setUserId(event.target.value); setOrdersPage(1); setCommandesPage(1) }}
-                className="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="h-9 w-full rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink focus:border-primary focus:outline-none"
               >
                 <option value="">Tous les vendeurs</option>
                 {(data?.sellers ?? []).map((seller) => (
@@ -559,11 +559,11 @@ export default function EtatStockPage() {
           </label>
 
           <label className="flex min-w-0 grow basis-[47%] flex-col gap-1 sm:max-w-[200px] sm:basis-auto">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Point de vente</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Point de vente</span>
             <select
               value={pointOfSaleId || data?.pointOfSaleId || ""}
               onChange={(event) => { setPointOfSaleId(event.target.value); setOrdersPage(1); setCommandesPage(1) }}
-              className="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+              className="h-9 w-full rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink focus:border-primary focus:outline-none"
             >
               {(data?.pointOfSales ?? []).filter((point) => point.isActive).map((point) => (
                 <option key={point.id} value={point.id}>
@@ -574,12 +574,12 @@ export default function EtatStockPage() {
           </label>
 
           <label className="flex w-full shrink-0 flex-col gap-1 sm:w-auto">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Journée</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Journée</span>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setDate(shiftDay(date, -1))}
                 aria-label="Journée précédente"
-                className="h-9 w-9 rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:text-foreground"
+                className="h-9 w-9 rounded-lg border border-adm-line bg-background text-adm-muted transition-colors hover:text-adm-ink"
               >
                 <ChevronLeft className="mx-auto h-4 w-4" />
               </button>
@@ -587,12 +587,12 @@ export default function EtatStockPage() {
                 type="date"
                 value={date}
                 onChange={(event) => event.target.value && setDate(event.target.value)}
-                className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="h-9 rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink focus:border-primary focus:outline-none"
               />
               <button
                 onClick={() => setDate(shiftDay(date, 1))}
                 aria-label="Journée suivante"
-                className="h-9 w-9 rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:text-foreground"
+                className="h-9 w-9 rounded-lg border border-adm-line bg-background text-adm-muted transition-colors hover:text-adm-ink"
               >
                 <ChevronRight className="mx-auto h-4 w-4" />
               </button>
@@ -602,21 +602,21 @@ export default function EtatStockPage() {
           {date !== toIsoDay(new Date()) && (
             <button
                 onClick={() => setDate(toIsoDay(new Date()))}
-                className="h-9 shrink-0 rounded-lg border border-border bg-muted px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="h-9 shrink-0 rounded-lg border border-adm-line bg-adm-head px-3 text-xs font-medium text-adm-muted transition-colors hover:text-adm-ink"
             >
               Aujourd&apos;hui
             </button>
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-adm-line pt-3 text-xs text-adm-muted">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="h-3.5 w-3.5" /> {formatLongDate(date)}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Store className="h-3.5 w-3.5" /> {data?.pointOfSale?.name ?? "Aucun point de vente"}
           </span>
-          <span className="font-medium text-foreground">{sellerLabel}</span>
+          <span className="font-medium text-adm-ink">{sellerLabel}</span>
         </div>
       </section>
 
@@ -667,17 +667,17 @@ export default function EtatStockPage() {
         {kpis.map((kpi) => {
           const Icon = kpi.icon
           return (
-            <div key={kpi.label} className="rounded-xl border border-border bg-card p-3 shadow-card-soft sm:p-5">
+            <div key={kpi.label} className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="line-clamp-2 text-xs text-muted-foreground sm:text-sm">{kpi.label}</p>
-                  <p className="mt-2 break-words text-xl font-bold text-foreground tabular-nums sm:text-2xl">{kpi.value}</p>
+                  <p className="line-clamp-2 text-xs text-adm-muted sm:text-sm">{kpi.label}</p>
+                  <p className="mt-2 break-words text-xl font-bold text-adm-ink tabular-nums sm:text-2xl">{kpi.value}</p>
                 </div>
                 <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${kpi.tone}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-3 line-clamp-2 text-xs text-muted-foreground sm:mt-4">{kpi.detail}</p>
+              <p className="mt-3 line-clamp-2 text-xs text-adm-muted sm:mt-4">{kpi.detail}</p>
             </div>
           )
         })}
@@ -689,19 +689,19 @@ export default function EtatStockPage() {
         return (
           <section className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-foreground">Quantités vendues par produit</h2>
-              <p className="text-xs text-muted-foreground">{formatLongDate(date)} · {sellerLabel}</p>
+              <h2 className="text-sm font-semibold text-adm-ink">Quantités vendues par produit</h2>
+              <p className="text-xs text-adm-muted">{formatLongDate(date)} · {sellerLabel}</p>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {soldRows.map((row) => (
-                <div key={row.variantId} className="rounded-xl border border-border bg-card p-3 shadow-card-soft">
-                  <p className="truncate text-xs font-medium text-muted-foreground">{row.productName}</p>
-                  <p className="mt-0.5 text-sm font-semibold text-foreground">{row.format}</p>
-                  <p className="mt-2 text-2xl font-bold tabular-nums text-primary">
+                <div key={row.variantId} className="rounded-tile border border-adm-line bg-adm-tile p-3">
+                  <p className="truncate text-xs font-medium text-adm-muted">{row.productName}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-adm-ink">{row.format}</p>
+                  <p className="mt-2 text-2xl font-bold tabular-nums text-adm-accent">
                     {row.ventes}
-                    <span className="ml-1 text-xs font-medium text-muted-foreground">{row.unit ?? "u."}</span>
+                    <span className="ml-1 text-xs font-medium text-adm-muted">{row.unit ?? "u."}</span>
                   </p>
-                  <p className="mt-1 text-xs tabular-nums text-muted-foreground">{formatPrice(row.ventesMontant)}</p>
+                  <p className="mt-1 text-xs tabular-nums text-adm-muted">{formatPrice(row.ventesMontant)}</p>
                   {row.ventesNonDebitees > 0 && (
                     <p className="mt-1 text-[11px] text-amber-600">{row.ventesNonDebitees} u. non débitée(s)</p>
                   )}
@@ -712,8 +712,8 @@ export default function EtatStockPage() {
         )
       })()}
 
-      <section className="rounded-xl border border-border bg-card shadow-card-soft">
-        <div className="flex gap-2 overflow-x-auto border-b border-border px-3 pt-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:pt-3">
+      <section className="rounded-tile border border-adm-line bg-adm-tile">
+        <div className="flex gap-2 overflow-x-auto border-b border-adm-line px-3 pt-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:pt-3">
           {([[
             "stock",
             "Stock",
@@ -731,7 +731,7 @@ export default function EtatStockPage() {
               key={value}
               onClick={() => setTab(value)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                tab === value ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+                tab === value ? "bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground" : "bg-adm-head text-adm-muted hover:text-adm-ink"
               }`}
             >
               {label}
@@ -745,19 +745,19 @@ export default function EtatStockPage() {
           <div className="p-3 sm:p-5">
             <div className="flex flex-wrap items-end gap-2">
               <label className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-[260px]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Produit</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-adm-muted">Produit</span>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted" aria-hidden="true" />
                   <input
                     type="text"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Rechercher un produit..."
-                    className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-adm-line bg-background pl-9 pr-3 text-sm text-adm-ink placeholder:text-adm-muted focus:border-primary focus:outline-none"
                   />
                 </div>
               </label>
-              <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground">
+              <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-adm-line bg-background px-2.5 text-sm text-adm-ink">
                 <input
                   type="checkbox"
                   checked={onlyGap}
@@ -768,12 +768,12 @@ export default function EtatStockPage() {
               </label>
               {Object.keys(physical).length > 0 && (
                 <>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-xs text-adm-muted">
                     Écart total : <Delta value={totalPhysicalGap} />
                   </span>
                   <button
                     onClick={() => { setPhysical({}); setFeedback(null) }}
-                    className="h-9 rounded-lg border border-border bg-muted px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="h-9 rounded-lg border border-adm-line bg-adm-head px-3 text-xs font-medium text-adm-muted transition-colors hover:text-adm-ink"
                   >
                     Vider la saisie
                   </button>
@@ -784,7 +784,7 @@ export default function EtatStockPage() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
-                  <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <tr className="border-b border-adm-line text-left text-xs font-semibold uppercase tracking-wider text-adm-muted">
                     <th className="pb-2 pr-3">Produit</th>
                     <th className="pb-2 pr-3 text-right">Départ</th>
                     <th className="pb-2 pr-3 text-right">Vendu</th>
@@ -803,25 +803,25 @@ export default function EtatStockPage() {
                     return (
                       <tr key={row.variantId} className="align-middle">
                         <td className="py-2 pr-3">
-                          <p className="font-medium text-foreground">{row.productName}</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="font-medium text-adm-ink">{row.productName}</p>
+                          <p className="text-xs text-adm-muted">
                             {row.format} · {row.categoryName}
                           </p>
                         </td>
-                        <td className="py-2 pr-3 text-right tabular-nums text-foreground">
+                        <td className="py-2 pr-3 text-right tabular-nums text-adm-ink">
                           {row.stockDepart}
                         </td>
-                        <td className="py-2 pr-3 text-right tabular-nums text-foreground">
+                        <td className="py-2 pr-3 text-right tabular-nums text-adm-ink">
                           {row.ventes > 0 ? (
-                            <span className="font-semibold text-primary">{row.ventes}</span>
+                            <span className="font-semibold text-adm-accent">{row.ventes}</span>
                           ) : (
-                            <span className="text-muted-foreground">0</span>
+                            <span className="text-adm-muted">0</span>
                           )}
                         </td>
                         <td className="py-2 pr-3 text-right tabular-nums">
                           <Delta value={row.autresMouvements} />
                         </td>
-                        <td className="py-2 pr-3 text-right tabular-nums font-semibold text-foreground">
+                        <td className="py-2 pr-3 text-right tabular-nums font-semibold text-adm-ink">
                           {row.stockCloture}
                           {row.alerte && (
                             <span className="mt-1 block text-xs font-semibold uppercase text-amber-600">
@@ -840,18 +840,18 @@ export default function EtatStockPage() {
                             }
                             placeholder={String(row.stockReel)}
                             aria-label={`Stock physique de ${row.productName} ${row.format}`}
-                            className="h-9 w-24 rounded-lg border border-border bg-background px-2 text-right text-sm tabular-nums text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                            className="h-9 w-24 rounded-lg border border-adm-line bg-background px-2 text-right text-sm tabular-nums text-adm-ink placeholder:text-adm-muted focus:border-primary focus:outline-none"
                           />
                         </td>
                         <td className="py-2 pr-3 text-right tabular-nums">
-                          {typed ? <Delta value={gap} /> : <span className="text-muted-foreground">—</span>}
+                          {typed ? <Delta value={gap} /> : <span className="text-adm-muted">—</span>}
                         </td>
                         <td className="py-2 text-right">
                           {canManage && (
                             <button
                               onClick={() => void applyAdjustment(row)}
                               disabled={!typed || gap === 0 || busyRow === row.variantId}
-                              className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="rounded-lg border border-adm-line px-2.5 py-1.5 text-xs font-semibold text-adm-accent transition-colors hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               {busyRow === row.variantId ? "..." : "Ajuster"}
                             </button>
@@ -864,7 +864,7 @@ export default function EtatStockPage() {
                 {filteredRows.length === 0 && (
                   <tbody>
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-sm text-muted-foreground">
+                      <td colSpan={8} className="py-8 text-center text-sm text-adm-muted">
                         {loading ? "Chargement..." : "Aucune ligne de stock pour cette journée."}
                       </td>
                     </tr>
@@ -873,7 +873,7 @@ export default function EtatStockPage() {
               </table>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-adm-line pt-3 text-xs text-adm-muted">
               {data?.sellerMode ? (
                 <>
                   <span>Vue vendeur : départ et clôture sont ceux du point de vente ; seules les ventes et le débit sont ceux du vendeur</span>
@@ -895,20 +895,20 @@ export default function EtatStockPage() {
           <div className="p-3 sm:p-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="col-span-2 rounded-lg border border-primary/30 bg-primary/5 p-4">
-                <p className="text-xs text-muted-foreground">Total des ventes</p>
-                <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">{formatPrice(salesTotals.total)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-xs text-adm-muted">Total des ventes</p>
+                <p className="mt-1 text-2xl font-bold text-adm-accent sm:text-3xl">{formatPrice(salesTotals.total)}</p>
+                <p className="mt-1 text-xs text-adm-muted">
                   {formatLongDate(date)} · {sellerLabel}
                 </p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">Ventes</p>
-                <p className="mt-2 text-xl font-bold text-foreground">{salesTotals.count}</p>
+              <div className="rounded-lg border border-adm-line bg-adm-head/50 p-4">
+                <p className="text-xs text-adm-muted">Ventes</p>
+                <p className="mt-2 text-xl font-bold text-adm-ink">{salesTotals.count}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">Panier moyen</p>
-                <p className="mt-2 text-lg font-bold tabular-nums text-foreground break-words sm:text-xl">{formatPrice(salesTotals.average)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{salesTotals.units} article(s) vendu(s)</p>
+              <div className="rounded-lg border border-adm-line bg-adm-head/50 p-4">
+                <p className="text-xs text-adm-muted">Panier moyen</p>
+                <p className="mt-2 text-lg font-bold tabular-nums text-adm-ink break-words sm:text-xl">{formatPrice(salesTotals.average)}</p>
+                <p className="mt-1 text-xs text-adm-muted">{salesTotals.units} article(s) vendu(s)</p>
               </div>
             </div>
 
@@ -917,9 +917,9 @@ export default function EtatStockPage() {
                 {salesTotals.methods.map(([method, bucket]) => (
                   <span
                     key={method}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-adm-line bg-adm-head/50 px-3 py-1 text-xs text-adm-muted"
                   >
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-adm-ink">
                       {paymentLabels[method] ?? method ?? "—"}
                     </span>
                     {bucket.count} · {formatPrice(bucket.total)}
@@ -932,14 +932,14 @@ export default function EtatStockPage() {
               {pagedOrders.map((order) => (
                 <div key={order.id} className="flex flex-col items-stretch gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-3">
                   <div className="min-w-0 sm:flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-sm font-medium text-adm-ink">
                       {order.customerName || "Client"}
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                      <span className="ml-2 text-xs font-normal text-adm-muted">
                         {order.orderNumber} · {formatTime(order.createdAt)}
                         {order.seller?.name ? ` · par ${order.seller.name}` : ""}
                       </span>
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="truncate text-xs text-adm-muted">
                       {order.items.map((item) => `${item.quantity}× ${item.name} (${item.format})`).join(" · ") || "—"}
                     </p>
                   </div>
@@ -950,21 +950,21 @@ export default function EtatStockPage() {
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${getStatusColor(order.status)}`}>
                       {getStatusLabel(order.status)}
                     </span>
-                    <span className="whitespace-nowrap text-sm font-semibold text-foreground sm:text-base">
+                    <span className="whitespace-nowrap text-sm font-semibold text-adm-ink sm:text-base">
                       {formatPrice(order.total)}
                     </span>
                   </div>
                 </div>
               ))}
               {!loading && orders.length === 0 && (
-                <p className="py-8 text-center text-sm text-muted-foreground">Aucune vente pour ce vendeur à cette date.</p>
+                <p className="py-8 text-center text-sm text-adm-muted">Aucune vente pour ce vendeur à cette date.</p>
               )}
             </div>
 
             {pagination(orders.length, ordersTotalPages, ordersPageIndex, "vente(s)", setOrdersPage)}
 
-            <div className="mt-6 border-t border-border pt-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="mt-6 border-t border-adm-line pt-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">
                 Mouvements de stock du jour
               </p>
               <div className="divide-y divide-border">
@@ -976,13 +976,13 @@ export default function EtatStockPage() {
                   return (
                     <div key={movement.id} className="flex items-center justify-between gap-3 py-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm text-foreground">
+                        <p className="truncate text-sm text-adm-ink">
                           {movementLabels[movement.type] ?? movement.type}
-                          <span className="ml-2 text-xs text-muted-foreground">
+                          <span className="ml-2 text-xs text-adm-muted">
                             {variant ? `${variant.productName} (${variant.format})` : "Produit"}
                           </span>
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className="truncate text-xs text-adm-muted">
                           {formatTime(movement.createdAt)}
                           {movement.reason ? ` · ${movement.reason}` : ""}
                         </p>
@@ -995,7 +995,7 @@ export default function EtatStockPage() {
                   )
                 })}
                 {!loading && movements.length === 0 && (
-                  <p className="py-6 text-center text-sm text-muted-foreground">Aucun mouvement de stock ce jour.</p>
+                  <p className="py-6 text-center text-sm text-adm-muted">Aucun mouvement de stock ce jour.</p>
                 )}
               </div>
               {pagination(movements.length, movementsTotalPages, movementsPageIndex, "mouvement(s)", setMovementsPage)}
@@ -1007,19 +1007,19 @@ export default function EtatStockPage() {
           <div className="p-3 sm:p-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="col-span-2 rounded-lg border border-primary/30 bg-primary/5 p-4">
-                <p className="text-xs text-muted-foreground">Total des commandes (hors caisse)</p>
-                <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">{formatPrice(commandesTotals.total)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-xs text-adm-muted">Total des commandes (hors caisse)</p>
+                <p className="mt-1 text-2xl font-bold text-adm-accent sm:text-3xl">{formatPrice(commandesTotals.total)}</p>
+                <p className="mt-1 text-xs text-adm-muted">
                   {formatLongDate(date)} · {sellerLabel}
                 </p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">Commandes</p>
-                <p className="mt-2 text-xl font-bold text-foreground">{commandesTotals.count}</p>
+              <div className="rounded-lg border border-adm-line bg-adm-head/50 p-4">
+                <p className="text-xs text-adm-muted">Commandes</p>
+                <p className="mt-2 text-xl font-bold text-adm-ink">{commandesTotals.count}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">Panier moyen</p>
-                <p className="mt-2 text-lg font-bold tabular-nums text-foreground break-words sm:text-xl">{formatPrice(commandesTotals.average)}</p>
+              <div className="rounded-lg border border-adm-line bg-adm-head/50 p-4">
+                <p className="text-xs text-adm-muted">Panier moyen</p>
+                <p className="mt-2 text-lg font-bold tabular-nums text-adm-ink break-words sm:text-xl">{formatPrice(commandesTotals.average)}</p>
               </div>
             </div>
 
@@ -1028,9 +1028,9 @@ export default function EtatStockPage() {
                 {commandesTotals.methods.map(([method, bucket]) => (
                   <span
                     key={method}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-adm-line bg-adm-head/50 px-3 py-1 text-xs text-adm-muted"
                   >
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-adm-ink">
                       {paymentLabels[method] ?? method ?? "—"}
                     </span>
                     {bucket.count} · {formatPrice(bucket.total)}
@@ -1043,14 +1043,14 @@ export default function EtatStockPage() {
               {pagedCommandes.map((order) => (
                 <div key={order.id} className="flex flex-col items-stretch gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-3">
                   <div className="min-w-0 sm:flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-sm font-medium text-adm-ink">
                       {order.customerName || "Client"}
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                      <span className="ml-2 text-xs font-normal text-adm-muted">
                         {order.orderNumber} · {formatTime(order.createdAt)}
                         {order.seller?.name ? ` · par ${order.seller.name}` : ""}
                       </span>
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="truncate text-xs text-adm-muted">
                       {order.items.map((item) => `${item.quantity}× ${item.name} (${item.format})`).join(" · ") || "—"}
                     </p>
                   </div>
@@ -1061,14 +1061,14 @@ export default function EtatStockPage() {
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${getStatusColor(order.status)}`}>
                       {getStatusLabel(order.status)}
                     </span>
-                    <span className="whitespace-nowrap text-sm font-semibold text-foreground sm:text-base">
+                    <span className="whitespace-nowrap text-sm font-semibold text-adm-ink sm:text-base">
                       {formatPrice(order.total)}
                     </span>
                   </div>
                 </div>
               ))}
               {!loading && commandes.length === 0 && (
-                <p className="py-8 text-center text-sm text-muted-foreground">Aucune commande hors caisse pour ce vendeur à cette date.</p>
+                <p className="py-8 text-center text-sm text-adm-muted">Aucune commande hors caisse pour ce vendeur à cette date.</p>
               )}
             </div>
 
@@ -1079,22 +1079,22 @@ export default function EtatStockPage() {
         {tab === "caisse" && (
           <div className="space-y-4 p-3 sm:p-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">Espèces du jour</p>
-                <p className="mt-2 text-xl font-bold text-foreground">{formatPrice(totals?.cashDay ?? 0)}</p>
+              <div className="rounded-lg border border-adm-line bg-adm-head/50 p-4">
+                <p className="text-xs text-adm-muted">Espèces du jour</p>
+                <p className="mt-2 text-xl font-bold text-adm-ink">{formatPrice(totals?.cashDay ?? 0)}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">
+              <div className="rounded-lg border border-adm-line bg-adm-head/50 p-4">
+                <p className="text-xs text-adm-muted">
                   {cashSession?.status === "OPEN" ? "Attendu (caisse ouverte)" : "Attendu (dernière caisse)"}
                 </p>
-                <p className="mt-2 text-xl font-bold text-foreground">{formatPrice(cashSession?.expected ?? 0)}</p>
+                <p className="mt-2 text-xl font-bold text-adm-ink">{formatPrice(cashSession?.expected ?? 0)}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">Écart de caisse</p>
+              <div className="rounded-lg border border-adm-line bg-adm-head/50 p-4">
+                <p className="text-xs text-adm-muted">Écart de caisse</p>
                 <p
                   className={`mt-2 text-xl font-bold ${
                     cashSession?.gap === null || cashSession?.gap === undefined
-                      ? "text-foreground"
+                      ? "text-adm-ink"
                       : cashSession.gap === 0
                         ? "text-green-600"
                         : "text-red-600"
@@ -1107,13 +1107,13 @@ export default function EtatStockPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-lg border border-border p-3 sm:p-4">
-              <Banknote className="h-6 w-6 text-primary" />
+            <div className="flex items-center gap-3 rounded-lg border border-adm-line p-3 sm:p-4">
+              <Banknote className="h-6 w-6 text-adm-accent" />
               <div>
-                <p className="font-semibold text-foreground">
+                <p className="font-semibold text-adm-ink">
                   {cashSession?.status === "OPEN" ? "Caisse ouverte" : "Aucune caisse ouverte"}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-adm-muted">
                   {cashSession
                     ? `Ouverte le ${new Date(cashSession.openedAt).toLocaleString("fr-FR")} · fond ${formatPrice(cashSession.openingBalance)}`
                     : "Ouvrez une session pour saisir le fond de caisse."}
@@ -1130,7 +1130,7 @@ export default function EtatStockPage() {
                   onChange={(event) => setCashInput(event.target.value)}
                   placeholder={cashSession?.status === "OPEN" ? "Espèces comptées" : "Fond de caisse"}
                   aria-label={cashSession?.status === "OPEN" ? "Espèces comptées" : "Fond de caisse"}
-                  className="h-10 flex-1 rounded-lg border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 flex-1 rounded-lg border border-input bg-background px-3 text-sm text-adm-ink"
                 />
                 {cashSession?.status === "OPEN" ? (
                   <button
@@ -1141,7 +1141,7 @@ export default function EtatStockPage() {
                         ? "Clôturer la caisse et rendre le stock invendu au point de vente"
                         : "Générez d'abord le rapport de clôture"
                     }
-                    className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-10 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Fermer la caisse
                   </button>
@@ -1149,7 +1149,7 @@ export default function EtatStockPage() {
                   <button
                     onClick={() => void submitCash("open")}
                     disabled={cashSaving}
-                    className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                    className="h-10 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                   >
                     Ouvrir la caisse
                   </button>
@@ -1197,7 +1197,7 @@ export default function EtatStockPage() {
                     <button
                       onClick={() => void openReport(false)}
                       disabled={reportLoading}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-adm-line bg-background px-3 text-xs font-medium text-adm-ink disabled:opacity-50"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       Aperçu
@@ -1205,7 +1205,7 @@ export default function EtatStockPage() {
                     <button
                       onClick={() => void openReport(true)}
                       disabled={reportLoading}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       {reportLoading
@@ -1220,32 +1220,32 @@ export default function EtatStockPage() {
             )}
 
             {cashSession && (
-              <div className="rounded-lg border border-border p-4">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="rounded-lg border border-adm-line p-4">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-adm-muted">
                   Détail de la session
                 </p>
                 <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   <div>
-                    <p className="text-xs text-muted-foreground">Fond de caisse</p>
-                    <p className="mt-1 font-semibold text-foreground">{formatPrice(cashSession.openingBalance)}</p>
+                    <p className="text-xs text-adm-muted">Fond de caisse</p>
+                    <p className="mt-1 font-semibold text-adm-ink">{formatPrice(cashSession.openingBalance)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Ventes espèces</p>
-                    <p className="mt-1 font-semibold text-foreground">{formatPrice(cashSession.cashSales)}</p>
+                    <p className="text-xs text-adm-muted">Ventes espèces</p>
+                    <p className="mt-1 font-semibold text-adm-ink">{formatPrice(cashSession.cashSales)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Attendu</p>
-                    <p className="mt-1 font-semibold text-foreground">{formatPrice(cashSession.expected)}</p>
+                    <p className="text-xs text-adm-muted">Attendu</p>
+                    <p className="mt-1 font-semibold text-adm-ink">{formatPrice(cashSession.expected)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Compté</p>
-                    <p className="mt-1 font-semibold text-foreground">
+                    <p className="text-xs text-adm-muted">Compté</p>
+                    <p className="mt-1 font-semibold text-adm-ink">
                       {cashSession.closingBalance === null ? "—" : formatPrice(cashSession.closingBalance)}
                     </p>
                   </div>
                 </div>
                 {cashSession.closedAt && (
-                  <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <p className="mt-3 flex items-center gap-1.5 text-xs text-adm-muted">
                     <Wallet className="h-3.5 w-3.5" />
                     Clôturée le {new Date(cashSession.closedAt).toLocaleString("fr-FR")} par {sellerLabel}
                   </p>
@@ -1257,18 +1257,18 @@ export default function EtatStockPage() {
 
         {reportOpen && report && (
           <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4">
-            <div className="my-8 w-full max-w-4xl rounded-xl border border-border bg-background shadow-xl">
-              <div className="flex items-start justify-between gap-3 border-b border-border p-4">
+            <div className="my-8 w-full max-w-4xl rounded-tile border border-adm-line bg-background shadow-xl">
+              <div className="flex items-start justify-between gap-3 border-b border-adm-line p-4">
                 <div>
-                  <h2 className="text-base font-bold text-foreground">Rapport de clôture de caisse</h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <h2 className="text-base font-bold text-adm-ink">Rapport de clôture de caisse</h2>
+                  <p className="mt-0.5 text-xs text-adm-muted">
                     {report.pointOfSale?.name} · {report.seller?.name ?? report.seller?.email} ·{" "}
                     {report.session.reportReference ?? "non référencé"}
                   </p>
                 </div>
                 <button
                   onClick={() => setReportOpen(false)}
-                  className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="rounded-lg p-1.5 text-adm-muted transition-colors hover:bg-adm-head hover:text-adm-ink"
                   aria-label="Fermer l'aperçu"
                 >
                   <X className="h-4 w-4" />
@@ -1294,13 +1294,13 @@ export default function EtatStockPage() {
                         : formatPrice(report.reconciliation.gap),
                     ],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-lg border border-border bg-muted/50 p-3">
-                      <p className="text-xs text-muted-foreground">{label}</p>
+                    <div key={label} className="rounded-lg border border-adm-line bg-adm-head/50 p-3">
+                      <p className="text-xs text-adm-muted">{label}</p>
                       <p
                         className={`mt-1 text-sm font-bold ${
                           label === "Écart" && report.reconciliation.gap !== null && report.reconciliation.gap !== 0
                             ? "text-red-600"
-                            : "text-foreground"
+                            : "text-adm-ink"
                         }`}
                       >
                         {value}
@@ -1310,43 +1310,43 @@ export default function EtatStockPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground">Transactions</p>
-                    <p className="mt-1 text-sm font-bold text-foreground">{report.totals.orders}</p>
+                  <div className="rounded-lg border border-adm-line p-3">
+                    <p className="text-xs text-adm-muted">Transactions</p>
+                    <p className="mt-1 text-sm font-bold text-adm-ink">{report.totals.orders}</p>
                   </div>
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground">Articles vendus</p>
-                    <p className="mt-1 text-sm font-bold text-foreground">{report.totals.items}</p>
+                  <div className="rounded-lg border border-adm-line p-3">
+                    <p className="text-xs text-adm-muted">Articles vendus</p>
+                    <p className="mt-1 text-sm font-bold text-adm-ink">{report.totals.items}</p>
                   </div>
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground">Références produits</p>
-                    <p className="mt-1 text-sm font-bold text-foreground">{report.totals.products}</p>
+                  <div className="rounded-lg border border-adm-line p-3">
+                    <p className="text-xs text-adm-muted">Références produits</p>
+                    <p className="mt-1 text-sm font-bold text-adm-ink">{report.totals.products}</p>
                   </div>
-                  <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground">Mouvements de stock</p>
-                    <p className="mt-1 text-sm font-bold text-foreground">{report.totals.movements}</p>
+                  <div className="rounded-lg border border-adm-line p-3">
+                    <p className="text-xs text-adm-muted">Mouvements de stock</p>
+                    <p className="mt-1 text-sm font-bold text-adm-ink">{report.totals.movements}</p>
                   </div>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">
                     Quantités vendues par produit
                   </p>
                   {report.soldByProduct.length === 0 ? (
-                    <p className="py-4 text-center text-sm text-muted-foreground">Aucune vente sur cette session.</p>
+                    <p className="py-4 text-center text-sm text-adm-muted">Aucune vente sur cette session.</p>
                   ) : (
-                    <div className="overflow-hidden rounded-lg border border-border">
+                    <div className="overflow-hidden rounded-lg border border-adm-line">
                       {report.soldByProduct.map((row) => (
                         <div
                           key={row.variantId}
-                          className="flex items-center justify-between gap-3 border-b border-border px-3 py-2 last:border-0"
+                          className="flex items-center justify-between gap-3 border-b border-adm-line px-3 py-2 last:border-0"
                         >
-                          <span className="min-w-0 truncate text-sm text-foreground">
-                            {row.productName} <span className="text-muted-foreground">{row.format}</span>
+                          <span className="min-w-0 truncate text-sm text-adm-ink">
+                            {row.productName} <span className="text-adm-muted">{row.format}</span>
                           </span>
                           <span className="flex shrink-0 items-center gap-3">
-                            <span className="text-sm font-semibold text-foreground">× {row.quantity}</span>
-                            <span className="w-24 text-right text-sm text-muted-foreground">
+                            <span className="text-sm font-semibold text-adm-ink">× {row.quantity}</span>
+                            <span className="w-24 text-right text-sm text-adm-muted">
                               {formatPrice(row.amount)}
                             </span>
                           </span>
@@ -1357,15 +1357,15 @@ export default function EtatStockPage() {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">
                     Transactions
                   </p>
                   {report.orders.length === 0 ? (
-                    <p className="py-4 text-center text-sm text-muted-foreground">Aucune transaction.</p>
+                    <p className="py-4 text-center text-sm text-adm-muted">Aucune transaction.</p>
                   ) : (
-                    <div className="max-h-64 overflow-auto rounded-lg border border-border">
+                    <div className="max-h-64 overflow-auto rounded-lg border border-adm-line">
                       <table className="w-full min-w-[420px] text-sm">
-                        <thead className="sticky top-0 bg-muted/60 text-left text-xs text-muted-foreground">
+                        <thead className="sticky top-0 bg-adm-head/60 text-left text-xs text-adm-muted">
                           <tr>
                             <th className="px-3 py-2 font-medium">Heure</th>
                             <th className="px-3 py-2 font-medium">Pièce</th>
@@ -1376,19 +1376,19 @@ export default function EtatStockPage() {
                         </thead>
                         <tbody>
                           {report.orders.map((order) => (
-                            <tr key={order.id} className="border-t border-border">
-                              <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
+                            <tr key={order.id} className="border-t border-adm-line">
+                              <td className="whitespace-nowrap px-3 py-2 text-adm-muted">
                                 {new Date(order.createdAt).toLocaleTimeString("fr-FR", {
                                   hour: "2-digit",
                                   minute: "2-digit",
                                 })}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-2 text-foreground">{order.orderNumber}</td>
-                              <td className="px-3 py-2 text-muted-foreground">{order.customerName ?? "—"}</td>
-                              <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
+                              <td className="whitespace-nowrap px-3 py-2 text-adm-ink">{order.orderNumber}</td>
+                              <td className="px-3 py-2 text-adm-muted">{order.customerName ?? "—"}</td>
+                              <td className="whitespace-nowrap px-3 py-2 text-adm-muted">
                                 {order.paymentMethodLabel}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-2 text-right font-semibold text-foreground">
+                              <td className="whitespace-nowrap px-3 py-2 text-right font-semibold text-adm-ink">
                                 {formatPrice(order.total)}
                               </td>
                             </tr>
@@ -1400,15 +1400,15 @@ export default function EtatStockPage() {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">
                     Mouvements de stock
                   </p>
                   {report.movements.length === 0 ? (
-                    <p className="py-4 text-center text-sm text-muted-foreground">Aucun mouvement de stock.</p>
+                    <p className="py-4 text-center text-sm text-adm-muted">Aucun mouvement de stock.</p>
                   ) : (
-                    <div className="max-h-64 overflow-auto rounded-lg border border-border">
+                    <div className="max-h-64 overflow-auto rounded-lg border border-adm-line">
                       <table className="w-full min-w-[420px] text-sm">
-                        <thead className="sticky top-0 bg-muted/60 text-left text-xs text-muted-foreground">
+                        <thead className="sticky top-0 bg-adm-head/60 text-left text-xs text-adm-muted">
                           <tr>
                             <th className="px-3 py-2 font-medium">Heure</th>
                             <th className="px-3 py-2 font-medium">Type</th>
@@ -1418,20 +1418,20 @@ export default function EtatStockPage() {
                         </thead>
                         <tbody>
                           {report.movements.map((movement) => (
-                            <tr key={movement.id} className="border-t border-border">
-                              <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
+                            <tr key={movement.id} className="border-t border-adm-line">
+                              <td className="whitespace-nowrap px-3 py-2 text-adm-muted">
                                 {new Date(movement.createdAt).toLocaleTimeString("fr-FR", {
                                   hour: "2-digit",
                                   minute: "2-digit",
                                 })}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-2 text-foreground">
+                              <td className="whitespace-nowrap px-3 py-2 text-adm-ink">
                                 {movement.typeLabel}
                               </td>
-                              <td className="px-3 py-2 text-muted-foreground">
+                              <td className="px-3 py-2 text-adm-muted">
                                 {movement.productName} {movement.format}
                               </td>
-                              <td className="whitespace-nowrap px-3 py-2 text-right font-semibold text-foreground">
+                              <td className="whitespace-nowrap px-3 py-2 text-right font-semibold text-adm-ink">
                                 {movement.quantity}
                               </td>
                             </tr>
@@ -1443,21 +1443,21 @@ export default function EtatStockPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-4">
-                <p className="text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-adm-line p-4">
+                <p className="text-xs text-adm-muted">
                   Le PDF et l&apos;Excel contiennent le visa de clôture.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => exportClotureCaissePDF(report)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-adm-line bg-background px-3 text-xs font-medium text-adm-ink transition-colors hover:bg-adm-head"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Télécharger le PDF
                   </button>
                   <button
                     onClick={() => exportClotureCaisseExcel(report)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-adm-line bg-background px-3 text-xs font-medium text-adm-ink transition-colors hover:bg-adm-head"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5" />
                     Télécharger Excel

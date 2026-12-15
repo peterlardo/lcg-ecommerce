@@ -310,8 +310,8 @@ export default function ClientsB2BPage() {
       })) || []
 
   const inputCls =
-    "w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
-  const labelCls = "block text-xs font-medium text-gray-600 mb-1"
+    "w-full px-3 py-2 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
+  const labelCls = "block text-xs font-medium text-adm-muted mb-1"
 
   const totalB2B = allClients.length
   const activeB2B = allClients.filter((c) => c.isActive).length
@@ -328,18 +328,18 @@ export default function ClientsB2BPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-            <Building2 className="h-5 w-5 text-primary" />
+          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-adm-ink">
+            <Building2 className="h-5 w-5 text-adm-accent" />
             Clients B2B
           </h1>
-          <p className="text-xs sm:text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-adm-muted">
             {role === "COMMERCIAL" ? "Mes clients professionnels et leur zone" : "Clients B2B par commercial"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {role === "ADMIN" && (
             <div className="relative w-full sm:w-[220px] min-w-0 max-w-full">
-              <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
               <select
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
@@ -352,12 +352,12 @@ export default function ClientsB2BPage() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70 pointer-events-none" />
             </div>
           )}
           <button
             onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+            className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground px-4 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
           >
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">Ajouter un client B2B</span>
@@ -374,21 +374,21 @@ export default function ClientsB2BPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4">
-          <p className="text-xs font-medium text-gray-500 uppercase">Total B2B</p>
-          <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{totalB2B}</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-4">
+          <p className="text-xs font-medium text-adm-muted uppercase">Total B2B</p>
+          <p className="text-xl sm:text-2xl font-bold text-adm-ink mt-1">{totalB2B}</p>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4">
-          <p className="text-xs font-medium text-gray-500 uppercase">Actifs</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-4">
+          <p className="text-xs font-medium text-adm-muted uppercase">Actifs</p>
           <p className="text-xl sm:text-2xl font-bold text-green-600 mt-1">{activeB2B}</p>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4">
-          <p className="text-xs font-medium text-gray-500 uppercase">Géolocalisés</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-4">
+          <p className="text-xs font-medium text-adm-muted uppercase">Géolocalisés</p>
           <p className="text-xl sm:text-2xl font-bold text-blue-600 mt-1">{withGeo}</p>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4">
-          <p className="text-xs font-medium text-gray-500 uppercase">Rayon zone</p>
-          <p className="text-xl sm:text-2xl font-bold text-primary mt-1">{zoneData?.zone.radiusKm ?? "—"}<span className="text-sm font-normal"> km</span></p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-4">
+          <p className="text-xs font-medium text-adm-muted uppercase">Rayon zone</p>
+          <p className="text-xl sm:text-2xl font-bold text-adm-accent mt-1">{zoneData?.zone.radiusKm ?? "—"}<span className="text-sm font-normal"> km</span></p>
         </div>
       </div>
 
@@ -397,15 +397,15 @@ export default function ClientsB2BPage() {
         const q = search.trim().toLowerCase()
         const shown = allMap.clients.filter((c) => !q || [c.name, c.phone, c.city, c.address, c.commercialName].some((v) => v?.toLowerCase().includes(q)))
         return (
-          <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 space-y-3">
+          <section className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-primary" />
+              <h2 className="text-sm font-semibold text-adm-ink flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-adm-accent" />
                 Tous les clients B2B sur la carte
               </h2>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-adm-muted">
                 <strong>{shown.length}</strong> client(s) placé(s){q ? " pour cette recherche" : ""}
-                {allMap.withoutGeo > 0 && <> · {allMap.withoutGeo} sans position (à placer dans <Link href="/admin/zone-commerciale" className="font-medium text-primary underline-offset-2 hover:underline">Zone commerciale</Link>)</>}
+                {allMap.withoutGeo > 0 && <> · {allMap.withoutGeo} sans position (à placer dans <Link href="/admin/zone-commerciale" className="font-medium text-adm-accent underline-offset-2 hover:underline">Zone commerciale</Link>)</>}
               </p>
             </div>
             {allMap.notice && <p className="text-sm text-amber-700">{allMap.notice}</p>}
@@ -429,16 +429,16 @@ export default function ClientsB2BPage() {
 
       {/* Zone info */}
       {zoneData && (
-        <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
-          <h2 className="text-sm font-semibold text-gray-800 flex flex-wrap items-center gap-2">
-            <Navigation className="h-4 w-4 text-primary" />
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-5">
+          <h2 className="text-sm font-semibold text-adm-ink flex flex-wrap items-center gap-2">
+            <Navigation className="h-4 w-4 text-adm-accent" />
             {zoneData.zone.name || "Zone d'opération"}
-            <span className="min-w-0 break-words text-xs font-normal text-gray-400">
+            <span className="min-w-0 break-words text-xs font-normal text-adm-muted/70">
               — {zoneData.clients.length} client(s) B2B dans un rayon de {zoneData.zone.radiusKm} km
             </span>
           </h2>
           {center && (
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-adm-muted mt-1">
               Centre : {zoneData.zone.lat}, {zoneData.zone.lng}
             </p>
           )}
@@ -447,7 +447,7 @@ export default function ClientsB2BPage() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
         <input
           type="text"
           placeholder="Rechercher (raison sociale, contact, email, téléphone, ville, NIF)..."
@@ -458,11 +458,11 @@ export default function ClientsB2BPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-gray-400">
+        <div className="flex items-center justify-center py-12 text-adm-muted/70">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : !selectedId ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-500">
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-8 text-center text-sm text-adm-muted">
           {role === "COMMERCIAL" ? "Chargement de vos données..." : "Sélectionnez un commercial."}
         </div>
       ) : (
@@ -478,13 +478,13 @@ export default function ClientsB2BPage() {
           )}
 
           {/* Client List */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
-            <h2 className="text-sm font-semibold text-gray-800 flex items-center gap-2 mb-3">
-              <Users className="h-4 w-4 text-primary" />
+          <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-adm-ink flex items-center gap-2 mb-3">
+              <Users className="h-4 w-4 text-adm-accent" />
               Clients B2B ({filtered.length})
             </h2>
             {!filtered.length ? (
-              <p className="text-xs text-gray-500 py-4 text-center">
+              <p className="text-xs text-adm-muted py-4 text-center">
                 {search ? "Aucun client B2B ne correspond à votre recherche." : "Aucun client B2B dans cette zone."}
               </p>
             ) : (
@@ -492,28 +492,28 @@ export default function ClientsB2BPage() {
                 {filtered.map((c) => (
                   <div
                     key={c.id}
-                    className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 border border-gray-100 rounded-lg p-3 hover:bg-gray-50 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 border border-adm-line rounded-lg p-3 hover:bg-adm-head transition-colors"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
                           <Building2 className="h-4 w-4" />
                         </div>
-                        <p className="min-w-0 truncate text-sm font-medium text-gray-900">
+                        <p className="min-w-0 truncate text-sm font-medium text-adm-ink">
                           {displayName(c)}
                         </p>
                         {!c.isActive && (
-                          <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-500">
+                          <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-adm-head text-adm-muted">
                             Inactif
                           </span>
                         )}
                         {c.distanceKm != null && (
-                          <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-primary-50 text-primary-700">
+                          <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-adm-soft text-adm-accent">
                             {c.distanceKm} km
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 mt-1 ml-10">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-adm-muted mt-1 ml-10">
                         {c.contactName && (
                           <span className="flex items-center gap-1">
                             <Briefcase className="h-3 w-3" /> {c.contactName}
@@ -535,28 +535,28 @@ export default function ClientsB2BPage() {
                           </span>
                         )}
                         {c.taxId && (
-                          <span className="text-gray-400">NIF: {c.taxId}</span>
+                          <span className="text-adm-muted/70">NIF: {c.taxId}</span>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-1 sm:gap-2 ml-10 sm:ml-0">
                       <button
                         onClick={() => openDetail(c)}
-                        className="p-2 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+                        className="p-2 text-adm-muted hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
                         title="Voir détails"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => openEdit(c)}
-                        className="p-2 text-gray-500 hover:text-primary rounded-lg hover:bg-primary-50 transition-colors"
+                        className="p-2 text-adm-muted hover:text-adm-accent rounded-lg hover:bg-adm-soft transition-colors"
                         title="Modifier"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => remove(c)}
-                        className="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                        className="p-2 text-adm-muted hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
                         title="Supprimer"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -573,70 +573,70 @@ export default function ClientsB2BPage() {
       {/* Detail Modal */}
       {detailOpen && detailClient && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl my-4">
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 sm:px-6 py-4">
-              <h2 className="text-base sm:text-lg font-semibold text-gray-900 flex items-center gap-2">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-tile shadow-xl my-4">
+            <div className="flex items-center justify-between border-b border-adm-line px-4 sm:px-6 py-4">
+              <h2 className="text-base sm:text-lg font-semibold text-adm-ink flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-blue-600" />
                 Fiche client B2B
               </h2>
-              <button onClick={() => setDetailOpen(false)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500">
+              <button onClick={() => setDetailOpen(false)} className="p-1.5 rounded-lg hover:bg-adm-head text-adm-muted">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="px-4 sm:px-6 py-4 space-y-3">
               <div>
-                <p className="text-lg font-semibold text-gray-900 break-words">{displayName(detailClient)}</p>
-                {detailClient.tradeName && <p className="text-sm text-gray-500">Enseigne : {detailClient.tradeName}</p>}
+                <p className="text-lg font-semibold text-adm-ink break-words">{displayName(detailClient)}</p>
+                {detailClient.tradeName && <p className="text-sm text-adm-muted">Enseigne : {detailClient.tradeName}</p>}
               </div>
               {detailClient.contactName && (
-                <div className="flex items-center gap-2 text-sm text-gray-700">
-                  <Briefcase className="h-4 w-4 shrink-0 text-gray-400" /> <span className="min-w-0 break-words">{detailClient.contactName}</span>
+                <div className="flex items-center gap-2 text-sm text-adm-ink/85">
+                  <Briefcase className="h-4 w-4 shrink-0 text-adm-muted/70" /> <span className="min-w-0 break-words">{detailClient.contactName}</span>
                 </div>
               )}
               {detailClient.taxId && (
-                <div className="text-sm text-gray-700">
+                <div className="text-sm text-adm-ink/85">
                   <span className="font-medium">NIF :</span> {detailClient.taxId}
                 </div>
               )}
               {detailClient.email && (
-                <div className="flex items-center gap-2 text-sm text-gray-700">
-                  <Mail className="h-4 w-4 shrink-0 text-gray-400" /> <span className="min-w-0 break-all">{detailClient.email}</span>
+                <div className="flex items-center gap-2 text-sm text-adm-ink/85">
+                  <Mail className="h-4 w-4 shrink-0 text-adm-muted/70" /> <span className="min-w-0 break-all">{detailClient.email}</span>
                 </div>
               )}
               {detailClient.phone && (
-                <div className="flex items-center gap-2 text-sm text-gray-700">
-                  <Phone className="h-4 w-4 shrink-0 text-gray-400" /> <span className="min-w-0 break-words">{detailClient.phone}</span>
+                <div className="flex items-center gap-2 text-sm text-adm-ink/85">
+                  <Phone className="h-4 w-4 shrink-0 text-adm-muted/70" /> <span className="min-w-0 break-words">{detailClient.phone}</span>
                 </div>
               )}
               {detailClient.city && (
-                <div className="flex items-center gap-2 text-sm text-gray-700">
-                  <MapPin className="h-4 w-4 text-gray-400" /> {detailClient.city}
+                <div className="flex items-center gap-2 text-sm text-adm-ink/85">
+                  <MapPin className="h-4 w-4 text-adm-muted/70" /> {detailClient.city}
                 </div>
               )}
               {detailClient.address && (
-                <div className="text-sm text-gray-700">
+                <div className="text-sm text-adm-ink/85">
                   <span className="font-medium">Adresse :</span> {detailClient.address}
                 </div>
               )}
               {detailClient.notes && (
-                <div className="text-sm text-gray-500 italic">
+                <div className="text-sm text-adm-muted italic">
                   Notes : {detailClient.notes}
                 </div>
               )}
-              <div className="flex items-center gap-4 text-xs text-gray-400 pt-2 border-t border-gray-100">
+              <div className="flex items-center gap-4 text-xs text-adm-muted/70 pt-2 border-t border-adm-line">
                 <span className="flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
                   Créé le {new Date(detailClient.createdAt).toLocaleDateString("fr-FR")}
                 </span>
-                <span className={detailClient.isActive ? "text-green-600" : "text-gray-400"}>
+                <span className={detailClient.isActive ? "text-green-600" : "text-adm-muted/70"}>
                   {detailClient.isActive ? "Actif" : "Inactif"}
                 </span>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-4 sm:px-6 py-4">
+            <div className="flex items-center justify-end gap-3 border-t border-adm-line px-4 sm:px-6 py-4">
               <button
                 onClick={() => { setDetailOpen(false); openEdit(detailClient) }}
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90"
+                className="inline-flex items-center gap-2 bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90"
               >
                 <Pencil className="h-4 w-4" /> Modifier
               </button>
@@ -648,12 +648,12 @@ export default function ClientsB2BPage() {
       {/* Create / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl my-4">
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 sm:px-6 py-4">
-              <h2 className="text-base sm:text-lg font-semibold text-gray-900">
+          <div className="w-full max-w-2xl bg-white rounded-tile shadow-xl my-4">
+            <div className="flex items-center justify-between border-b border-adm-line px-4 sm:px-6 py-4">
+              <h2 className="text-base sm:text-lg font-semibold text-adm-ink">
                 {editing ? "Modifier le client B2B" : "Nouveau client B2B"}
               </h2>
-              <button onClick={() => setModalOpen(false)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500">
+              <button onClick={() => setModalOpen(false)} className="p-1.5 rounded-lg hover:bg-adm-head text-adm-muted">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -751,28 +751,28 @@ export default function ClientsB2BPage() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-adm-ink/85">
                 <input
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary-500"
+                  className="h-4 w-4 rounded border-adm-field text-adm-accent focus:ring-adm-accent/30"
                 />
                 Client actif
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-4 sm:px-6 py-4">
+            <div className="flex items-center justify-end gap-3 border-t border-adm-line px-4 sm:px-6 py-4">
               <button
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg"
+                className="px-4 py-2.5 text-sm font-medium text-adm-muted hover:bg-adm-head rounded-lg"
               >
                 Annuler
               </button>
               <button
                 onClick={save}
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {editing ? "Enregistrer" : "Créer"}

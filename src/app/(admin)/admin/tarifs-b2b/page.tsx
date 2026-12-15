@@ -118,29 +118,29 @@ export default function TarifsB2bPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900 sm:text-2xl">
-          <Tags className="h-6 w-6 text-primary" />
+        <h1 className="flex items-center gap-2 text-xl font-bold text-adm-ink sm:text-2xl">
+          <Tags className="h-6 w-6 text-adm-accent" />
           Tarifs B2B
         </h1>
-        <p className="mt-1 text-sm text-gray-500">Prix publics de chaque article et, pour un client, les prix de son contrat. Pour changer un prix négocié, passez par l&apos;écran <Link href="/admin/contrats-b2b" className="font-semibold text-primary-700 underline">Contrats</Link>.</p>
+        <p className="mt-1 text-sm text-adm-muted">Prix publics de chaque article et, pour un client, les prix de son contrat. Pour changer un prix négocié, passez par l&apos;écran <Link href="/admin/contrats-b2b" className="font-semibold text-adm-accent underline">Contrats</Link>.</p>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:p-4">
-        <label className="flex-1 text-sm font-medium text-gray-700">
+      <div className="flex flex-col gap-3 rounded-tile border border-adm-line bg-adm-tile p-3 sm:flex-row sm:items-center sm:p-4">
+        <label className="flex-1 text-sm font-medium text-adm-ink/85">
           <span className="sr-only">Client</span>
-          <select value={clientId} onChange={(e) => chooseClient(e.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm">
+          <select value={clientId} onChange={(e) => chooseClient(e.target.value)} className="w-full rounded-lg border border-adm-field bg-white px-3 py-2.5 text-sm">
             <option value="">Prix publics (aucun client choisi)</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.companyName || c.tradeName || c.contactName || "Client"}</option>)}
           </select>
         </label>
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Produit ou format"
-            className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+            className="w-full rounded-lg border border-adm-field py-2.5 pl-9 pr-3 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
           />
         </div>
       </div>
@@ -163,43 +163,43 @@ export default function TarifsB2bPage() {
         )
       )}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        {loading && <p className="p-4 text-sm text-gray-500">Chargement...</p>}
-        {!loading && shown.length === 0 && <p className="p-8 text-center text-sm text-gray-500">Aucun article.</p>}
+      <div className="overflow-hidden rounded-tile border border-adm-line bg-adm-tile">
+        {loading && <p className="p-4 text-sm text-adm-muted">Chargement...</p>}
+        {!loading && shown.length === 0 && <p className="p-8 text-center text-sm text-adm-muted">Aucun article.</p>}
         {!loading && shown.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">
+                <tr className="border-b border-adm-line bg-adm-head text-left text-xs font-semibold uppercase tracking-wide text-adm-muted">
                   <th className="px-3 py-3 sm:px-4">Produit</th>
                   <th className="px-3 py-3">Format</th>
                   <th className="px-3 py-3 text-right">Prix public</th>
                   {clientId && <th className="px-3 py-3 text-right sm:px-4">Prix du client</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-adm-line">
                 {shown.map((row) => {
                   const price = negotiated.get(row.variantId)
                   const discounted = price === undefined && percent > 0 ? Math.round(row.publicPrice * (1 - percent / 100)) : null
                   return (
                     <tr key={row.variantId}>
-                      <td className="px-3 py-3 font-medium text-gray-900 sm:px-4">{row.name}</td>
-                      <td className="px-3 py-3 text-gray-700">{row.format}{row.unit ? <span className="text-gray-500"> · {row.unit}</span> : null}</td>
-                      <td className="whitespace-nowrap px-3 py-3 text-right text-gray-700">{formatPrice(row.publicPrice)}</td>
+                      <td className="px-3 py-3 font-medium text-adm-ink sm:px-4">{row.name}</td>
+                      <td className="px-3 py-3 text-adm-ink/85">{row.format}{row.unit ? <span className="text-adm-muted"> · {row.unit}</span> : null}</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-right text-adm-ink/85">{formatPrice(row.publicPrice)}</td>
                       {clientId && (
                         <td className="whitespace-nowrap px-3 py-3 text-right sm:px-4">
                           {price !== undefined ? (
                             <>
-                              <span className="font-semibold text-primary-700">{formatPrice(price)}</span>
+                              <span className="font-semibold text-adm-accent">{formatPrice(price)}</span>
                               <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">négocié</span>
                             </>
                           ) : discounted !== null ? (
                             <>
-                              <span className="font-semibold text-gray-900">{formatPrice(discounted)}</span>
+                              <span className="font-semibold text-adm-ink">{formatPrice(discounted)}</span>
                               <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">− {percent} %</span>
                             </>
                           ) : (
-                            <span className="text-gray-500">{contractLoading ? "…" : "prix public"}</span>
+                            <span className="text-adm-muted">{contractLoading ? "…" : "prix public"}</span>
                           )}
                         </td>
                       )}

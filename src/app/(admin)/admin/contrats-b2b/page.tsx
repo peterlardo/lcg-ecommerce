@@ -78,7 +78,7 @@ const today = () => new Date().toLocaleDateString("fr-CA", { timeZone: TZ })
 /** État affiché : un contrat actif peut ne pas encore avoir commencé, ou être arrivé à son terme. */
 function badge(contract: Contract): { label: string; className: string } {
   if (contract.status === "SUSPENDED") return { label: "Suspendu", className: "bg-amber-100 text-amber-800" }
-  if (contract.status === "EXPIRED") return { label: "Expiré", className: "bg-gray-200 text-gray-600" }
+  if (contract.status === "EXPIRED") return { label: "Expiré", className: "bg-gray-200 text-adm-muted" }
   if (contract.applicable) return { label: "Actif", className: "bg-green-100 text-green-700" }
   if (new Date(contract.startsAt).getTime() > Date.now()) return { label: "Actif — pas encore commencé", className: "bg-blue-100 text-blue-700" }
   return { label: "Actif — arrivé à son terme", className: "bg-rose-100 text-rose-700" }
@@ -278,42 +278,42 @@ export default function ContratsB2bPage() {
     }
   }
 
-  const field = "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5"
+  const field = "mt-1 w-full rounded-lg border border-adm-field bg-white px-3 py-2.5"
   const actionButton = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50"
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900 sm:text-2xl">
-            <FileSignature className="h-6 w-6 text-primary" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-adm-ink sm:text-2xl">
+            <FileSignature className="h-6 w-6 text-adm-accent" />
             Contrats B2B
           </h1>
-          <p className="mt-1 text-sm text-gray-500">Conditions négociées avec un client : délai de paiement, remise et prix par article. Un seul contrat actif par client.</p>
+          <p className="mt-1 text-sm text-adm-muted">Conditions négociées avec un client : délai de paiement, remise et prix par article. Un seul contrat actif par client.</p>
         </div>
         {canWrite && (
-          <button type="button" onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
+          <button type="button" onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
             <Plus className="h-4 w-4" /> Nouveau contrat
           </button>
         )}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:p-4">
+      <div className="flex flex-col gap-3 rounded-tile border border-adm-line bg-adm-tile p-3 sm:flex-row sm:items-center sm:p-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Nom du client"
-            className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+            className="w-full rounded-lg border border-adm-field py-2.5 pl-9 pr-3 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
           />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="État du contrat" className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm">
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="État du contrat" className="rounded-lg border border-adm-field bg-white px-3 py-2.5 text-sm">
           <option value="">Tous les états</option>
           {Object.entries(STATUS_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
-        <p className="text-sm text-gray-500">{shown.length} contrat{shown.length > 1 ? "s" : ""}</p>
+        <p className="text-sm text-adm-muted">{shown.length} contrat{shown.length > 1 ? "s" : ""}</p>
       </div>
 
       {message && (
@@ -328,15 +328,15 @@ export default function ContratsB2bPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        {loading && <p className="p-4 text-sm text-gray-500">Chargement...</p>}
+      <div className="overflow-hidden rounded-tile border border-adm-line bg-adm-tile">
+        {loading && <p className="p-4 text-sm text-adm-muted">Chargement...</p>}
         {!loading && shown.length === 0 && (
-          <p className="p-8 text-center text-sm text-gray-500">
+          <p className="p-8 text-center text-sm text-adm-muted">
             {contracts.length === 0 ? "Aucun contrat pour l'instant. Sans contrat, un client paie les prix publics, à 30 jours." : "Aucun contrat pour ces critères."}
           </p>
         )}
         {!loading && shown.length > 0 && (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-adm-line">
             {shown.map((contract) => {
               const state = badge(contract)
               const open = openId === contract.id
@@ -345,13 +345,13 @@ export default function ContratsB2bPage() {
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-semibold text-gray-900">{contract.clientName}</span>
+                        <span className="text-base font-semibold text-adm-ink">{contract.clientName}</span>
                         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${state.className}`}>{state.label}</span>
                       </div>
-                      <p className="mt-1 text-sm text-gray-600">
+                      <p className="mt-1 text-sm text-adm-muted">
                         du {formatDate(contract.startsAt)} {contract.endsAt ? `au ${formatDate(contract.endsAt)}` : "· sans date de fin"}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-adm-muted">
                         paiement à {contract.paymentTermsDays} jour{contract.paymentTermsDays > 1 ? "s" : ""}
                         {contract.discountPercent > 0 ? ` · remise ${contract.discountPercent} %` : ""}
                         {contract.minOrderAmount > 0 ? ` · commande minimum ${formatPrice(contract.minOrderAmount)}` : ""}
@@ -359,13 +359,13 @@ export default function ContratsB2bPage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                      <button type="button" onClick={() => setOpenId(open ? null : contract.id)} aria-expanded={open} className={`${actionButton} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>
+                      <button type="button" onClick={() => setOpenId(open ? null : contract.id)} aria-expanded={open} className={`${actionButton} border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head`}>
                         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                         {contract.itemCount} prix négocié{contract.itemCount > 1 ? "s" : ""}
                       </button>
                       {canWrite && (
                         <>
-                          <button type="button" onClick={() => openEdit(contract)} disabled={busy !== null} className={`${actionButton} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>
+                          <button type="button" onClick={() => openEdit(contract)} disabled={busy !== null} className={`${actionButton} border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head`}>
                             <Pencil className="h-4 w-4" /> Modifier
                           </button>
                           {contract.status === "ACTIVE" ? (
@@ -382,22 +382,22 @@ export default function ContratsB2bPage() {
                     </div>
                   </div>
                   {open && (
-                    <div className="mt-3 rounded-lg bg-gray-50 p-3">
-                      {contract.items.length === 0 && <p className="text-sm text-gray-500">Aucun prix négocié : les prix publics s&apos;appliquent{contract.discountPercent > 0 ? `, avec la remise de ${contract.discountPercent} %` : ""}.</p>}
+                    <div className="mt-3 rounded-lg bg-adm-head p-3">
+                      {contract.items.length === 0 && <p className="text-sm text-adm-muted">Aucun prix négocié : les prix publics s&apos;appliquent{contract.discountPercent > 0 ? `, avec la remise de ${contract.discountPercent} %` : ""}.</p>}
                       {contract.items.length > 0 && (
-                        <ul className="divide-y divide-gray-200 text-sm">
+                        <ul className="divide-y divide-adm-line text-sm">
                           {contract.items.map((item) => (
                             <li key={item.productVariantId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-                              <span className="text-gray-800">{item.name} — {item.format}</span>
+                              <span className="text-adm-ink">{item.name} — {item.format}</span>
                               <span className="whitespace-nowrap">
-                                <span className="font-semibold text-primary-700">{formatPrice(item.unitPrice)}</span>
-                                {item.publicPrice !== null && item.publicPrice !== item.unitPrice && <span className="ml-2 text-gray-500">au lieu de {formatPrice(item.publicPrice)}</span>}
+                                <span className="font-semibold text-adm-accent">{formatPrice(item.unitPrice)}</span>
+                                {item.publicPrice !== null && item.publicPrice !== item.unitPrice && <span className="ml-2 text-adm-muted">au lieu de {formatPrice(item.publicPrice)}</span>}
                               </span>
                             </li>
                           ))}
                         </ul>
                       )}
-                      {contract.notes && <p className="mt-2 text-sm text-gray-600">Remarques : {contract.notes}</p>}
+                      {contract.notes && <p className="mt-2 text-sm text-adm-muted">Remarques : {contract.notes}</p>}
                     </div>
                   )}
                 </li>
@@ -409,18 +409,18 @@ export default function ContratsB2bPage() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/40 sm:items-center sm:p-4">
-          <form onSubmit={submit} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-3xl sm:rounded-2xl sm:p-6">
+          <form onSubmit={submit} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-3xl sm:rounded-tile sm:p-6">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">{editing ? `Contrat de ${editing.clientName}` : "Nouveau contrat"}</h2>
-                <p className="text-sm text-gray-500">Les prix et la remise du contrat sont proposés dans les nouveaux devis du client.</p>
+                <h2 className="text-lg font-bold text-adm-ink">{editing ? `Contrat de ${editing.clientName}` : "Nouveau contrat"}</h2>
+                <p className="text-sm text-adm-muted">Les prix et la remise du contrat sont proposés dans les nouveaux devis du client.</p>
               </div>
-              <button type="button" onClick={() => setShowForm(false)} aria-label="Fermer" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setShowForm(false)} aria-label="Fermer" className="rounded-lg p-2 text-adm-muted/70 hover:bg-adm-head hover:text-adm-muted"><X className="h-5 w-5" /></button>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {!editing && (
-                <label className="block text-sm font-medium text-gray-700 sm:col-span-2">
+                <label className="block text-sm font-medium text-adm-ink/85 sm:col-span-2">
                   Client B2B
                   <select value={form.clientId} onChange={(e) => set({ clientId: e.target.value })} required className={field}>
                     <option value="">Choisir un client…</option>
@@ -428,37 +428,37 @@ export default function ContratsB2bPage() {
                   </select>
                 </label>
               )}
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Début
                 <input type="date" value={form.startsAt} onChange={(e) => set({ startsAt: e.target.value })} required className={field} />
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Fin (laisser vide : sans date de fin)
                 <input type="date" value={form.endsAt} min={form.startsAt || undefined} onChange={(e) => set({ endsAt: e.target.value })} className={field} />
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Délai de paiement (jours)
                 <input type="number" min={0} max={365} step={1} value={form.paymentTermsDays} onChange={(e) => set({ paymentTermsDays: e.target.value })} className={field} />
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Remise sur les prix publics (%)
                 <input type="number" min={0} max={100} step={0.5} value={form.discountPercent} onChange={(e) => set({ discountPercent: e.target.value })} placeholder="0" className={field} />
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Commande minimum (FCFA)
                 <input type="number" min={0} step={1} value={form.minOrderAmount} onChange={(e) => set({ minOrderAmount: e.target.value })} placeholder="0" className={field} />
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Fréquence de livraison
                 <input type="text" value={form.deliveryFrequency} onChange={(e) => set({ deliveryFrequency: e.target.value })} maxLength={100} placeholder="Ex. chaque lundi" className={field} />
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 État
                 <select value={form.status} onChange={(e) => set({ status: e.target.value as Contract["status"] })} className={field}>
                   {Object.entries(STATUS_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Remarques
                 <input type="text" value={form.notes} onChange={(e) => set({ notes: e.target.value })} maxLength={500} placeholder="Conditions particulières…" className={field} />
               </label>
@@ -467,10 +467,10 @@ export default function ContratsB2bPage() {
             <div className="mt-5">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-gray-700">Prix négociés par article</p>
-                  <p className="text-xs text-gray-500">Un prix négocié est un prix net : la remise en % ne s&apos;y ajoute pas.</p>
+                  <p className="text-sm font-medium text-adm-ink/85">Prix négociés par article</p>
+                  <p className="text-xs text-adm-muted">Un prix négocié est un prix net : la remise en % ne s&apos;y ajoute pas.</p>
                 </div>
-                <button type="button" onClick={() => set({ lines: [...form.lines, { variantId: "", unitPrice: "" }] })} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-gray-50">
+                <button type="button" onClick={() => set({ lines: [...form.lines, { variantId: "", unitPrice: "" }] })} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-adm-field px-3 py-2 text-sm font-semibold text-adm-accent hover:bg-adm-head">
                   <Plus className="h-4 w-4" /> Ajouter un article
                 </button>
               </div>
@@ -480,18 +480,18 @@ export default function ContratsB2bPage() {
                   <button type="button" onClick={retryProducts} className="rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">Réessayer</button>
                 </div>
               )}
-              {form.lines.length === 0 && <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-500">Aucun prix négocié : le client paie les prix publics{Number(form.discountPercent) > 0 ? `, moins ${form.discountPercent} %` : ""}.</p>}
+              {form.lines.length === 0 && <p className="rounded-lg bg-adm-head p-3 text-sm text-adm-muted">Aucun prix négocié : le client paie les prix publics{Number(form.discountPercent) > 0 ? `, moins ${form.discountPercent} %` : ""}.</p>}
               <div className="space-y-2">
                 {/* une ligne par article à partir de 768 px ; en dessous, le produit prend toute la largeur */}
                 {form.lines.length > 0 && (
-                  <div aria-hidden="true" className="hidden gap-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500 md:grid md:grid-cols-[1fr_8rem_9rem_2.75rem]">
+                  <div aria-hidden="true" className="hidden gap-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-adm-muted md:grid md:grid-cols-[1fr_8rem_9rem_2.75rem]">
                     <span>Produit</span><span className="text-right">Prix public</span><span>Prix négocié</span><span />
                   </div>
                 )}
                 {form.lines.map((line, index) => {
                   const variant = variants.find((v) => v.id === line.variantId)
                   return (
-                    <div key={index} className="grid grid-cols-[1fr_auto] gap-2 rounded-lg border border-gray-100 bg-gray-50 p-2.5 md:grid-cols-[1fr_8rem_9rem_2.75rem] md:items-center">
+                    <div key={index} className="grid grid-cols-[1fr_auto] gap-2 rounded-lg border border-adm-line bg-adm-head p-2.5 md:grid-cols-[1fr_8rem_9rem_2.75rem] md:items-center">
                       <select
                         value={line.variantId}
                         onChange={(e) => {
@@ -499,19 +499,19 @@ export default function ContratsB2bPage() {
                           setLine(index, { variantId: e.target.value, unitPrice: line.unitPrice || (next ? String(next.price) : "") })
                         }}
                         aria-label="Produit"
-                        className="col-span-2 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 md:col-span-1"
+                        className="col-span-2 w-full min-w-0 rounded-lg border border-adm-field bg-white px-3 py-2.5 md:col-span-1"
                       >
                         <option value="">{productsState === "ready" ? (variants.length ? "Choisir un produit…" : "Aucun produit disponible") : productsState === "error" ? "Produits indisponibles…" : "Chargement des produits…"}</option>
                         {variants.map((v) => <option key={v.id} value={v.id}>{`${v.label} · ${formatPrice(v.price)}`}</option>)}
                         {/* article du contrat qui n'est plus au catalogue (produit désactivé) */}
                         {line.variantId && !variant && <option value={line.variantId}>{editing?.items.find((i) => i.productVariantId === line.variantId)?.name ?? "Produit"}</option>}
                       </select>
-                      <p className="hidden text-right text-sm text-gray-500 md:block">{variant ? formatPrice(variant.price) : ""}</p>
-                      <label className="text-xs font-medium text-gray-600 md:contents">
+                      <p className="hidden text-right text-sm text-adm-muted md:block">{variant ? formatPrice(variant.price) : ""}</p>
+                      <label className="text-xs font-medium text-adm-muted md:contents">
                         <span className="md:sr-only">Prix négocié (FCFA){variant ? ` · public ${formatPrice(variant.price)}` : ""}</span>
-                        <input type="number" min={0} step={1} value={line.unitPrice} onChange={(e) => setLine(index, { unitPrice: e.target.value })} placeholder="Prix" className="mt-1 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base font-normal text-gray-900 md:mt-0" />
+                        <input type="number" min={0} step={1} value={line.unitPrice} onChange={(e) => setLine(index, { unitPrice: e.target.value })} placeholder="Prix" className="mt-1 w-full min-w-0 rounded-lg border border-adm-field bg-white px-3 py-2.5 text-base font-normal text-adm-ink md:mt-0" />
                       </label>
-                      <button type="button" onClick={() => set({ lines: form.lines.filter((_, i) => i !== index) })} aria-label="Retirer l'article" className="self-end justify-self-end rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 md:self-center">
+                      <button type="button" onClick={() => set({ lines: form.lines.filter((_, i) => i !== index) })} aria-label="Retirer l'article" className="self-end justify-self-end rounded-lg p-2 text-adm-muted/70 hover:bg-red-50 hover:text-red-600 md:self-center">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -523,8 +523,8 @@ export default function ContratsB2bPage() {
             {formError && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setShowForm(false)} disabled={submitting} className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Annuler</button>
-              <button type="submit" disabled={submitting} aria-busy={submitting} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
+              <button type="button" onClick={() => setShowForm(false)} disabled={submitting} className="rounded-lg border border-adm-field bg-white px-4 py-2.5 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">Annuler</button>
+              <button type="submit" disabled={submitting} aria-busy={submitting} className="rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
                 {submitting ? "Enregistrement…" : "Enregistrer"}
               </button>
             </div>

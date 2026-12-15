@@ -340,7 +340,7 @@ export default function ProduitsPage() {
         </div>
       )}
       {unlocated.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-4">
+        <div className="rounded-tile border border-amber-200 bg-amber-50 p-3 sm:p-4">
           <p className="text-sm font-semibold text-amber-900">Stock invisible en caisse</p>
           <p className="mt-0.5 text-sm text-amber-800">Ce stock n&apos;est dans aucun point de vente : la caisse ne l&apos;affiche pas. Placez-le au Comptoir LCG pour le vendre.</p>
           <ul className="mt-3 divide-y divide-amber-200">
@@ -359,12 +359,12 @@ export default function ProduitsPage() {
         </div>
       )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Produits</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Produits</h1>
         <div className="flex flex-1 sm:flex-none gap-2">
           <button
             onClick={() => setActiveTab("catalogue")}
             className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-              activeTab === "catalogue" ? "bg-primary text-white" : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+              activeTab === "catalogue" ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "bg-white text-adm-ink/85 border border-adm-field hover:bg-adm-head"
             }`}
           >
             <Package className="h-4 w-4" />
@@ -373,7 +373,7 @@ export default function ProduitsPage() {
           <button
             onClick={() => setActiveTab("prix")}
             className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-              activeTab === "prix" ? "bg-primary text-white" : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+              activeTab === "prix" ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "bg-white text-adm-ink/85 border border-adm-field hover:bg-adm-head"
             }`}
           >
             <DollarSign className="h-4 w-4" />
@@ -383,7 +383,7 @@ export default function ProduitsPage() {
           {activeTab === "catalogue" && (
             <button
               onClick={openCreate}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:opacity-90 transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-linear-to-r from-adm-accent to-adm-deep text-white text-sm font-medium rounded-lg hover:opacity-90 transition-colors"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Ajouter un produit</span>
@@ -394,10 +394,10 @@ export default function ProduitsPage() {
       </div>
 
       {activeTab === "prix" ? (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50/80 border-b border-gray-200">
-            <p className="text-xs sm:text-sm text-gray-600">
-              <span className="font-semibold text-gray-900">{Object.keys(priceEdits).length}</span> variantes — Modifiez les prix puis cliquez « Synchroniser »
+        <div className="bg-adm-tile rounded-tile border border-adm-line overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3 sm:px-4 py-2.5 sm:py-3 bg-adm-head border-b border-adm-line">
+            <p className="text-xs sm:text-sm text-adm-muted">
+              <span className="font-semibold text-adm-ink">{Object.keys(priceEdits).length}</span> variantes — Modifiez les prix puis cliquez « Synchroniser »
             </p>
             <button
               onClick={handlePriceSync}
@@ -405,7 +405,7 @@ export default function ProduitsPage() {
               className={`inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                 priceSaved
                   ? "bg-green-100 text-green-700 border border-green-300"
-                  : "bg-primary text-white hover:opacity-90"
+                  : "bg-linear-to-r from-adm-accent to-adm-deep text-white hover:opacity-90"
               } disabled:opacity-60`}
             >
               {priceSaved ? (
@@ -420,14 +420,14 @@ export default function ProduitsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[500px]">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50/80">
-                  <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Produit</th>
-                  <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Format</th>
-                  <th className="text-right px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Prix actuel</th>
-                  <th className="text-right px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Nouveau prix (FCFA)</th>
+                <tr className="border-b border-adm-line bg-adm-head">
+                  <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Produit</th>
+                  <th className="text-left px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Format</th>
+                  <th className="text-right px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Prix actuel</th>
+                  <th className="text-right px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Nouveau prix (FCFA)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-adm-line">
                 {products.filter((p) => {
                   const matchSearch = p.name.toLowerCase().includes(search.toLowerCase())
                   const matchCat = selectedCategory === "all" || p.categorySlug === selectedCategory
@@ -436,23 +436,23 @@ export default function ProduitsPage() {
                   product.variants.map((v) => {
                     const changed = priceEdits[v.id] !== undefined && priceEdits[v.id] !== v.price
                     return (
-                      <tr key={v.id} className={`hover:bg-gray-50/50 transition-colors ${changed ? "bg-blue-50/40" : ""}`}>
+                      <tr key={v.id} className={`hover:bg-adm-head transition-colors ${changed ? "bg-blue-50/40" : ""}`}>
                         <td className="px-3 sm:px-4 py-2 sm:py-2.5">
-                          <span className="text-sm font-medium text-gray-900">{product.name}</span>
+                          <span className="text-sm font-medium text-adm-ink">{product.name}</span>
                         </td>
                         <td className="px-3 sm:px-4 py-2 sm:py-2.5">
-                          <span className="text-sm text-gray-600">{v.format}</span>
+                          <span className="text-sm text-adm-muted">{v.format}</span>
                         </td>
                         <td className="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
-                          <span className="text-sm text-gray-500">{formatPrice(v.price)}</span>
+                          <span className="text-sm text-adm-muted">{formatPrice(v.price)}</span>
                         </td>
                         <td className="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
                           <input
                             type="number"
                             value={priceEdits[v.id] ?? v.price}
                             onChange={(e) => setPriceEdits({ ...priceEdits, [v.id]: Number(e.target.value) })}
-                            className={`w-24 sm:w-32 text-right rounded-lg border px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${
-                              changed ? "border-blue-400 bg-blue-50" : "border-gray-300"
+                            className={`w-24 sm:w-32 text-right rounded-lg border px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-adm-accent/30 ${
+                              changed ? "border-blue-400 bg-blue-50" : "border-adm-field"
                             }`}
                           />
                         </td>
@@ -468,21 +468,21 @@ export default function ProduitsPage() {
         <>
       <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <input
             type="text"
             placeholder="Rechercher un produit..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+            className="w-full pl-9 pr-4 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
           />
         </div>
         <div className="relative sm:w-auto">
-          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full sm:w-auto pl-9 pr-8 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 appearance-none bg-white"
+            className="w-full sm:w-auto pl-9 pr-8 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent appearance-none bg-white"
           >
             <option value="all">Toutes catégories</option>
             {categories.map((cat) => (
@@ -491,44 +491,44 @@ export default function ProduitsPage() {
               </option>
             ))}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70 pointer-events-none" />
         </div>
         <div className="relative sm:w-auto">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="w-full sm:w-auto pl-3 pr-8 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 appearance-none bg-white"
+            className="w-full sm:w-auto pl-3 pr-8 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent appearance-none bg-white"
           >
             <option value="all">Tous statuts</option>
             <option value="active">Actifs</option>
             <option value="inactive">Inactifs</option>
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70 pointer-events-none" />
         </div>
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 text-center">
-          <p className="text-sm text-gray-500">Chargement...</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-6 sm:p-8 text-center">
+          <p className="text-sm text-adm-muted">Chargement...</p>
         </div>
       ) : (
         <>
-          <div className="hidden lg:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="hidden lg:block bg-adm-tile rounded-tile border border-adm-line overflow-hidden">
             <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50/80">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Produit</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Catégorie</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Prix</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Stock</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Statut</th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                <tr className="border-b border-adm-line bg-adm-head">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Produit</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Catégorie</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Prix</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Stock</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Statut</th>
+                  <th className="text-right px-4 py-3 text-xs font-semibold text-adm-muted uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-adm-line">
                 {filtered.map((product) => (
-                  <tr key={product.id} className="hover:bg-gray-50/50 transition-colors">
+                  <tr key={product.id} className="hover:bg-adm-head transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden">
@@ -536,23 +536,23 @@ export default function ProduitsPage() {
                             <Image src={product.image} alt={product.name} width={48} height={48} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <Package className="h-5 w-5 text-gray-400" />
+                              <Package className="h-5 w-5 text-adm-muted/70" />
                             </div>
                           )}
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">{product.name}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-sm font-medium text-adm-ink">{product.name}</p>
+                          <p className="text-xs text-adm-muted">
                             {product.variants.length} variante{product.variants.length > 1 ? "s" : ""}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-sm text-gray-600">{product.categoryName}</span>
+                      <span className="text-sm text-adm-muted">{product.categoryName}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-sm font-medium text-gray-900">
+                      <span className="text-sm font-medium text-adm-ink">
                         {getMinPrice(product.variants) === getMaxPrice(product.variants)
                           ? formatPrice(getMinPrice(product.variants))
                           : `${formatPrice(getMinPrice(product.variants))} - ${formatPrice(getMaxPrice(product.variants))}`}
@@ -560,7 +560,7 @@ export default function ProduitsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span className={`text-sm font-medium ${
-                        getTotalStock(product.variants) < 20 ? "text-red-600" : getTotalStock(product.variants) < 50 ? "text-yellow-600" : "text-gray-900"
+                        getTotalStock(product.variants) < 20 ? "text-red-600" : getTotalStock(product.variants) < 50 ? "text-yellow-600" : "text-adm-ink"
                       }`}>
                         {getTotalStock(product.variants)}
                       </span>
@@ -573,7 +573,7 @@ export default function ProduitsPage() {
                           {product.isActive ? "Actif" : "Inactif"}
                         </span>
                         <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${
-                          product.isFeatured ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
+                          product.isFeatured ? "bg-green-100 text-green-700" : "bg-adm-head text-adm-muted"
                         }`}>
                           {product.isFeatured ? "En vedette" : "Standard"}
                         </span>
@@ -587,10 +587,10 @@ export default function ProduitsPage() {
                             Activer
                           </button>
                         )}
-                        <button onClick={() => openEdit(product)} className="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors">
+                        <button onClick={() => openEdit(product)} className="p-2 text-adm-muted/70 hover:text-adm-accent hover:bg-adm-soft rounded-lg transition-colors">
                           <Edit className="h-4 w-4" />
                         </button>
-                        <button onClick={() => handleDelete(product.id, product.name)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                        <button onClick={() => handleDelete(product.id, product.name)} className="p-2 text-adm-muted/70 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -602,28 +602,28 @@ export default function ProduitsPage() {
             </div>
             {filtered.length === 0 && (
               <div className="p-6 sm:p-8 text-center">
-                <Package className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-                <p className="text-sm text-gray-500">Aucun produit trouvé</p>
+                <Package className="h-10 w-10 text-adm-muted/70 mx-auto mb-3" />
+                <p className="text-sm text-adm-muted">Aucun produit trouvé</p>
               </div>
             )}
           </div>
 
           <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             {filtered.map((product) => (
-              <div key={product.id} className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-sm transition-shadow">
+              <div key={product.id} className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-4 hover:shadow-sm transition-shadow">
                 <div className="flex items-start gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden">
                     {product.image ? (
                       <Image src={product.image} alt={product.name} width={48} height={48} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <Package className="h-5 w-5 text-gray-400" />
+                        <Package className="h-5 w-5 text-adm-muted/70" />
                       </div>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>
-                    <p className="text-xs text-gray-500">{product.categoryName}</p>
+                    <p className="text-sm font-medium text-adm-ink truncate">{product.name}</p>
+                    <p className="text-xs text-adm-muted">{product.categoryName}</p>
                   </div>
                   <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                     product.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
@@ -631,29 +631,29 @@ export default function ProduitsPage() {
                     {product.isActive ? "Actif" : "Inactif"}
                   </span>
                   <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                    product.isFeatured ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
+                    product.isFeatured ? "bg-green-100 text-green-700" : "bg-adm-head text-adm-muted"
                   }`}>
                     {product.isFeatured ? "En vedette" : "Standard"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-adm-ink">
                     {getMinPrice(product.variants) === getMaxPrice(product.variants)
                       ? formatPrice(getMinPrice(product.variants))
                       : `${formatPrice(getMinPrice(product.variants))} - ${formatPrice(getMaxPrice(product.variants))}`}
                   </span>
-                  <span className={`font-medium ${getTotalStock(product.variants) < 20 ? "text-red-600" : "text-gray-900"}`}>
+                  <span className={`font-medium ${getTotalStock(product.variants) < 20 ? "text-red-600" : "text-adm-ink"}`}>
                     Stock: {getTotalStock(product.variants)}
                   </span>
                 </div>
-                <div className="flex items-center justify-end gap-1 mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-gray-100">
+                <div className="flex items-center justify-end gap-1 mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-adm-line">
                   {!product.isActive && (
                     <button onClick={() => setActive(product.id, product.name, true)} disabled={toggling}
                       className="mr-auto flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50">
                       <Check className="h-3.5 w-3.5" /> Activer
                     </button>
                   )}
-                  <button onClick={() => openEdit(product)} className="flex items-center gap-1 px-3 py-1.5 text-xs text-primary-600 hover:bg-primary-50 rounded-lg transition-colors">
+                  <button onClick={() => openEdit(product)} className="flex items-center gap-1 px-3 py-1.5 text-xs text-adm-accent hover:bg-adm-soft rounded-lg transition-colors">
                     <Edit className="h-3.5 w-3.5" /> Modifier
                   </button>
                   <button onClick={() => handleDelete(product.id, product.name)} className="flex items-center gap-1 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg transition-colors">
@@ -670,17 +670,17 @@ export default function ProduitsPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
-              <h2 className="text-base sm:text-lg font-bold text-gray-900">
+          <div className="bg-white rounded-tile shadow-xl w-full max-w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-adm-line">
+              <h2 className="text-base sm:text-lg font-bold text-adm-ink">
                 {editingId ? "Modifier le produit" : "Ajouter un produit"}
               </h2>
-              <button onClick={() => setShowModal(false)} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
+              <button onClick={() => setShowModal(false)} className="p-2 text-adm-muted/70 hover:text-adm-muted rounded-lg hover:bg-adm-head transition-colors">
                 <X className="h-5 w-5" />
               </button>
             </div>
             {editingId && (
-              <div className={`mx-4 sm:mx-6 mt-4 sm:mt-6 flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ${
+              <div className={`mx-4 sm:mx-6 mt-4 sm:mt-6 flex flex-col gap-3 rounded-tile border p-3 sm:flex-row sm:items-center sm:justify-between ${
                 form.isActive ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"
               }`}>
                 <p className={`text-sm ${form.isActive ? "text-green-800" : "text-red-800"}`}>
@@ -691,7 +691,7 @@ export default function ProduitsPage() {
                 </p>
                 {form.isActive ? (
                   <button type="button" onClick={() => setActive(editingId, form.name, false)} disabled={toggling}
-                    className="min-h-11 shrink-0 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+                    className="min-h-11 shrink-0 rounded-lg border border-adm-field bg-white px-4 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head disabled:opacity-50">
                     {toggling ? "…" : "Désactiver"}
                   </button>
                 ) : (
@@ -707,38 +707,38 @@ export default function ProduitsPage() {
                 <label className="block text-sm font-semibold sm:col-span-2">
                   Nom du produit *
                   <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="Ex: Glaçons cubes — Sac 1 kg" />
                 </label>
                 <label className="block text-sm font-semibold sm:col-span-2">
                   Sous-titre
                   <input value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="Ex: Cubes classiques en eau minérale" />
                 </label>
                 <label className="block text-sm font-semibold sm:col-span-2">
                   Description
                   <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                     rows={3}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 resize-none"
+                    className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent resize-none"
                     placeholder="Description détaillée..." />
                 </label>
                 <label className="block text-sm font-semibold">
                   Image (URL)
                   <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="/assets/product.jpg" />
                 </label>
                 <label className="block text-sm font-semibold">
                   Badge
                   <input value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="Ex: Best-seller, Premium" />
                 </label>
                 <label className="block text-sm font-semibold">
                   Catégorie
                   <select value={form.categorySlug} onChange={(e) => handleCategoryChange(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500">
+                    className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent">
                     <option value="">Sélectionner...</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.slug}>{cat.name}</option>
@@ -748,44 +748,44 @@ export default function ProduitsPage() {
                 <label className="flex items-center gap-3 mt-6">
                   <input type="checkbox" checked={form.isFeatured}
                     onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-                    className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+                    className="h-4 w-4 rounded border-adm-field text-adm-accent focus:ring-adm-accent/30" />
                   <span className="text-sm font-semibold">Produit en vedette</span>
                 </label>
                 <label className="flex items-center gap-3 mt-6">
                   <input type="checkbox" checked={form.isActive}
                     onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                    className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+                    className="h-4 w-4 rounded border-adm-field text-adm-accent focus:ring-adm-accent/30" />
                   <span className="text-sm font-semibold">Actif (site, caisse et devis)</span>
                 </label>
               </div>
 
-              <div className="border-t border-gray-200 pt-4 sm:pt-5">
+              <div className="border-t border-adm-line pt-4 sm:pt-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-gray-900">Variantes</h3>
-                  <button onClick={addVariant} className="text-xs font-medium text-primary-600 hover:text-primary-700">
+                  <h3 className="text-sm font-bold text-adm-ink">Variantes</h3>
+                  <button onClick={addVariant} className="text-xs font-medium text-adm-accent hover:text-adm-accent">
                     + Ajouter une variante
                   </button>
                 </div>
                 <div className="space-y-3">
                   {form.variants.map((v, i) => (
-                    <div key={i} className="flex items-start gap-2 p-2.5 sm:p-3 bg-gray-50 rounded-lg">
+                    <div key={i} className="flex items-start gap-2 p-2.5 sm:p-3 bg-adm-head rounded-lg">
                       <div className={`flex-1 grid grid-cols-2 gap-2 ${editingId ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
                         <input value={v.format} onChange={(e) => updateVariant(i, "format", e.target.value)}
-                          className="rounded-lg border border-gray-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                          className="rounded-lg border border-adm-field px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                           placeholder="Format (ex: sac 1 kg)" />
                         <input type="number" value={v.price || ""} onChange={(e) => updateVariant(i, "price", Number(e.target.value))}
-                          className="rounded-lg border border-gray-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                          className="rounded-lg border border-adm-field px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                           placeholder="Prix FCFA" />
                         <input value={v.unit} onChange={(e) => updateVariant(i, "unit", e.target.value)}
-                          className="rounded-lg border border-gray-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                          className="rounded-lg border border-adm-field px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                           placeholder="Unité (sac, boîte)" />
                         {!editingId && (
                           <input type="number" min={0} value={v.stock || ""} onChange={(e) => updateVariant(i, "stock", Number(e.target.value))}
-                            className="rounded-lg border border-gray-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                            className="rounded-lg border border-adm-field px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                             placeholder="Stock initial" />
                         )}
                       </div>
-                      <button onClick={() => removeVariant(i)} className="p-2 text-gray-400 hover:text-red-600 shrink-0 mt-0.5">
+                      <button onClick={() => removeVariant(i)} className="p-2 text-adm-muted/70 hover:text-red-600 shrink-0 mt-0.5">
                         <X className="h-4 w-4" />
                       </button>
                     </div>
@@ -796,13 +796,13 @@ export default function ProduitsPage() {
             {formError && (
               <p role="alert" className="mx-4 sm:mx-6 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>
             )}
-            <div className="flex items-center justify-end gap-3 p-4 sm:p-6 border-t border-gray-200">
+            <div className="flex items-center justify-end gap-3 p-4 sm:p-6 border-t border-adm-line">
               <button onClick={() => setShowModal(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                className="px-4 py-2 text-sm font-medium text-adm-ink/85 bg-white border border-adm-field rounded-lg hover:bg-adm-head transition-colors">
                 Annuler
               </button>
               <button onClick={handleSave} disabled={saving}
-                className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:opacity-90 transition-colors disabled:opacity-50">
+                className="px-4 py-2 text-sm font-medium text-white bg-linear-to-r from-adm-accent to-adm-deep rounded-lg hover:opacity-90 transition-colors disabled:opacity-50">
                 {saving ? "Enregistrement…" : editingId ? "Enregistrer" : "Ajouter"}
               </button>
             </div>

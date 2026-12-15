@@ -56,39 +56,39 @@ export default function SyntheseProductionPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-blue-900">LA CONGOLAISE DES GLAÇONS – LCG</p>
-          <h1 className="text-2xl font-bold text-gray-900">SYNTHÈSE MENSUELLE DE LA PRODUCTION</h1>
-          <p className="text-sm text-gray-500">Quantités conformes par jour et par produit, tirées du registre des lots.</p>
+          <h1 className="text-2xl font-bold text-adm-ink">SYNTHÈSE MENSUELLE DE LA PRODUCTION</h1>
+          <p className="text-sm text-adm-muted">Quantités conformes par jour et par produit, tirées du registre des lots.</p>
         </div>
         <div className="flex items-center gap-2">
-          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm" />
-          <button onClick={() => setRefresh((n) => n + 1)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50"><BarChart3 className="h-4 w-4" />Actualiser</button>
+          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-adm-line px-3 py-2 text-sm" />
+          <button onClick={() => setRefresh((n) => n + 1)} className="inline-flex items-center gap-2 rounded-lg border border-adm-line bg-white px-3 py-2 text-sm hover:bg-adm-head"><BarChart3 className="h-4 w-4" />Actualiser</button>
           <button onClick={() => exportSyntheseProductionPDF({ month, products, days, monthTotal: monthTotals, monthTotalsByProduct })} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"><FileDown className="h-4 w-4" />Exporter PDF</button>
         </div>
       </div>
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-      <section className="rounded-xl border border-blue-100 bg-blue-50/40 p-4 text-sm text-gray-700">
+      <section className="rounded-tile border border-blue-100 bg-blue-50/40 p-4 text-sm text-adm-ink/85">
         <p><strong>Mois :</strong> {monthLabelFr(month)}</p>
       </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-500">Conforme (mois)</p><p className="mt-1 text-xl font-bold text-green-700">{monthTotals.conform || "–"}</p></div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-500">Rejeté (mois)</p><p className="mt-1 text-xl font-bold text-red-700">{monthTotals.rejected || "–"}</p></div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-500">Lots (mois)</p><p className="mt-1 text-xl font-bold text-gray-900">{monthTotals.lots || "–"}</p></div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4"><p className="text-xs text-gray-500">Objectif mois (cumul)</p><p className="mt-1 text-xl font-bold text-blue-700">{objectives.total || "–"}</p></div>
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4"><p className="text-xs text-adm-muted">Conforme (mois)</p><p className="mt-1 text-xl font-bold text-green-700">{monthTotals.conform || "–"}</p></div>
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4"><p className="text-xs text-adm-muted">Rejeté (mois)</p><p className="mt-1 text-xl font-bold text-red-700">{monthTotals.rejected || "–"}</p></div>
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4"><p className="text-xs text-adm-muted">Lots (mois)</p><p className="mt-1 text-xl font-bold text-adm-ink">{monthTotals.lots || "–"}</p></div>
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4"><p className="text-xs text-adm-muted">Objectif mois (cumul)</p><p className="mt-1 text-xl font-bold text-blue-700">{objectives.total || "–"}</p></div>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-        {loading ? <div className="p-8 text-center text-sm text-gray-500 flex items-center justify-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Chargement...</div> : (
+      <div className="rounded-tile border border-adm-line bg-adm-tile overflow-hidden">
+        {loading ? <div className="p-8 text-center text-sm text-adm-muted flex items-center justify-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Chargement...</div> : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs sm:text-sm">
-              <thead className="bg-blue-50 text-left uppercase text-gray-700"><tr><th className="px-3 py-2">Date</th><th className="px-3 py-2">Jour</th>{products.map((p) => <th key={p.code} className="px-3 py-2 text-right">{p.name}</th>)}<th className="px-3 py-2 text-right">Lots</th><th className="px-3 py-2 text-right">Rejeté</th></tr></thead>
-              <tbody className="divide-y divide-gray-100">
+              <thead className="bg-blue-50 text-left uppercase text-adm-ink/85"><tr><th className="px-3 py-2">Date</th><th className="px-3 py-2">Jour</th>{products.map((p) => <th key={p.code} className="px-3 py-2 text-right">{p.name}</th>)}<th className="px-3 py-2 text-right">Lots</th><th className="px-3 py-2 text-right">Rejeté</th></tr></thead>
+              <tbody className="divide-y divide-adm-line">
                 {days.map((d) => (<tr key={d.date}><td className="px-3 py-2 font-medium whitespace-nowrap">{fmtDateFr(d.date)}</td><td className="px-3 py-2">{d.dayLabel || ""}</td>{products.map((p) => <td key={p.code} className="px-3 py-2 text-right">{d.byProduct[p.code] || ""}</td>)}<td className="px-3 py-2 text-right">{d.lots || ""}</td><td className="px-3 py-2 text-right text-red-700">{d.totalRejected || ""}</td></tr>))}
-                {!days.length && <tr><td colSpan={products.length + 4} className="px-4 py-6 text-center text-gray-500">Aucune donnée pour ce mois.</td></tr>}
+                {!days.length && <tr><td colSpan={products.length + 4} className="px-4 py-6 text-center text-adm-muted">Aucune donnée pour ce mois.</td></tr>}
               </tbody>
               {products.length > 0 && (
-                <tfoot className="bg-gray-50 font-semibold">
+                <tfoot className="bg-adm-head font-semibold">
                   <tr><td className="px-3 py-2" colSpan={2}>Total</td>{products.map((p) => <td key={p.code} className="px-3 py-2 text-right">{monthTotalsByProduct[p.code]?.conform || "–"}</td>)}<td className="px-3 py-2 text-right">{monthTotals.lots || "–"}</td><td className="px-3 py-2 text-right text-red-700">{monthTotals.rejected || "–"}</td></tr>
                   <tr><td className="px-3 py-2" colSpan={2}>Objectif mois</td>{products.map((p) => <td key={p.code} className="px-3 py-2 text-right">{objectives.by[p.code] || ""}</td>)}<td className="px-3 py-2 text-right"></td><td className="px-3 py-2 text-right"></td></tr>
                   <tr><td className="px-3 py-2" colSpan={2}>Réalisé</td>{products.map((p) => { const obj = objectives.by[p.code] || 0; const conf = monthTotalsByProduct[p.code]?.conform || 0; const pct = obj ? Math.round((conf / obj) * 1000) / 10 : 0; return <td key={p.code} className="px-3 py-2 text-right">{obj ? `${pct} %` : ""}</td> })}<td className="px-3 py-2 text-right"></td><td className="px-3 py-2 text-right"></td></tr>
@@ -99,7 +99,7 @@ export default function SyntheseProductionPage() {
         )}
       </div>
 
-      <p className="text-xs italic text-gray-500">Contrôle : la synthèse concorde avec le registre.</p>
+      <p className="text-xs italic text-adm-muted">Contrôle : la synthèse concorde avec le registre.</p>
     </div>
   )
 }

@@ -59,30 +59,30 @@ export function DetailTable<T>({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="relative w-full sm:w-72">
-          <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher…"
             aria-label="Rechercher dans le tableau"
-            className="h-9 w-full rounded-lg border border-gray-300 bg-white pl-8 pr-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="h-9 w-full rounded-lg border border-adm-field bg-white pl-8 pr-3 text-xs text-adm-ink placeholder:text-adm-muted/70 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </div>
-        <p className="text-xs text-gray-500">
-          <span className="font-semibold text-gray-900">{filtered.length}</span> affichés sur{" "}
-          <span className="font-semibold text-gray-900">{reference}</span>
+        <p className="text-xs text-adm-muted">
+          <span className="font-semibold text-adm-ink">{filtered.length}</span> affichés sur{" "}
+          <span className="font-semibold text-adm-ink">{reference}</span>
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
+      <div className="overflow-x-auto rounded-lg border border-adm-line">
         <table className="w-full min-w-[640px] text-xs">
-          <thead className="bg-gray-50">
+          <thead className="bg-adm-head">
             <tr>
               {columns.map((c) => (
                 <th
                   key={c.key}
                   scope="col"
-                  className={`whitespace-nowrap px-2.5 py-2 font-medium text-gray-500 ${ALIGN[c.align ?? "left"]}`}
+                  className={`whitespace-nowrap px-2.5 py-2 font-medium text-adm-muted ${ALIGN[c.align ?? "left"]}`}
                 >
                   {c.label}
                 </th>
@@ -92,7 +92,7 @@ export function DetailTable<T>({
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-3 py-4 text-center text-xs text-gray-400">
+                <td colSpan={columns.length} className="px-3 py-4 text-center text-xs text-adm-muted/70">
                   {rows.length === 0 ? emptyLabel : "Aucun résultat pour cette recherche"}
                 </td>
               </tr>
@@ -100,12 +100,12 @@ export function DetailTable<T>({
               filtered.map((row, index) => (
                 <tr
                   key={String((row as { id?: unknown }).id ?? index)}
-                  className="border-t border-gray-100 align-top hover:bg-gray-50/70"
+                  className="border-t border-adm-line align-top hover:bg-adm-head"
                 >
                   {columns.map((c) => (
                     <td
                       key={c.key}
-                      className={`px-2.5 py-1.5 text-gray-700 ${ALIGN[c.align ?? "left"]} ${c.className ?? ""}`}
+                      className={`px-2.5 py-1.5 text-adm-ink/85 ${ALIGN[c.align ?? "left"]} ${c.className ?? ""}`}
                     >
                       {c.render(row)}
                     </td>

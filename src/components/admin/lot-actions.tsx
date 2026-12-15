@@ -221,7 +221,7 @@ export function LotActions({
           type="button"
           onClick={openStock}
           disabled={busy || archived}
-          className={`${iconButton} text-primary-600 hover:bg-primary-50`}
+          className={`${iconButton} text-adm-accent hover:bg-adm-soft`}
           title={archived ? "Un lot archivé ne se corrige plus" : "Modifier le stock du lot"}
           aria-label={`Modifier le stock du lot ${lot.lotNumber}`}
         >
@@ -261,23 +261,23 @@ export function LotActions({
 
       {dialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 text-left" onClick={(e) => { e.stopPropagation(); close() }}>
-          <div className="w-full max-w-md rounded-2xl bg-white p-4 shadow-xl sm:p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-tile bg-white p-4 shadow-xl sm:p-6" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <h3 className="text-base font-bold text-gray-900">{dialog === "stock" ? "Modifier le stock" : "Prolonger l'expiration"}</h3>
-                <p className="text-sm text-gray-500">Lot {lot.lotNumber}</p>
+                <h3 className="text-base font-bold text-adm-ink">{dialog === "stock" ? "Modifier le stock" : "Prolonger l'expiration"}</h3>
+                <p className="text-sm text-adm-muted">Lot {lot.lotNumber}</p>
               </div>
-              <button type="button" onClick={close} className="rounded-lg p-1 text-gray-400 hover:bg-gray-100" aria-label="Fermer"><XCircle className="h-5 w-5" /></button>
+              <button type="button" onClick={close} className="rounded-lg p-1 text-adm-muted/70 hover:bg-adm-head" aria-label="Fermer"><XCircle className="h-5 w-5" /></button>
             </div>
 
             {dialog === "stock" ? (
               <div className="space-y-3">
-                <p className="text-xs text-gray-600">
+                <p className="text-xs text-adm-muted">
                   Saisissez la quantité réellement restante dans le lot (actuellement {lot.remainingQuantity} sur {lot.initialQuantity} produits).
                   L&apos;écart est appliqué au lot, au point de vente choisi et au stock global
                   {lot.status === "EXPIRED" ? " (lot expiré : seulement à la baisse)" : ""}.
                 </p>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-adm-ink/85">
                   Quantité restante
                   <input
                     type="number"
@@ -286,7 +286,7 @@ export function LotActions({
                     max={lot.status === "EXPIRED" ? lot.remainingQuantity : lot.initialQuantity}
                     value={stockQty}
                     onChange={(e) => setStockQty(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-primary-500 focus:outline-none"
+                    className="mt-1 min-h-11 w-full rounded-lg border border-adm-field px-3 py-2 text-base focus:border-adm-accent focus:outline-none"
                   />
                   {showDiff && (
                     <span className={`mt-1 block text-xs font-semibold ${diff > 0 ? "text-green-700" : "text-red-700"}`}>
@@ -294,13 +294,13 @@ export function LotActions({
                     </span>
                   )}
                 </label>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-adm-ink/85">
                   Point de vente concerné
                   <select
                     value={stockPos}
                     onChange={(e) => setStockPos(e.target.value)}
                     disabled={locationsLoading}
-                    className="mt-1 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base focus:border-primary-500 focus:outline-none"
+                    className="mt-1 min-h-11 w-full rounded-lg border border-adm-field bg-white px-3 py-2 text-base focus:border-adm-accent focus:outline-none"
                   >
                     <option value="">{locationsLoading ? "Chargement…" : "Choisir…"}</option>
                     {locations.map((loc) => (
@@ -308,20 +308,20 @@ export function LotActions({
                     ))}
                   </select>
                 </label>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-adm-ink/85">
                   Motif
                   <input
                     value={stockReason}
                     onChange={(e) => setStockReason(e.target.value)}
                     placeholder="Inventaire, casse, erreur de saisie…"
-                    className="mt-1 min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-primary-500 focus:outline-none"
+                    className="mt-1 min-h-11 w-full rounded-lg border border-adm-field px-3 py-2 text-base focus:border-adm-accent focus:outline-none"
                   />
                 </label>
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-xs text-gray-600">
-                  Expiration actuelle : <span className="font-semibold text-gray-900">{lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString("fr-FR") : "aucune"}</span>
+                <p className="text-xs text-adm-muted">
+                  Expiration actuelle : <span className="font-semibold text-adm-ink">{lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString("fr-FR") : "aucune"}</span>
                   {lot.status === "EXPIRED" ? ". Le lot redevient vendable en caisse avec une date à venir." : "."}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -336,14 +336,14 @@ export function LotActions({
                     </button>
                   ))}
                 </div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-adm-ink/85">
                   Nouvelle date d&apos;expiration
                   <input
                     type="date"
                     min={dateInput(new Date())}
                     value={newExpiry}
                     onChange={(e) => setNewExpiry(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-primary-500 focus:outline-none"
+                    className="mt-1 min-h-11 w-full rounded-lg border border-adm-field px-3 py-2 text-base focus:border-adm-accent focus:outline-none"
                   />
                 </label>
               </div>
@@ -352,14 +352,14 @@ export function LotActions({
             {dialogError && <p role="alert" className="mt-3 text-sm text-red-700">{dialogError}</p>}
 
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={close} disabled={busy} className="min-h-11 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60">
+              <button type="button" onClick={close} disabled={busy} className="min-h-11 rounded-lg border border-adm-line px-4 py-2 text-sm font-medium text-adm-ink/85 hover:bg-adm-head disabled:opacity-60">
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={dialog === "stock" ? submitStock : submitExpiry}
                 disabled={busy || (dialog === "stock" && locationsLoading)}
-                className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
               >
                 {busy ? "Enregistrement…" : dialog === "stock" ? "Corriger le stock" : "Prolonger"}
               </button>

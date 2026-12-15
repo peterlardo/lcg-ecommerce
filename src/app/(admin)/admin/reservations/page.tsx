@@ -272,13 +272,13 @@ export default function ReservationsPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Pré-commandes</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Pré-commandes</h1>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-adm-muted">
             <span>{reservations.filter((r) => r.status === "PENDING").length} en attente</span>
             <Link
               href="/admin/reservations/archive"
-              className="inline-flex min-w-0 flex-wrap items-center gap-1.5 text-gray-600 hover:text-primary transition-colors"
+              className="inline-flex min-w-0 flex-wrap items-center gap-1.5 text-adm-muted hover:text-adm-accent transition-colors"
             >
               <Archive className="h-3.5 w-3.5" />
               {reservations.filter((r) => r.status === "CANCELLED").length} archivée{reservations.filter((r) => r.status === "CANCELLED").length > 1 ? "s" : ""} → Voir archive
@@ -286,7 +286,7 @@ export default function ReservationsPage() {
           </div>
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:opacity-90 rounded-lg transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-linear-to-r from-adm-accent to-adm-deep hover:opacity-90 rounded-lg transition-colors"
           >
             <Plus className="h-4 w-4" />
             Nouvelle pré-commande
@@ -294,12 +294,12 @@ export default function ReservationsPage() {
         </div>
       </div>
 
-      <div className="flex gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1 w-fit">
+      <div className="flex gap-1 rounded-lg border border-adm-line bg-adm-head p-1 w-fit">
         {([["liste", "À confirmer"], ["planning", "Planning"]] as const).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setView(id)}
-            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${view === id ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${view === id ? "bg-white text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink/85"}`}
           >
             {label}
           </button>
@@ -309,13 +309,13 @@ export default function ReservationsPage() {
       {view === "planning" ? <ReservationPlanning agents={agents} /> : (<>
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <input
             type="text"
             placeholder="Rechercher une pré-commande..."
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+            className="w-full pl-9 pr-4 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
           />
         </div>
       </div>
@@ -327,8 +327,8 @@ export default function ReservationsPage() {
             onClick={() => handleTab(tab)}
             className={`px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap transition-colors ${
               activeTab === tab
-                ? "bg-primary text-white"
-                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                ? "bg-linear-to-r from-adm-accent to-adm-deep text-white"
+                : "bg-white text-adm-muted border border-adm-line hover:bg-adm-head"
             }`}
           >
             {tab}
@@ -364,37 +364,37 @@ export default function ReservationsPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
-          <p className="text-sm text-gray-500">Chargement...</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-8 text-center">
+          <p className="text-sm text-adm-muted">Chargement...</p>
         </div>
       ) : (
         <div className="space-y-4">
           {paged.map((res) => (
             <div
               key={res.id}
-              className="bg-white rounded-xl border border-gray-200 overflow-hidden"
+              className="bg-adm-tile rounded-tile border border-adm-line overflow-hidden"
             >
               <button
                 onClick={() => setExpanded(expanded === res.id ? null : res.id)}
-                className="w-full text-left p-4 hover:bg-gray-50/50 transition-colors"
+                className="w-full text-left p-4 hover:bg-adm-head transition-colors"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <CalendarRange className="h-4 w-4 text-gray-400" />
-                      <span className="break-words text-sm font-semibold text-gray-900">{res.client}</span>
+                      <CalendarRange className="h-4 w-4 text-adm-muted/70" />
+                      <span className="break-words text-sm font-semibold text-adm-ink">{res.client}</span>
                       <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${statusStyles[res.status]}`}>
                         {statusLabels[res.status]}
                       </span>
                       <span
                         className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                          sourceLabels[res.source]?.className || "bg-gray-100 text-gray-600"
+                          sourceLabels[res.source]?.className || "bg-adm-head text-adm-muted"
                         }`}
                       >
                         {sourceLabels[res.source]?.label || res.source || "En ligne"}
                       </span>
                     </div>
-                    <p className="break-words text-sm text-gray-500">
+                    <p className="break-words text-sm text-adm-muted">
                       {res.ref ? <span className="font-mono">{res.ref} · </span> : null}
                       {res.date}{res.slot ? `, ${slotLabel(res.slot)}` : res.heure ? ` à ${res.heure}` : ""}
                       {" · "}
@@ -403,12 +403,12 @@ export default function ReservationsPage() {
                       ) : (
                         <span className="inline-flex items-center gap-1"><Truck className="h-3.5 w-3.5" />{res.zoneName ?? "Zone à définir"}{res.address ? ` · ${res.address}` : ""}</span>
                       )}
-                      {" · "}<span className="font-semibold text-gray-700">{formatPrice(reservationTotal(res))}</span>
+                      {" · "}<span className="font-semibold text-adm-ink/85">{formatPrice(reservationTotal(res))}</span>
                       {res.deliveryFee > 0 ? <span className="text-xs"> (dont livraison {formatPrice(res.deliveryFee)})</span> : null}
                     </p>
                   </div>
                   <ChevronDown
-                    className={`h-5 w-5 text-gray-400 transition-transform shrink-0 ${
+                    className={`h-5 w-5 text-adm-muted/70 transition-transform shrink-0 ${
                       expanded === res.id ? "rotate-180" : ""
                     }`}
                   />
@@ -416,24 +416,24 @@ export default function ReservationsPage() {
               </button>
 
               {expanded === res.id && (
-                <div className="border-t border-gray-100 bg-gray-50/50 p-4">
+                <div className="border-t border-adm-line bg-adm-head p-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-3">
-                      <div className="bg-white p-3 rounded-lg border border-gray-100">
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                      <div className="bg-white p-3 rounded-lg border border-adm-line">
+                        <h4 className="text-xs font-semibold text-adm-muted uppercase tracking-wider mb-2">
                           Coordonnées
                         </h4>
-                        <p className="text-sm text-gray-700">
-                          <span className="font-medium text-gray-500">Tél: </span>{res.telephone}
+                        <p className="text-sm text-adm-ink/85">
+                          <span className="font-medium text-adm-muted">Tél: </span>{res.telephone}
                         </p>
                         {res.email && (
-                          <p className="text-sm text-gray-700 mt-1">
-                            <span className="font-medium text-gray-500">Email: </span>{res.email}
+                          <p className="text-sm text-adm-ink/85 mt-1">
+                            <span className="font-medium text-adm-muted">Email: </span>{res.email}
                           </p>
                         )}
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-gray-100">
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                      <div className="bg-white p-3 rounded-lg border border-adm-line">
+                        <h4 className="text-xs font-semibold text-adm-muted uppercase tracking-wider mb-2">
                           Articles réservés
                         </h4>
                         {res.items.length > 0 ? (
@@ -443,23 +443,23 @@ export default function ReservationsPage() {
                                 key={idx}
                                 className="flex items-center justify-between text-sm"
                               >
-                                <span className="min-w-0 break-words text-gray-700">
+                                <span className="min-w-0 break-words text-adm-ink/85">
                                   {item.name}
                                   {item.format ? ` — ${item.format}` : ""}
                                 </span>
-                                <span className="text-gray-500">x{item.quantity}</span>
+                                <span className="text-adm-muted">x{item.quantity}</span>
                               </div>
                             ))}
                           </div>
                         ) : (
-                          <p className="text-sm text-gray-500">Aucun article</p>
+                          <p className="text-sm text-adm-muted">Aucun article</p>
                         )}
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-gray-100">
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                      <div className="bg-white p-3 rounded-lg border border-adm-line">
+                        <h4 className="text-xs font-semibold text-adm-muted uppercase tracking-wider mb-2">
                           Notes
                         </h4>
-                        <p className="text-sm text-gray-700">{res.notes || "Aucune note"}</p>
+                        <p className="text-sm text-adm-ink/85">{res.notes || "Aucune note"}</p>
                       </div>
                       {res.status === "CONFIRMED" && (
                         <div className="bg-green-50 p-3 rounded-lg border border-green-200">
@@ -479,7 +479,7 @@ export default function ReservationsPage() {
                       )}
                     </div>
                     <div>
-                      <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                      <h4 className="text-xs font-semibold text-adm-muted uppercase tracking-wider mb-2">
                         Statut
                       </h4>
                       <div className="flex flex-wrap gap-2">
@@ -501,7 +501,7 @@ export default function ReservationsPage() {
                           href={`/suivi/${res.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-adm-head text-adm-ink/85 hover:bg-adm-soft transition-colors"
                         >
                           <ExternalLink className="h-3.5 w-3.5" /> Page de suivi client
                         </a>
@@ -509,7 +509,7 @@ export default function ReservationsPage() {
                           <select
                             value={confirmAgent[res.id] ?? ""}
                             onChange={(e) => setConfirmAgent((prev) => ({ ...prev, [res.id]: e.target.value }))}
-                            className="rounded-lg border border-gray-300 px-2 py-1.5 text-xs"
+                            className="rounded-lg border border-adm-field px-2 py-1.5 text-xs"
                             aria-label="Livreur à assigner à la confirmation"
                           >
                             <option value="">Livreur : à assigner plus tard</option>
@@ -545,20 +545,20 @@ export default function ReservationsPage() {
             </div>
           ))}
           {filtered.length === 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
-              <CalendarRange className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-              <p className="text-sm text-gray-500">Aucune pré-commande trouvée</p>
+            <div className="bg-adm-tile rounded-tile border border-adm-line p-8 text-center">
+              <CalendarRange className="h-10 w-10 text-adm-muted/70 mx-auto mb-3" />
+              <p className="text-sm text-adm-muted">Aucune pré-commande trouvée</p>
             </div>
           )}
           {filtered.length > 0 && (
-            <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3">
-              <p className="text-xs text-gray-500">{filtered.length} résultat(s) · Page {currentPage}/{totalPages}</p>
+            <div className="flex items-center justify-between rounded-tile border border-adm-line bg-adm-tile px-4 py-3">
+              <p className="text-xs text-adm-muted">{filtered.length} résultat(s) · Page {currentPage}/{totalPages}</p>
               <div className="flex min-w-0 max-w-full items-center gap-1 overflow-x-auto">
-                <button onClick={() => setPage(1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
-                <button onClick={() => setPage(currentPage - 1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1.5 text-xs text-gray-400">…</span> : <button key={p} onClick={() => setPage(p)} className={`min-w-[28px] rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${p === currentPage ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-100"}`}>{p}</button>)}
-                <button onClick={() => setPage(currentPage + 1)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
-                <button onClick={() => setPage(totalPages)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
+                <button onClick={() => setPage(1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
+                <button onClick={() => setPage(currentPage - 1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1.5 text-xs text-adm-muted/70">…</span> : <button key={p} onClick={() => setPage(p)} className={`min-w-[28px] rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${p === currentPage ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "text-adm-muted hover:bg-adm-head"}`}>{p}</button>)}
+                <button onClick={() => setPage(currentPage + 1)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
+                <button onClick={() => setPage(totalPages)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
               </div>
             </div>
           )}
@@ -569,15 +569,15 @@ export default function ReservationsPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/40 p-2 sm:p-4 overflow-y-auto">
-          <div className="flex max-h-[92dvh] w-full max-w-full flex-col overflow-hidden rounded-2xl shadow-xl mx-2 sm:mx-0 sm:max-w-2xl my-8">
-            <div className="flex shrink-0 items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100">
+          <div className="flex max-h-[92dvh] w-full max-w-full flex-col overflow-hidden rounded-tile shadow-xl mx-2 sm:mx-0 sm:max-w-2xl my-8">
+            <div className="flex shrink-0 items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-adm-line">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Nouvelle pré-commande</h2>
-                <p className="text-xs text-gray-500 mt-0.5">Saisie opérateur — source : Opérateur</p>
+                <h2 className="text-lg font-bold text-adm-ink">Nouvelle pré-commande</h2>
+                <p className="text-xs text-adm-muted mt-0.5">Saisie opérateur — source : Opérateur</p>
               </div>
               <button
                 onClick={() => setShowModal(false)}
-                className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                className="p-2 rounded-lg text-adm-muted/70 hover:text-adm-muted hover:bg-adm-head transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -586,41 +586,41 @@ export default function ReservationsPage() {
             <form onSubmit={handleCreate} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-4 sm:p-6 space-y-4 sm:space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Client *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Client *</label>
                   <input
                     type="text"
                     value={form.client}
                     onChange={(e) => setForm({ ...form, client: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="Nom du client"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Téléphone *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Téléphone *</label>
                   <input
                     type="text"
                     value={form.telephone}
                     onChange={(e) => setForm({ ...form, telephone: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="+242..."
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Email</label>
                   <input
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="optionnel"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Type</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Type</label>
                   <select
                     value={form.type}
                     onChange={(e) => setForm({ ...form, type: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   >
                     <option>Pré-commande événement</option>
                     <option>Pré-commande particuliers</option>
@@ -628,7 +628,7 @@ export default function ReservationsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Date *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Date *</label>
                   <input
                     type="date"
                     min={todayInBrazzaville()}
@@ -636,15 +636,15 @@ export default function ReservationsPage() {
                     onChange={(e) =>
                       setForm({ ...form, date: e.target.value, slot: form.slot && !isSlotAvailable(e.target.value, form.slot) ? "" : form.slot })
                     }
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Créneau *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Créneau *</label>
                   <select
                     value={form.slot}
                     onChange={(e) => setForm({ ...form, slot: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   >
                     <option value="">Choisir…</option>
                     {DELIVERY_SLOTS.map((s) => {
@@ -665,7 +665,7 @@ export default function ReservationsPage() {
                       type="button"
                       onClick={() => setForm({ ...form, deliveryMode: mode })}
                       className={`min-h-11 rounded-lg border-2 px-3 text-sm font-semibold transition-colors ${
-                        form.deliveryMode === mode ? "border-primary-500 bg-primary-50 text-primary-700" : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                        form.deliveryMode === mode ? "border-adm-accent bg-adm-soft text-adm-accent" : "border-adm-line text-adm-muted hover:bg-adm-head"
                       }`}
                     >
                       {label}
@@ -675,11 +675,11 @@ export default function ReservationsPage() {
                 {form.deliveryMode === "DELIVERY" && (
                   <>
                     <div>
-                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Zone de livraison *</label>
+                      <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Zone de livraison *</label>
                       <select
                         value={form.zoneId}
                         onChange={(e) => setForm({ ...form, zoneId: e.target.value })}
-                        className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                        className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                       >
                         <option value="">Choisir une zone…</option>
                         {zones.filter((z) => z.isActive).map((z) => (
@@ -688,35 +688,35 @@ export default function ReservationsPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Adresse *</label>
+                      <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Adresse *</label>
                       <input
                         type="text"
                         value={form.address}
                         onChange={(e) => setForm({ ...form, address: e.target.value })}
-                        className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                        className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                         placeholder="Quartier, rue, repère…"
                       />
                     </div>
                   </>
                 )}
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Notes</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Notes</label>
                   <input
                     type="text"
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Articles réservés</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider">Articles réservés</label>
                   <button
                     type="button"
                     onClick={addDraftItem}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-adm-accent hover:text-adm-accent"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Ajouter un article
@@ -728,7 +728,7 @@ export default function ReservationsPage() {
                     const variants = product?.variants || []
                     const variant = variants.find((v) => v.id === item.variantId)
                     return (
-                      <div key={index} className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                      <div key={index} className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center bg-adm-head p-2.5 rounded-lg border border-adm-line">
                         <select
                           value={item.productId}
                           onChange={(e) => {
@@ -736,7 +736,7 @@ export default function ReservationsPage() {
                             const firstVariant = products.find((p) => p.id === productId)?.variants[0]
                             updateDraftItem(index, { productId, variantId: firstVariant?.id || "" })
                           }}
-                          className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none"
+                          className="flex-1 px-3 py-2 text-sm border border-adm-field rounded-lg bg-white focus:outline-none"
                         >
                           <option value="">Produit...</option>
                           {products.map((p) => (
@@ -746,7 +746,7 @@ export default function ReservationsPage() {
                         <select
                           value={item.variantId}
                           onChange={(e) => updateDraftItem(index, { variantId: e.target.value })}
-                          className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none"
+                          className="flex-1 px-3 py-2 text-sm border border-adm-field rounded-lg bg-white focus:outline-none"
                           disabled={!item.productId}
                         >
                           <option value="">Format...</option>
@@ -761,16 +761,16 @@ export default function ReservationsPage() {
                           min={1}
                           value={item.quantity}
                           onChange={(e) => updateDraftItem(index, { quantity: Math.max(1, Number(e.target.value) || 1) })}
-                          className="w-20 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none"
+                          className="w-20 px-3 py-2 text-sm border border-adm-field rounded-lg bg-white focus:outline-none"
                         />
-                        <span className="w-28 break-words text-right text-sm font-semibold text-gray-900 tabular-nums sm:text-left">
+                        <span className="w-28 break-words text-right text-sm font-semibold text-adm-ink tabular-nums sm:text-left">
                           {variant ? formatPrice(variant.price * item.quantity) : ""}
                         </span>
                         <button
                           type="button"
                           onClick={() => removeDraftItem(index)}
                           disabled={draftItems.length === 1}
-                          className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-30"
+                          className="p-2 rounded-lg text-adm-muted/70 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-30"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -786,18 +786,18 @@ export default function ReservationsPage() {
                 </div>
               )}
 
-              <div className="flex flex-wrap justify-end gap-3 pt-2 border-t border-gray-100">
+              <div className="flex flex-wrap justify-end gap-3 pt-2 border-t border-adm-line">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2.5 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                  className="px-4 py-2.5 text-sm font-semibold text-adm-muted bg-adm-head hover:bg-adm-soft rounded-lg transition-colors"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:opacity-90 rounded-lg transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-linear-to-r from-adm-accent to-adm-deep hover:opacity-90 rounded-lg transition-colors disabled:opacity-60"
                 >
                   {submitting ? "Création..." : "Créer la pré-commande"}
                 </button>

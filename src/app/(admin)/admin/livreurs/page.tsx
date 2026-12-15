@@ -56,8 +56,8 @@ type ZoneForm = { name: string; baseFee: string; sortOrder: string; isActive: bo
 const EMPTY_ZONE: ZoneForm = { name: "", baseFee: "0", sortOrder: "0", isActive: true }
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-[#16489f] focus:ring-2 focus:ring-[#16489f]/20"
-const labelClass = "mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500"
+  "w-full rounded-lg border border-adm-field bg-white px-3 py-2 text-sm text-adm-ink outline-none focus:border-[#16489f] focus:ring-2 focus:ring-[#16489f]/20"
+const labelClass = "mb-1 block text-xs font-semibold uppercase tracking-wide text-adm-muted"
 
 function FormError({ message }: { message: string }) {
   return (
@@ -350,15 +350,15 @@ export default function LivreursPage() {
     { label: "Partenaires", value: stats.partners, icon: Building2, chip: "bg-purple-100 text-purple-700" },
     { label: "Disponibles", value: stats.available, icon: CircleCheck, chip: "bg-green-100 text-green-700" },
     { label: "Livraisons en cours", value: stats.onRoad, icon: Truck, chip: "bg-orange-100 text-orange-700" },
-    { label: "Zones actives", value: stats.zones, icon: MapPin, chip: "bg-gray-100 text-gray-700" },
+    { label: "Zones actives", value: stats.zones, icon: MapPin, chip: "bg-adm-head text-adm-ink/85" },
   ]
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Livreurs &amp; zones</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-adm-ink">Livreurs &amp; zones</h1>
+          <p className="mt-1 text-sm text-adm-muted">
             Livreurs maison ou partenaires, véhicule, disponibilité et tarifs par zone de livraison.
           </p>
         </div>
@@ -366,7 +366,7 @@ export default function LivreursPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-adm-field bg-white px-3 py-2 text-sm font-medium text-adm-ink/85 hover:bg-adm-head"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Actualiser
@@ -410,20 +410,20 @@ export default function LivreursPage() {
         {kpis.map((kpi) => {
           const Icon = kpi.icon
           return (
-            <div key={kpi.label} className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+            <div key={kpi.label} className="rounded-tile border border-adm-line bg-adm-tile p-3 shadow-sm">
               <div className="flex items-center gap-2">
                 <span className={`rounded-lg p-1.5 ${kpi.chip}`}>
                   <Icon className="h-4 w-4" />
                 </span>
-                <span className="text-xs font-medium text-gray-500">{kpi.label}</span>
+                <span className="text-xs font-medium text-adm-muted">{kpi.label}</span>
               </div>
-              <p className="mt-2 text-2xl font-bold text-gray-900">{kpi.value}</p>
+              <p className="mt-2 text-2xl font-bold text-adm-ink">{kpi.value}</p>
             </div>
           )
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 rounded-lg border border-gray-200 bg-white p-1">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg border border-adm-line bg-white p-1">
         {([
           { id: "agents", label: `Livreurs (${agents.length})` },
           { id: "zones", label: `Zones (${zones.length})` },
@@ -433,7 +433,7 @@ export default function LivreursPage() {
             type="button"
             onClick={() => setTab(item.id)}
             className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-              tab === item.id ? "bg-[#16489f] text-white" : "text-gray-600 hover:bg-gray-100"
+              tab === item.id ? "bg-[#16489f] text-white" : "text-adm-muted hover:bg-adm-head"
             }`}
           >
             {item.label}
@@ -443,7 +443,7 @@ export default function LivreursPage() {
           <select
             value={kindFilter}
             onChange={(event) => setKindFilter(event.target.value)}
-            className="ml-auto rounded-md border border-gray-300 px-2 py-1.5 text-sm text-gray-700"
+            className="ml-auto rounded-md border border-adm-field px-2 py-1.5 text-sm text-adm-ink/85"
             aria-label="Filtrer par type"
           >
             <option value="ALL">Tous les types</option>
@@ -456,7 +456,7 @@ export default function LivreursPage() {
       {tab === "agents" && (
         <div className="grid gap-3 lg:grid-cols-2">
           {visibleAgents.length === 0 && !loading && (
-            <p className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-8 text-center text-sm text-gray-500">
+            <p className="rounded-tile border border-dashed border-adm-field bg-white px-4 py-8 text-center text-sm text-adm-muted">
               Aucun livreur. Créez vos livreurs LCG ou ajoutez des partenaires pour proposer la livraison à domicile.
             </p>
           )}
@@ -465,8 +465,8 @@ export default function LivreursPage() {
             return (
               <div
                 key={agent.id}
-                className={`rounded-xl border bg-white p-4 shadow-sm ${
-                  agent.isActive ? "border-gray-200" : "border-gray-200 opacity-70"
+                className={`rounded-tile border bg-white p-4 shadow-sm ${
+                  agent.isActive ? "border-adm-line" : "border-adm-line opacity-70"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -479,8 +479,8 @@ export default function LivreursPage() {
                       <Icon className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-gray-900">{displayName(agent)}</p>
-                      <p className="truncate text-xs text-gray-500">
+                      <p className="truncate text-sm font-semibold text-adm-ink">{displayName(agent)}</p>
+                      <p className="truncate text-xs text-adm-muted">
                         {agent.kind === "PARTNER" ? `Partenaire — ${agent.name}` : "Livreur LCG"}
                         {agent.zonesLabel ? ` · ${agent.zonesLabel}` : ""}
                       </p>
@@ -496,7 +496,7 @@ export default function LivreursPage() {
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        agent.isAvailable ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
+                        agent.isAvailable ? "bg-green-100 text-green-700" : "bg-adm-head text-adm-muted"
                       }`}
                     >
                       {agent.isAvailable ? "Disponible" : "Indisponible"}
@@ -509,42 +509,42 @@ export default function LivreursPage() {
                   </div>
                 </div>
 
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600">
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-adm-muted">
                   {agent.phone && (
                     <div className="flex items-center gap-1.5">
-                      <Phone className="h-3.5 w-3.5 text-gray-400" />
+                      <Phone className="h-3.5 w-3.5 text-adm-muted/70" />
                       <span className="truncate">{agent.phone}</span>
                     </div>
                   )}
                   {(agent.vehicle || agent.plateNumber) && (
                     <div className="flex items-center gap-1.5">
-                      <Car className="h-3.5 w-3.5 text-gray-400" />
+                      <Car className="h-3.5 w-3.5 text-adm-muted/70" />
                       <span className="truncate">
                         {[agent.vehicle, agent.plateNumber].filter(Boolean).join(" · ")}
                       </span>
                     </div>
                   )}
                   <div className="flex items-center gap-1.5">
-                    <UserRound className="h-3.5 w-3.5 text-gray-400" />
+                    <UserRound className="h-3.5 w-3.5 text-adm-muted/70" />
                     <span className="truncate">
                       {agent.user ? `${agent.user.name || agent.user.email} (compte LCG)` : "Aucun compte lié"}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Truck className="h-3.5 w-3.5 text-gray-400" />
+                    <Truck className="h-3.5 w-3.5 text-adm-muted/70" />
                     <span>
                       {agent.activeDeliveries} livraison(s) en cours
                     </span>
                   </div>
                 </dl>
 
-                <div className="mt-3 rounded-lg bg-gray-50 p-2.5">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <div className="mt-3 rounded-lg bg-adm-head p-2.5">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-adm-muted">
                     <Wallet className="h-3.5 w-3.5" />
                     Tarifs par zone
                   </p>
                   {agent.fees.length === 0 ? (
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-adm-muted">
                       Tarif unique : tarif de base de chaque zone.
                     </p>
                   ) : (
@@ -552,7 +552,7 @@ export default function LivreursPage() {
                       {agent.fees.map((fee) => (
                         <li
                           key={fee.zoneId}
-                          className="rounded-md bg-white px-2 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200"
+                          className="rounded-md bg-white px-2 py-0.5 text-xs font-medium text-adm-ink/85 ring-1 ring-gray-200"
                         >
                           {zoneById.get(fee.zoneId)?.name ?? "Zone supprimée"} : {formatPrice(fee.fee)}
                         </li>
@@ -565,7 +565,7 @@ export default function LivreursPage() {
                   <button
                     type="button"
                     onClick={() => openAgentForm(agent)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-adm-field px-2.5 py-1.5 text-xs font-semibold text-adm-ink/85 hover:bg-adm-head"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Modifier
@@ -574,7 +574,7 @@ export default function LivreursPage() {
                     type="button"
                     disabled={busy === agent.id}
                     onClick={() => void patchAgent(agent, { isAvailable: !agent.isAvailable })}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-adm-field px-2.5 py-1.5 text-xs font-semibold text-adm-ink/85 hover:bg-adm-head disabled:opacity-50"
                   >
                     {agent.isAvailable ? "Rendre indisponible" : "Rendre disponible"}
                   </button>
@@ -582,7 +582,7 @@ export default function LivreursPage() {
                     type="button"
                     disabled={busy === agent.id}
                     onClick={() => void patchAgent(agent, { isActive: !agent.isActive })}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-adm-field px-2.5 py-1.5 text-xs font-semibold text-adm-ink/85 hover:bg-adm-head disabled:opacity-50"
                   >
                     {agent.isActive ? "Désactiver" : "Activer"}
                   </button>
@@ -604,15 +604,15 @@ export default function LivreursPage() {
       )}
 
       {tab === "zones" && (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-tile border border-adm-line bg-adm-tile shadow-sm">
           {zoneStats.length === 0 && !loading ? (
-            <p className="px-4 py-8 text-center text-sm text-gray-500">
+            <p className="px-4 py-8 text-center text-sm text-adm-muted">
               Aucune zone de livraison. Créez les zones desservies pour calibrer les frais.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-adm-line bg-adm-head text-xs uppercase tracking-wide text-adm-muted">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Zone</th>
                     <th className="px-4 py-3 font-semibold">Tarif de base</th>
@@ -622,17 +622,17 @@ export default function LivreursPage() {
                     <th className="px-4 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-adm-line">
                   {zoneStats.map((zone) => (
-                    <tr key={zone.id} className={zone.isActive ? "" : "bg-gray-50 text-gray-400"}>
-                      <td className="px-4 py-3 font-medium text-gray-900">{zone.name}</td>
-                      <td className="px-4 py-3 text-gray-700">{formatPrice(zone.baseFee)}</td>
-                      <td className="px-4 py-3 text-gray-700">{zone.agents} tarif(s) personnalisé(s)</td>
-                      <td className="px-4 py-3 text-gray-700">{zone.deliveries}</td>
+                    <tr key={zone.id} className={zone.isActive ? "" : "bg-adm-head text-adm-muted/70"}>
+                      <td className="px-4 py-3 font-medium text-adm-ink">{zone.name}</td>
+                      <td className="px-4 py-3 text-adm-ink/85">{formatPrice(zone.baseFee)}</td>
+                      <td className="px-4 py-3 text-adm-ink/85">{zone.agents} tarif(s) personnalisé(s)</td>
+                      <td className="px-4 py-3 text-adm-ink/85">{zone.deliveries}</td>
                       <td className="px-4 py-3">
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                            zone.isActive ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-600"
+                            zone.isActive ? "bg-green-100 text-green-700" : "bg-gray-200 text-adm-muted"
                           }`}
                         >
                           {zone.isActive ? "Active" : "Inactive"}
@@ -643,7 +643,7 @@ export default function LivreursPage() {
                           <button
                             type="button"
                             onClick={() => openZoneForm(zone)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-adm-field px-2.5 py-1.5 text-xs font-semibold text-adm-ink/85 hover:bg-adm-head"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Modifier
@@ -652,7 +652,7 @@ export default function LivreursPage() {
                             type="button"
                             disabled={busy === zone.id}
                             onClick={() => void toggleZone(zone)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-adm-field px-2.5 py-1.5 text-xs font-semibold text-adm-ink/85 hover:bg-adm-head disabled:opacity-50"
                           >
                             {zone.isActive ? "Désactiver" : "Activer"}
                           </button>
@@ -678,9 +678,9 @@ export default function LivreursPage() {
 
       {agentForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4">
-          <div className="w-full max-w-3xl rounded-xl bg-white shadow-xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-5 py-3">
-              <h2 className="text-base font-semibold text-gray-900">
+          <div className="w-full max-w-3xl rounded-tile bg-white shadow-xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-adm-line bg-white px-5 py-3">
+              <h2 className="text-base font-semibold text-adm-ink">
                 {editingAgentId ? "Modifier le livreur" : "Nouveau livreur"}
               </h2>
               <button
@@ -689,7 +689,7 @@ export default function LivreursPage() {
                   setAgentForm(null)
                   setEditingAgentId(null)
                 }}
-                className="rounded-lg p-1 text-gray-500 hover:bg-gray-100"
+                className="rounded-lg p-1 text-adm-muted hover:bg-adm-head"
                 aria-label="Fermer"
               >
                 <X className="h-5 w-5" />
@@ -712,7 +712,7 @@ export default function LivreursPage() {
                         className={`rounded-lg border px-3 py-2 text-sm font-semibold ${
                           agentForm.kind === option.id
                             ? "border-[#16489f] bg-[#16489f] text-white"
-                            : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                            : "border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head"
                         }`}
                       >
                         {option.label}
@@ -826,7 +826,7 @@ export default function LivreursPage() {
                         </option>
                       ))}
                   </select>
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-adm-muted">
                     Le compte permet au livreur de ne voir que ses propres tournées sur les livraisons.
                   </p>
                 </div>
@@ -845,30 +845,30 @@ export default function LivreursPage() {
                 />
               </div>
 
-              <div className="rounded-lg border border-gray-200">
-                <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-3 py-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">
+              <div className="rounded-lg border border-adm-line">
+                <div className="flex items-center justify-between border-b border-adm-line bg-adm-head px-3 py-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-adm-muted">
                     Tarifs personnalisés
                   </p>
-                  <p className="text-xs text-gray-500">Vide = tarif de base de la zone</p>
+                  <p className="text-xs text-adm-muted">Vide = tarif de base de la zone</p>
                 </div>
                 {zones.length === 0 ? (
-                  <p className="px-3 py-4 text-sm text-gray-500">
+                  <p className="px-3 py-4 text-sm text-adm-muted">
                     Aucune zone de livraison : créez d&apos;abord vos zones dans l&apos;onglet « Zones ».
                   </p>
                 ) : (
-                  <div className="max-h-64 divide-y divide-gray-100 overflow-y-auto">
+                  <div className="max-h-64 divide-y divide-adm-line overflow-y-auto">
                     {zones.map((zone) => (
                       <div key={zone.id} className="flex items-center gap-3 px-3 py-2">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-gray-800">{zone.name}</p>
-                          <p className="text-xs text-gray-500">Base : {formatPrice(zone.baseFee)}</p>
+                          <p className="truncate text-sm font-medium text-adm-ink">{zone.name}</p>
+                          <p className="text-xs text-adm-muted">Base : {formatPrice(zone.baseFee)}</p>
                         </div>
                         <input
                           type="number"
                           min={0}
                           step={100}
-                          className="w-24 rounded-lg border border-gray-300 px-2 py-1.5 text-right text-sm sm:w-32 sm:px-3"
+                          className="w-24 rounded-lg border border-adm-field px-2 py-1.5 text-right text-sm sm:w-32 sm:px-3"
                           placeholder={String(zone.baseFee)}
                           value={agentForm.fees[zone.id] ?? ""}
                           onChange={(event) =>
@@ -888,28 +888,28 @@ export default function LivreursPage() {
               </div>
 
               <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-2 text-sm text-gray-700">
+                <label className="flex items-center gap-2 text-sm text-adm-ink/85">
                   <input
                     type="checkbox"
                     checked={agentForm.isAvailable}
                     onChange={(event) => setFormField("isAvailable", event.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="h-4 w-4 rounded border-adm-field"
                   />
                   Disponible
                 </label>
-                <label className="flex items-center gap-2 text-sm text-gray-700">
+                <label className="flex items-center gap-2 text-sm text-adm-ink/85">
                   <input
                     type="checkbox"
                     checked={agentForm.isActive}
                     onChange={(event) => setFormField("isActive", event.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="h-4 w-4 rounded border-adm-field"
                   />
                   Actif (proposé au client)
                 </label>
               </div>
             </div>
 
-            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-white px-5 py-3">
+            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-adm-line bg-white px-5 py-3">
               {/* L'erreur doit être visible dans la fenêtre : le bandeau de la page est masqué par la superposition. */}
               {error && <FormError message={error} />}
               <button
@@ -918,7 +918,7 @@ export default function LivreursPage() {
                   setAgentForm(null)
                   setEditingAgentId(null)
                 }}
-                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-adm-field px-3 py-2 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head"
               >
                 Annuler
               </button>
@@ -938,9 +938,9 @@ export default function LivreursPage() {
 
       {zoneForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-5 py-3">
-              <h2 className="text-base font-semibold text-gray-900">
+          <div className="w-full max-w-md rounded-tile bg-white shadow-xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-adm-line bg-white px-5 py-3">
+              <h2 className="text-base font-semibold text-adm-ink">
                 {editingZoneId ? "Modifier la zone" : "Nouvelle zone"}
               </h2>
               <button
@@ -949,7 +949,7 @@ export default function LivreursPage() {
                   setZoneForm(null)
                   setEditingZoneId(null)
                 }}
-                className="rounded-lg p-1 text-gray-500 hover:bg-gray-100"
+                className="rounded-lg p-1 text-adm-muted hover:bg-adm-head"
                 aria-label="Fermer"
               >
                 <X className="h-5 w-5" />
@@ -996,17 +996,17 @@ export default function LivreursPage() {
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-adm-ink/85">
                 <input
                   type="checkbox"
                   checked={zoneForm.isActive}
                   onChange={(event) => setZoneForm({ ...zoneForm, isActive: event.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300"
+                  className="h-4 w-4 rounded border-adm-field"
                 />
                 Zone proposée au client
               </label>
             </div>
-            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-white px-5 py-3">
+            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-adm-line bg-white px-5 py-3">
               {error && <FormError message={error} />}
               <button
                 type="button"
@@ -1014,7 +1014,7 @@ export default function LivreursPage() {
                   setZoneForm(null)
                   setEditingZoneId(null)
                 }}
-                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-adm-field px-3 py-2 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head"
               >
                 Annuler
               </button>

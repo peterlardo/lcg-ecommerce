@@ -7,7 +7,7 @@ import { LocalDateTime } from "./format"
 import { StatusPill } from "./status-pill"
 import { LOT_STATUS_LBL } from "./labels"
 
-const DASH = <span className="text-gray-400">—</span>
+const DASH = <span className="text-adm-muted/70">—</span>
 
 /** Lots de production : quantités initiale/restante, dates, statut et auteur. */
 export function LotsDetails({ rows, total }: { rows: GlobalLotDetail[]; total: number }) {
@@ -15,7 +15,7 @@ export function LotsDetails({ rows, total }: { rows: GlobalLotDetail[]; total: n
     {
       key: "lotNumber",
       label: "N° lot",
-      render: (r) => <span className="whitespace-nowrap font-medium text-gray-900">{r.lotNumber}</span>,
+      render: (r) => <span className="whitespace-nowrap font-medium text-adm-ink">{r.lotNumber}</span>,
     },
     { key: "productName", label: "Produit", render: (r) => r.productName },
     { key: "format", label: "Format", render: (r) => r.format },
@@ -24,7 +24,7 @@ export function LotsDetails({ rows, total }: { rows: GlobalLotDetail[]; total: n
       key: "remainingQuantity",
       label: "Qté restante",
       align: "right",
-      render: (r) => <span className="font-semibold text-gray-900">{r.remainingQuantity}</span>,
+      render: (r) => <span className="font-semibold text-adm-ink">{r.remainingQuantity}</span>,
     },
     {
       key: "productionDate",

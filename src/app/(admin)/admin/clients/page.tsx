@@ -312,8 +312,8 @@ export default function ClientsPage() {
   }
 
   const inputCls =
-    "w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
-  const labelCls = "block text-xs font-medium text-gray-600 mb-1"
+    "w-full px-3 py-2 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
+  const labelCls = "block text-xs font-medium text-adm-muted mb-1"
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -325,14 +325,14 @@ export default function ClientsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Clients</h1>
-          <p className="text-xs sm:text-sm text-gray-500">
+          <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Clients</h1>
+          <p className="text-xs sm:text-sm text-adm-muted">
             {clients.length} client{clients.length > 1 ? "s" : ""} · B2B & B2C
           </p>
         </div>
         <button
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+          className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground px-4 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
         >
           <Plus className="h-4 w-4" />
           Ajouter un client
@@ -347,7 +347,7 @@ export default function ClientsPage() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <input
             type="text"
             placeholder="Rechercher (nom, email, téléphone, ville)..."
@@ -357,7 +357,7 @@ export default function ClientsPage() {
           />
         </div>
         <div className="relative">
-          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
@@ -367,10 +367,10 @@ export default function ClientsPage() {
             <option value="B2B">B2B (entreprise)</option>
             <option value="B2C">B2C (particulier)</option>
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70 pointer-events-none" />
         </div>
         <div className="relative">
-          <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <select
             value={commercialFilter}
             onChange={(e) => setCommercialFilter(e.target.value)}
@@ -384,7 +384,7 @@ export default function ClientsPage() {
               </option>
             ))}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70 pointer-events-none" />
         </div>
         <div className="relative">
           <select
@@ -396,24 +396,24 @@ export default function ClientsPage() {
             <option value="true">Actif</option>
             <option value="false">Inactif</option>
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70 pointer-events-none" />
         </div>
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-gray-400">
+        <div className="flex items-center justify-center py-12 text-adm-muted/70">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : clients.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-8 text-center">
-          <Users className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-          <p className="text-xs sm:text-sm text-gray-500">Aucun client trouvé</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-8 text-center">
+          <Users className="h-10 w-10 text-adm-muted/70 mx-auto mb-3" />
+          <p className="text-xs sm:text-sm text-adm-muted">Aucun client trouvé</p>
         </div>
       ) : (
         <div className="space-y-2 sm:space-y-3">
           {canAssign && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 sm:px-4">
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-gray-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-tile border border-adm-line bg-adm-tile px-3 py-2 sm:px-4">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-adm-ink/85">
                 <input
                   type="checkbox"
                   className="h-5 w-5 accent-primary"
@@ -423,13 +423,13 @@ export default function ClientsPage() {
                 />
                 Tout sélectionner ({clients.length} affiché{clients.length > 1 ? "s" : ""})
               </label>
-              <p className="text-sm text-gray-500">Cochez des clients pour les attribuer à un commercial.</p>
+              <p className="text-sm text-adm-muted">Cochez des clients pour les attribuer à un commercial.</p>
             </div>
           )}
           {clients.map((c) => (
             <div
               key={c.id}
-              className={`bg-white rounded-xl border p-3 sm:p-4 ${selection.has(c.id) ? "border-primary ring-1 ring-primary/30" : "border-gray-200"}`}
+              className={`bg-white rounded-tile border p-3 sm:p-4 ${selection.has(c.id) ? "border-primary ring-1 ring-primary/30" : "border-adm-line"}`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -453,7 +453,7 @@ export default function ClientsPage() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <p className="min-w-0 truncate text-xs sm:text-sm font-medium text-gray-900">
+                      <p className="min-w-0 truncate text-xs sm:text-sm font-medium text-adm-ink">
                         {displayName(c)}
                       </p>
                       <span
@@ -466,7 +466,7 @@ export default function ClientsPage() {
                         {c.type}
                       </span>
                       {!c.isActive && (
-                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-500">
+                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-adm-head text-adm-muted">
                           Inactif
                         </span>
                       )}
@@ -476,12 +476,12 @@ export default function ClientsPage() {
                         </span>
                       )}
                       {c.type === "B2B" && !c.commercial && (
-                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">
+                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-adm-head text-adm-muted">
                           Non assigné
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-adm-muted">
                       {c.email && (
                         <span className="flex min-w-0 items-center gap-1 break-words">
                           <Mail className="h-3 w-3 hidden sm:inline" />
@@ -505,14 +505,14 @@ export default function ClientsPage() {
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3">
                   {c.commercial && (
-                    <span className="hidden sm:flex items-center gap-1 text-xs text-gray-500">
+                    <span className="hidden sm:flex items-center gap-1 text-xs text-adm-muted">
                       <Briefcase className="h-3 w-3" />
                       {c.commercial.name || c.commercial.email}
                     </span>
                   )}
                   <button
                     onClick={() => openEdit(c)}
-                    className="p-2 text-gray-500 hover:text-primary rounded-lg hover:bg-primary-50 transition-colors"
+                    className="p-2 text-adm-muted hover:text-adm-accent rounded-lg hover:bg-adm-soft transition-colors"
                     title="Modifier"
                   >
                     <Pencil className="h-4 w-4" />
@@ -520,7 +520,7 @@ export default function ClientsPage() {
                   {canAssign && (
                     <button
                       onClick={() => remove(c)}
-                      className="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                      className="p-2 text-adm-muted hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
                       title="Supprimer"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -534,8 +534,8 @@ export default function ClientsPage() {
       )}
 
       {canAssign && selection.size > 0 && (
-        <div className="sticky bottom-3 z-40 flex flex-col gap-2 rounded-xl border border-primary/30 bg-white p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold text-gray-900">
+        <div className="sticky bottom-3 z-40 flex flex-col gap-2 rounded-tile border border-primary/30 bg-white p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-semibold text-adm-ink">
             {selection.size} client{selection.size > 1 ? "s" : ""} sélectionné{selection.size > 1 ? "s" : ""}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -550,7 +550,7 @@ export default function ClientsPage() {
               type="button"
               onClick={assignSelection}
               disabled={!assignTo || assigning}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
             >
               <Briefcase className="h-4 w-4" /> {assigning ? "Attribution…" : "Attribuer"}
             </button>
@@ -559,7 +559,7 @@ export default function ClientsPage() {
                 Fusionner les 2 fiches…
               </button>
             )}
-            <button type="button" onClick={() => setSelection(new Set())} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+            <button type="button" onClick={() => setSelection(new Set())} className="min-h-11 rounded-lg border border-adm-field bg-white px-4 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">
               Désélectionner
             </button>
           </div>
@@ -568,22 +568,22 @@ export default function ClientsPage() {
 
       {merging && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={(e) => { if (e.target === e.currentTarget && !assigning) setMerging(null) }}>
-          <div className="w-full rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-lg sm:rounded-2xl sm:p-6">
+          <div className="w-full rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-lg sm:rounded-tile sm:p-6">
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Fusionner deux fiches</h2>
-                <p className="text-sm text-gray-500">Choisissez la fiche à garder. L&apos;autre est supprimée après avoir transmis ses devis, factures, contrats et les informations qui manquent à la première.</p>
+                <h2 className="text-lg font-bold text-adm-ink">Fusionner deux fiches</h2>
+                <p className="text-sm text-adm-muted">Choisissez la fiche à garder. L&apos;autre est supprimée après avoir transmis ses devis, factures, contrats et les informations qui manquent à la première.</p>
               </div>
-              <button type="button" onClick={() => setMerging(null)} aria-label="Fermer" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setMerging(null)} aria-label="Fermer" className="rounded-lg p-2 text-adm-muted/70 hover:bg-adm-head"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-2">
               {merging.map((c) => (
-                <label key={c.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 ${keepId === c.id ? "border-primary bg-primary-50" : "border-gray-200"}`}>
+                <label key={c.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 ${keepId === c.id ? "border-primary bg-adm-soft" : "border-adm-line"}`}>
                   <input type="radio" name="garder" checked={keepId === c.id} onChange={() => setKeepId(c.id)} className="mt-1 h-5 w-5 accent-primary" />
-                  <span className="text-sm text-gray-700">
-                    <span className="block font-semibold text-gray-900">{displayName(c)} {keepId === c.id ? "— gardée" : "— supprimée"}</span>
+                  <span className="text-sm text-adm-ink/85">
+                    <span className="block font-semibold text-adm-ink">{displayName(c)} {keepId === c.id ? "— gardée" : "— supprimée"}</span>
                     {[c.phone, c.email, c.city, c.commercial ? `commercial : ${c.commercial.name || c.commercial.email}` : "sans commercial"].filter(Boolean).join(" · ")}
-                    <span className="block text-xs text-gray-500">créée le {new Date(c.createdAt).toLocaleDateString("fr-FR")}</span>
+                    <span className="block text-xs text-adm-muted">créée le {new Date(c.createdAt).toLocaleDateString("fr-FR")}</span>
                   </span>
                 </label>
               ))}
@@ -592,7 +592,7 @@ export default function ClientsPage() {
             {mergeError && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{mergeError}</p>}
             <p className="mt-3 text-sm font-medium text-amber-800">Cette opération ne peut pas être annulée.</p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setMerging(null)} disabled={assigning} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50">Annuler</button>
+              <button type="button" onClick={() => setMerging(null)} disabled={assigning} className="min-h-11 rounded-lg border border-adm-field bg-white px-4 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">Annuler</button>
               <button type="button" onClick={confirmMerge} disabled={assigning || merging[0].type !== merging[1].type} className="min-h-11 rounded-lg bg-amber-600 px-5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50">
                 {assigning ? "Fusion…" : "Fusionner"}
               </button>
@@ -603,14 +603,14 @@ export default function ClientsPage() {
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl my-4">
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 sm:px-6 py-4">
-              <h2 className="text-base sm:text-lg font-semibold text-gray-900">
+          <div className="w-full max-w-2xl bg-white rounded-tile shadow-xl my-4">
+            <div className="flex items-center justify-between border-b border-adm-line px-4 sm:px-6 py-4">
+              <h2 className="text-base sm:text-lg font-semibold text-adm-ink">
                 {editing ? "Modifier le client" : "Nouveau client"}
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
+                className="p-1.5 rounded-lg hover:bg-adm-head text-adm-muted"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -631,8 +631,8 @@ export default function ClientsPage() {
                     onClick={() => setForm({ ...form, type: "B2C" })}
                     className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                       form.type === "B2C"
-                        ? "border-primary bg-primary-50 text-primary-700"
-                        : "border-gray-300 text-gray-600 hover:bg-gray-50"
+                        ? "border-primary bg-adm-soft text-adm-accent"
+                        : "border-adm-field text-adm-muted hover:bg-adm-head"
                     }`}
                   >
                     <UserIcon className="h-4 w-4" /> B2C (particulier)
@@ -642,8 +642,8 @@ export default function ClientsPage() {
                     onClick={() => setForm({ ...form, type: "B2B" })}
                     className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                       form.type === "B2B"
-                        ? "border-primary bg-primary-50 text-primary-700"
-                        : "border-gray-300 text-gray-600 hover:bg-gray-50"
+                        ? "border-primary bg-adm-soft text-adm-accent"
+                        : "border-adm-field text-adm-muted hover:bg-adm-head"
                     }`}
                   >
                     <Building2 className="h-4 w-4" /> B2B (entreprise)
@@ -795,30 +795,30 @@ export default function ClientsPage() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-adm-ink/85">
                 <input
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) =>
                     setForm({ ...form, isActive: e.target.checked })
                   }
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary-500"
+                  className="h-4 w-4 rounded border-adm-field text-adm-accent focus:ring-adm-accent/30"
                 />
                 Client actif
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-4 sm:px-6 py-4">
+            <div className="flex items-center justify-end gap-3 border-t border-adm-line px-4 sm:px-6 py-4">
               <button
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg"
+                className="px-4 py-2.5 text-sm font-medium text-adm-muted hover:bg-adm-head rounded-lg"
               >
                 Annuler
               </button>
               <button
                 onClick={save}
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {editing ? "Enregistrer" : "Créer"}

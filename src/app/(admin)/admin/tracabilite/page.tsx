@@ -70,9 +70,9 @@ interface TraceData {
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> = {
   ACTIVE: { label: "Actif", color: "text-green-700 bg-green-100", icon: CheckCircle2 },
-  EXHAUSTED: { label: "Epuise", color: "text-gray-600 bg-gray-100", icon: XCircle },
+  EXHAUSTED: { label: "Epuise", color: "text-adm-muted bg-adm-head", icon: XCircle },
   EXPIRED: { label: "Expire", color: "text-red-700 bg-red-100", icon: AlertCircle },
-  ARCHIVED: { label: "Archivé (périmé)", color: "text-gray-600 bg-gray-100", icon: XCircle },
+  ARCHIVED: { label: "Archivé (périmé)", color: "text-adm-muted bg-adm-head", icon: XCircle },
   DISABLED: { label: "Désactivé", color: "text-amber-700 bg-amber-100", icon: AlertCircle },
 }
 
@@ -143,31 +143,31 @@ export default function TracabilitePage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Traçabilité</h1>
-        <p className="mt-1 text-sm text-gray-500">Rechercher un lot pour voir son historique complet (productions, ventes, transferts).</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Traçabilité</h1>
+        <p className="mt-1 text-sm text-adm-muted">Rechercher un lot pour voir son historique complet (productions, ventes, transferts).</p>
       </div>
 
       <form onSubmit={handleManualSearch} className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <div className="relative min-w-0 flex-1 basis-[200px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 pl-9 pr-4 py-2.5 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+              className="w-full rounded-lg border border-adm-field pl-9 pr-4 py-2.5 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
               placeholder="Numero de lot (LOT-...) ou ID..."
             />
           </div>
-          <button disabled={loading || !query.trim()} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+          <button disabled={loading || !query.trim()} className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
             <Search className="h-4 w-4" /> Rechercher
           </button>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-500 uppercase tracking-wider">Ou choisir un lot existant</label>
+          <label className="mb-1 block text-xs font-medium text-adm-muted uppercase tracking-wider">Ou choisir un lot existant</label>
           <select
             value=""
             onChange={(e) => { if (e.target.value) handleSelectLot(e.target.value) }}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+            className="w-full rounded-lg border border-adm-field px-3 py-2.5 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
             disabled={lotsLoading}
           >
             <option value="">{lotsLoading ? "Chargement des lots..." : "-- Sélectionner un lot --"}</option>
@@ -184,11 +184,11 @@ export default function TracabilitePage() {
 
       {data && (
         <>
-          <div className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+          <div className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">{data.lot.lotNumber}</h2>
-                <p className="text-sm text-gray-500">{data.lot.variant?.product?.name} - {data.lot.variant?.format}</p>
+                <h2 className="text-lg font-bold text-adm-ink">{data.lot.lotNumber}</h2>
+                <p className="text-sm text-adm-muted">{data.lot.variant?.product?.name} - {data.lot.variant?.format}</p>
               </div>
               {(() => {
                 const st = STATUS_CONFIG[data.lot.status] ?? STATUS_CONFIG.ACTIVE
@@ -198,7 +198,7 @@ export default function TracabilitePage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-              <div className="rounded-lg bg-gray-50 p-3 text-center"><p className="text-xs text-gray-500">Produit</p><p className="text-lg font-bold">{s?.initialQuantity}</p></div>
+              <div className="rounded-lg bg-adm-head p-3 text-center"><p className="text-xs text-adm-muted">Produit</p><p className="text-lg font-bold">{s?.initialQuantity}</p></div>
               <div className="rounded-lg bg-green-50 p-3 text-center"><p className="text-xs text-green-600">Restant</p><p className="text-lg font-bold text-green-700">{s?.remainingQuantity}</p></div>
               <div className="rounded-lg bg-red-50 p-3 text-center"><p className="text-xs text-red-600">Consomme</p><p className="text-lg font-bold text-red-700">{s?.consumedQuantity}</p></div>
               <div className="rounded-lg bg-blue-50 p-3 text-center"><p className="text-xs text-blue-600">Allocations</p><p className="text-lg font-bold text-blue-700">{s?.totalAllocations}</p></div>
@@ -206,34 +206,34 @@ export default function TracabilitePage() {
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-              <div className="min-w-0 break-words"><span className="text-gray-500">Production :</span> <span className="font-medium">{fmtDate(data.lot.productionDate)}</span></div>
-              {data.lot.expiryDate && <div className="min-w-0 break-words"><span className="text-gray-500">Expiration :</span> <span className="font-medium">{fmtDate(data.lot.expiryDate)}</span></div>}
-              {data.lot.createdBy && <div className="min-w-0 break-words"><span className="text-gray-500">Cree par :</span> <span className="font-medium">{data.lot.createdBy.name}</span></div>}
-              {data.lot.notes && <div className="min-w-0 break-words"><span className="text-gray-500">Note :</span> <span className="font-medium">{data.lot.notes}</span></div>}
+              <div className="min-w-0 break-words"><span className="text-adm-muted">Production :</span> <span className="font-medium">{fmtDate(data.lot.productionDate)}</span></div>
+              {data.lot.expiryDate && <div className="min-w-0 break-words"><span className="text-adm-muted">Expiration :</span> <span className="font-medium">{fmtDate(data.lot.expiryDate)}</span></div>}
+              {data.lot.createdBy && <div className="min-w-0 break-words"><span className="text-adm-muted">Cree par :</span> <span className="font-medium">{data.lot.createdBy.name}</span></div>}
+              {data.lot.notes && <div className="min-w-0 break-words"><span className="text-adm-muted">Note :</span> <span className="font-medium">{data.lot.notes}</span></div>}
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
-            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-900"><FileText className="h-4 w-4" /> Historique des allocations</h3>
+          <div className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
+            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-adm-ink"><FileText className="h-4 w-4" /> Historique des allocations</h3>
             {data.allocations.length === 0 ? (
-              <p className="text-sm text-gray-500">Aucune allocation - ce lot n&apos;a pas encore ete utilise.</p>
+              <p className="text-sm text-adm-muted">Aucune allocation - ce lot n&apos;a pas encore ete utilise.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr>
-                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-gray-500">Type</th>
-                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-right text-xs font-semibold uppercase text-gray-500">Quantite</th>
-                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-gray-500 hidden sm:table-cell">Reference</th>
-                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-gray-500">Point de vente</th>
-                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-gray-500 hidden sm:table-cell">Date</th>
+                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-adm-muted">Type</th>
+                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-right text-xs font-semibold uppercase text-adm-muted">Quantite</th>
+                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-adm-muted hidden sm:table-cell">Reference</th>
+                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-adm-muted">Point de vente</th>
+                      <th className="px-2 py-1.5 sm:px-4 sm:py-2 text-left text-xs font-semibold uppercase text-adm-muted hidden sm:table-cell">Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-adm-line">
                     {data.allocations.map((a) => (
-                      <tr key={a.id} className="hover:bg-gray-50/50">
+                      <tr key={a.id} className="hover:bg-adm-head">
                         <td className="px-2 py-2 sm:px-4 sm:py-2.5">
-                          <span className={`inline-flex items-center gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-xs font-semibold ${a.type === "SALE" ? "bg-blue-100 text-blue-700" : a.type === "LOSS" ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-700"}`}>
+                          <span className={`inline-flex items-center gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-xs font-semibold ${a.type === "SALE" ? "bg-blue-100 text-blue-700" : a.type === "LOSS" ? "bg-red-100 text-red-700" : "bg-adm-head text-adm-ink/85"}`}>
                             {ALLOC_LABEL[a.type] ?? a.type}
                           </span>
                         </td>
@@ -245,10 +245,10 @@ export default function TracabilitePage() {
                               {a.pointOfSale.name} ({a.pointOfSale.code})
                             </span>
                           ) : (
-                            <span className="text-xs text-gray-400">—</span>
+                            <span className="text-xs text-adm-muted/70">—</span>
                           )}
                         </td>
-                        <td className="px-2 py-2 sm:px-4 sm:py-2.5 text-gray-500 text-xs hidden sm:table-cell">{fmtDateTime(a.createdAt)}</td>
+                        <td className="px-2 py-2 sm:px-4 sm:py-2.5 text-adm-muted text-xs hidden sm:table-cell">{fmtDateTime(a.createdAt)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -257,23 +257,23 @@ export default function TracabilitePage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
-            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-900"><Package className="h-4 w-4" /> Mouvements de stock lies</h3>
+          <div className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
+            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-adm-ink"><Package className="h-4 w-4" /> Mouvements de stock lies</h3>
             {data.movements.length === 0 ? (
-              <p className="text-sm text-gray-500">Aucun mouvement de stock lie.</p>
+              <p className="text-sm text-adm-muted">Aucun mouvement de stock lie.</p>
             ) : (
               <div className="space-y-2">
                 {data.movements.map((m) => (
-                  <div key={m.id} className="flex items-center justify-between rounded-lg bg-gray-50 px-3 sm:px-4 py-2 sm:py-2.5 text-sm">
+                  <div key={m.id} className="flex items-center justify-between rounded-lg bg-adm-head px-3 sm:px-4 py-2 sm:py-2.5 text-sm">
                     <div>
                       <p className="font-medium">{m.type}</p>
-                      <p className="text-xs text-gray-500">{m.reason || m.reference || "-"}</p>
+                      <p className="text-xs text-adm-muted">{m.reason || m.reference || "-"}</p>
                     </div>
                     <div className="text-right">
                       <p className={`font-bold ${m.type.includes("SALE") || m.type.includes("LOSS") ? "text-red-600" : "text-green-600"}`}>
                         {m.type.includes("SALE") || m.type.includes("LOSS") ? "-" : "+"}{m.quantity}
                       </p>
-                      <p className="text-xs text-gray-500">{fmtDateTime(m.createdAt)}</p>
+                      <p className="text-xs text-adm-muted">{fmtDateTime(m.createdAt)}</p>
                     </div>
                   </div>
                 ))}

@@ -427,7 +427,7 @@ export default function CaissePage() {
         Ouverte
       </span>
     ) : (
-      <span className="inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">
+      <span className="inline-flex rounded-full bg-adm-head px-2 py-0.5 text-xs font-semibold text-adm-ink/85">
         Fermée
       </span>
     )
@@ -436,19 +436,19 @@ export default function CaissePage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Caisse</h1>
-          <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+          <h1 className="text-xl font-bold text-adm-ink sm:text-2xl">Caisse</h1>
+          <p className="mt-1 text-xs text-adm-muted sm:text-sm">
             {tab === "jour"
               ? "Encaissements du jour, contrôle espèces et rapprochement."
               : "Journal chronologique des sessions de caisse et détail des ventes."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1">
+          <div className="inline-flex rounded-lg border border-adm-line bg-white p-1">
             <button
               onClick={() => setTab("jour")}
               className={`min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold sm:text-sm ${
-                tab === "jour" ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-50"
+                tab === "jour" ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "text-adm-muted hover:bg-adm-head"
               }`}
             >
               Aujourd&apos;hui
@@ -456,7 +456,7 @@ export default function CaissePage() {
             <button
               onClick={() => setTab("journal")}
               className={`min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold sm:text-sm ${
-                tab === "journal" ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-50"
+                tab === "journal" ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "text-adm-muted hover:bg-adm-head"
               }`}
             >
               Journal
@@ -464,7 +464,7 @@ export default function CaissePage() {
           </div>
           <button
             onClick={refreshAll}
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-adm-line bg-white px-3 py-2 text-sm font-medium text-adm-ink/85 hover:bg-adm-head"
           >
             <RefreshCw className="h-4 w-4" /> Actualiser
           </button>
@@ -491,25 +491,25 @@ export default function CaissePage() {
       {tab === "jour" && (
         <>
           <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-            <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
-              <p className="text-xs font-medium text-gray-500">Ventes du jour</p>
-              <p className="mt-1 break-words text-base font-bold text-gray-900 sm:text-xl">
+            <div className="min-w-0 rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-4">
+              <p className="text-xs font-medium text-adm-muted">Ventes du jour</p>
+              <p className="mt-1 break-words text-base font-bold text-adm-ink sm:text-xl">
                 {loading ? "..." : formatPrice(data?.summary.todayRevenue ?? 0)}
               </p>
             </div>
-            <div className="min-w-0 rounded-xl border border-green-200 bg-green-50/40 p-3 sm:p-4">
+            <div className="min-w-0 rounded-tile border border-green-200 bg-green-50/40 p-3 sm:p-4">
               <p className="text-xs font-medium text-green-700">Espèces attendues</p>
               <p className="mt-1 break-words text-base font-bold text-green-800 sm:text-xl">
                 {formatPrice(expected)}
               </p>
             </div>
-            <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50/40 p-3 sm:p-4">
+            <div className="min-w-0 rounded-tile border border-blue-200 bg-blue-50/40 p-3 sm:p-4">
               <p className="text-xs font-medium text-blue-700">Mobile Money</p>
               <p className="mt-1 break-words text-base font-bold text-blue-800 sm:text-xl">
                 {formatPrice(mobileMoney)}
               </p>
             </div>
-            <div className="min-w-0 rounded-xl border border-purple-200 bg-purple-50/40 p-3 sm:p-4">
+            <div className="min-w-0 rounded-tile border border-purple-200 bg-purple-50/40 p-3 sm:p-4">
               <p className="text-xs font-medium text-purple-700">Carte</p>
               <p className="mt-1 break-words text-base font-bold text-purple-800 sm:text-xl">
                 {formatPrice(card)}
@@ -518,44 +518,44 @@ export default function CaissePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
-            <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5 lg:col-span-2">
-              <h2 className="mb-3 text-xs font-semibold text-gray-900 sm:mb-4 sm:text-sm">
+            <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5 lg:col-span-2">
+              <h2 className="mb-3 text-xs font-semibold text-adm-ink sm:mb-4 sm:text-sm">
                 Rapprochement des paiements
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[320px] sm:min-w-[480px]">
-                  <thead className="border-b border-gray-200 bg-gray-50/80">
+                  <thead className="border-b border-adm-line bg-adm-head">
                     <tr>
-                      <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-4 sm:py-3">
+                      <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-4 sm:py-3">
                         Mode
                       </th>
-                      <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-4 sm:py-3">
+                      <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-4 sm:py-3">
                         Transactions
                       </th>
-                      <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-4 sm:py-3">
+                      <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-4 sm:py-3">
                         Montant
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-adm-line">
                     {(data?.paymentBreakdown ?? []).map((item) => {
                       const Icon = paymentIcons[item.method] ?? WalletCards
                       return (
                         <tr key={item.method}>
                           <td className="px-2 py-2 sm:px-4 sm:py-3">
                             <div className="flex min-w-0 items-center gap-2">
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 sm:h-8 sm:w-8">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-adm-head text-adm-muted sm:h-8 sm:w-8">
                                 <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </span>
-                              <span className="min-w-0 break-words text-xs font-medium text-gray-800 sm:text-sm">
+                              <span className="min-w-0 break-words text-xs font-medium text-adm-ink sm:text-sm">
                                 {paymentLabels[item.method] ?? item.method}
                               </span>
                             </div>
                           </td>
-                          <td className="px-2 py-2 text-right text-xs text-gray-600 sm:px-4 sm:py-3 sm:text-sm">
+                          <td className="px-2 py-2 text-right text-xs text-adm-muted sm:px-4 sm:py-3 sm:text-sm">
                             {item.count}
                           </td>
-                          <td className="px-2 py-2 text-right text-xs font-semibold text-gray-900 sm:px-4 sm:py-3 sm:text-sm">
+                          <td className="px-2 py-2 text-right text-xs font-semibold text-adm-ink sm:px-4 sm:py-3 sm:text-sm">
                             {formatPrice(item.total)}
                           </td>
                         </tr>
@@ -566,27 +566,27 @@ export default function CaissePage() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+            <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
-                <h2 className="text-xs font-semibold text-gray-900 sm:text-sm">Ma caisse</h2>
+                <h2 className="text-xs font-semibold text-adm-ink sm:text-sm">Ma caisse</h2>
                 {statusBadge(mySession?.status ?? "CLOSED")}
               </div>
               <div className="space-y-3 sm:space-y-4">
-                <div className="rounded-lg bg-gray-50 p-3">
+                <div className="rounded-lg bg-adm-head p-3">
                   {mySession ? (
                     <>
                       <div className="flex items-start gap-2">
-                        <Banknote className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />
+                        <Banknote className="mt-0.5 h-4 w-4 shrink-0 text-adm-muted" />
                         <div className="min-w-0">
-                          <p className="break-words text-xs font-semibold text-gray-900 sm:text-sm">
+                          <p className="break-words text-xs font-semibold text-adm-ink sm:text-sm">
                             {mySession.pointOfSale.name} ({mySession.pointOfSale.code})
                           </p>
-                          <p className="mt-0.5 break-words text-xs text-gray-500">
+                          <p className="mt-0.5 break-words text-xs text-adm-muted">
                             Ouverte le {fmtDateTime(mySession.openedAt)} · fond{" "}
                             {formatPrice(mySession.openingBalance)}
                           </p>
                           {mySession.closedAt && (
-                            <p className="mt-0.5 break-words text-xs text-gray-500">
+                            <p className="mt-0.5 break-words text-xs text-adm-muted">
                               Fermée le {fmtDateTime(mySession.closedAt)}
                             </p>
                           )}
@@ -594,7 +594,7 @@ export default function CaissePage() {
                       </div>
                     </>
                   ) : (
-                    <p className="text-xs text-gray-500 sm:text-sm">
+                    <p className="text-xs text-adm-muted sm:text-sm">
                       Aucune caisse ouverte.
                       {canManage
                         ? " Sélectionnez un point de vente pour ouvrir."
@@ -605,21 +605,21 @@ export default function CaissePage() {
 
                 {report && mySession?.status === "OPEN" && (
                   <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                    <div className="rounded-lg bg-gray-50 p-2">
-                      <p className="text-gray-500">Fond</p>
-                      <p className="mt-0.5 font-semibold text-gray-900">
+                    <div className="rounded-lg bg-adm-head p-2">
+                      <p className="text-adm-muted">Fond</p>
+                      <p className="mt-0.5 font-semibold text-adm-ink">
                         {formatPrice(report.reconciliation.openingBalance)}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-gray-50 p-2">
-                      <p className="text-gray-500">Attendu</p>
-                      <p className="mt-0.5 font-semibold text-gray-900">
+                    <div className="rounded-lg bg-adm-head p-2">
+                      <p className="text-adm-muted">Attendu</p>
+                      <p className="mt-0.5 font-semibold text-adm-ink">
                         {formatPrice(report.reconciliation.expected)}
                       </p>
                     </div>
-                    <div className="col-span-2 rounded-lg bg-gray-50 p-2 sm:col-span-1">
-                      <p className="text-gray-500">Ventes</p>
-                      <p className="mt-0.5 font-semibold text-gray-900">
+                    <div className="col-span-2 rounded-lg bg-adm-head p-2 sm:col-span-1">
+                      <p className="text-adm-muted">Ventes</p>
+                      <p className="mt-0.5 font-semibold text-adm-ink">
                         {formatPrice(report.reconciliation.revenue)}
                       </p>
                     </div>
@@ -654,7 +654,7 @@ export default function CaissePage() {
                       <button
                         onClick={() => void openReport(false)}
                         disabled={reportLoading}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-adm-line bg-white px-3 text-xs font-medium text-adm-ink/85 disabled:opacity-50"
                       >
                         <Printer className="h-3.5 w-3.5" />
                         Aperçu
@@ -662,7 +662,7 @@ export default function CaissePage() {
                       <button
                         onClick={() => void openReport(true)}
                         disabled={reportLoading}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 text-xs font-semibold text-white disabled:opacity-50"
                       >
                         <FileText className="h-3.5 w-3.5" />
                         {reportLoading
@@ -677,35 +677,35 @@ export default function CaissePage() {
 
                 
                 {mySession?.status === "OPEN" && (
-                  <div className="rounded-lg border border-gray-200 p-3">
-                    <p className="text-xs font-semibold text-gray-900">Mouvements de caisse</p>
-                    <p className="mt-0.5 text-[11px] text-gray-500">Encaissements (+) et décaissements (-) hors ventes. Motif obligatoire.</p>
+                  <div className="rounded-lg border border-adm-line p-3">
+                    <p className="text-xs font-semibold text-adm-ink">Mouvements de caisse</p>
+                    <p className="mt-0.5 text-[11px] text-adm-muted">Encaissements (+) et décaissements (-) hors ventes. Motif obligatoire.</p>
                     {canManage && (
                       <div className="mt-2 grid grid-cols-2 gap-2">
-                        <select value={cashMv.type} onChange={(e)=>setCashMv(v=>({...v,type:e.target.value as "IN"|"OUT"}))} className="rounded-lg border border-gray-300 px-2 py-2 text-xs">
+                        <select value={cashMv.type} onChange={(e)=>setCashMv(v=>({...v,type:e.target.value as "IN"|"OUT"}))} className="rounded-lg border border-adm-field px-2 py-2 text-xs">
                           <option value="IN">Encaissement</option>
                           <option value="OUT">Décaissement</option>
                         </select>
-                        <input type="number" min={0} value={cashMv.amount} onChange={(e)=>setCashMv(v=>({...v,amount:e.target.value}))} placeholder="Montant" className="rounded-lg border border-gray-300 px-2 py-2 text-xs" />
-                        <input value={cashMv.reason} onChange={(e)=>setCashMv(v=>({...v,reason:e.target.value}))} placeholder="Motif *" className="col-span-2 rounded-lg border border-gray-300 px-2 py-2 text-xs" />
-                        <input value={cashMv.reference} onChange={(e)=>setCashMv(v=>({...v,reference:e.target.value}))} placeholder="Référence (optionnel)" className="rounded-lg border border-gray-300 px-2 py-2 text-xs" />
-                        <button onClick={()=>void submitCashMovement()} disabled={cashMvSaving} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{cashMvSaving?"...":"Ajouter"}</button>
+                        <input type="number" min={0} value={cashMv.amount} onChange={(e)=>setCashMv(v=>({...v,amount:e.target.value}))} placeholder="Montant" className="rounded-lg border border-adm-field px-2 py-2 text-xs" />
+                        <input value={cashMv.reason} onChange={(e)=>setCashMv(v=>({...v,reason:e.target.value}))} placeholder="Motif *" className="col-span-2 rounded-lg border border-adm-field px-2 py-2 text-xs" />
+                        <input value={cashMv.reference} onChange={(e)=>setCashMv(v=>({...v,reference:e.target.value}))} placeholder="Référence (optionnel)" className="rounded-lg border border-adm-field px-2 py-2 text-xs" />
+                        <button onClick={()=>void submitCashMovement()} disabled={cashMvSaving} className="rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{cashMvSaving?"...":"Ajouter"}</button>
                       </div>
                     )}
                     <div className="mt-2 max-h-40 overflow-y-auto">
                       {(report?.cashMovements ?? []).length === 0 ? (
-                        <p className="text-[11px] text-gray-500">Aucun mouvement.</p>
+                        <p className="text-[11px] text-adm-muted">Aucun mouvement.</p>
                       ) : (
                         <table className="w-full text-[11px]">
-                          <tbody className="divide-y divide-gray-100">
+                          <tbody className="divide-y divide-adm-line">
                             {(report?.cashMovements ?? []).map((m)=>(
                               <tr key={m.id}>
                                 <td className="py-1"><span className={m.type==="IN"?"font-semibold text-green-700":"font-semibold text-red-700"}>{m.type==="IN"?"+":"-"}</span> {formatPrice(m.amount)}</td>
-                                <td className="py-1 text-gray-700">{m.reason}{m.reference ? " ("+m.reference+")" : ""}</td>
-                                <td className="py-1 text-right text-gray-400">{m.author??""}</td>
+                                <td className="py-1 text-adm-ink/85">{m.reason}{m.reference ? " ("+m.reference+")" : ""}</td>
+                                <td className="py-1 text-right text-adm-muted/70">{m.author??""}</td>
                                 {isAdmin && mySession.status==="OPEN" && (
                                   <td className="py-1 text-right whitespace-nowrap">
-                                    <button onClick={()=>setCashMvEdit({id:m.id,type:m.type as "IN"|"OUT",amount:String(m.amount),reason:m.reason,reference:m.reference??""})} className="mr-1 text-gray-500 hover:text-gray-800">Mod.</button>
+                                    <button onClick={()=>setCashMvEdit({id:m.id,type:m.type as "IN"|"OUT",amount:String(m.amount),reason:m.reason,reference:m.reference??""})} className="mr-1 text-adm-muted hover:text-adm-ink">Mod.</button>
                                     <button onClick={()=>void deleteCashMovement(m.id)} className="text-red-500 hover:text-red-700">Suppr.</button>
                                   </td>
                                 )}
@@ -719,11 +719,11 @@ export default function CaissePage() {
                       <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2">
                         <p className="text-[11px] font-semibold text-amber-900">Modifier le mouvement (admin)</p>
                         <div className="mt-1 grid grid-cols-2 gap-1.5">
-                          <select value={cashMvEdit.type} onChange={(e)=>setCashMvEdit(v=>v?{...v,type:e.target.value as "IN"|"OUT"}:v)} className="rounded border border-gray-300 px-2 py-1 text-[11px]"><option value="IN">Encaissement</option><option value="OUT">Décaissement</option></select>
-                          <input type="number" min={0} value={cashMvEdit.amount} onChange={(e)=>setCashMvEdit(v=>v?{...v,amount:e.target.value}:v)} className="rounded border border-gray-300 px-2 py-1 text-[11px]" />
-                          <input value={cashMvEdit.reason} onChange={(e)=>setCashMvEdit(v=>v?{...v,reason:e.target.value}:v)} className="col-span-2 rounded border border-gray-300 px-2 py-1 text-[11px]" />
-                          <input value={cashMvEdit.reference} onChange={(e)=>setCashMvEdit(v=>v?{...v,reference:e.target.value}:v)} className="rounded border border-gray-300 px-2 py-1 text-[11px]" placeholder="Réf." />
-                          <div className="flex gap-1"><button onClick={()=>void saveCashMovementEdit()} disabled={cashMvSaving} className="rounded bg-primary px-2 py-1 text-[11px] font-semibold text-white">OK</button><button onClick={()=>setCashMvEdit(null)} className="rounded border px-2 py-1 text-[11px]">Annuler</button></div>
+                          <select value={cashMvEdit.type} onChange={(e)=>setCashMvEdit(v=>v?{...v,type:e.target.value as "IN"|"OUT"}:v)} className="rounded border border-adm-field px-2 py-1 text-[11px]"><option value="IN">Encaissement</option><option value="OUT">Décaissement</option></select>
+                          <input type="number" min={0} value={cashMvEdit.amount} onChange={(e)=>setCashMvEdit(v=>v?{...v,amount:e.target.value}:v)} className="rounded border border-adm-field px-2 py-1 text-[11px]" />
+                          <input value={cashMvEdit.reason} onChange={(e)=>setCashMvEdit(v=>v?{...v,reason:e.target.value}:v)} className="col-span-2 rounded border border-adm-field px-2 py-1 text-[11px]" />
+                          <input value={cashMvEdit.reference} onChange={(e)=>setCashMvEdit(v=>v?{...v,reference:e.target.value}:v)} className="rounded border border-adm-field px-2 py-1 text-[11px]" placeholder="Réf." />
+                          <div className="flex gap-1"><button onClick={()=>void saveCashMovementEdit()} disabled={cashMvSaving} className="rounded bg-linear-to-r from-adm-accent to-adm-deep px-2 py-1 text-[11px] font-semibold text-white">OK</button><button onClick={()=>setCashMvEdit(null)} className="rounded border px-2 py-1 text-[11px]">Annuler</button></div>
                         </div>
                       </div>
                     )}
@@ -732,7 +732,7 @@ export default function CaissePage() {
 {canManage ? (
                   mySession?.status === "OPEN" ? (
                     <div className="space-y-3">
-                      <label className="block text-xs font-medium text-gray-700 sm:text-sm">
+                      <label className="block text-xs font-medium text-adm-ink/85 sm:text-sm">
                         Espèces comptées
                         <input
                           type="number"
@@ -741,24 +741,24 @@ export default function CaissePage() {
                           onChange={(event) => setCashInput(event.target.value)}
                           placeholder="0"
                           aria-label="Espèces comptées"
-                          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                          className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                         />
                       </label>
-                      <div className="rounded-lg bg-gray-50 p-3">
+                      <div className="rounded-lg bg-adm-head p-3">
                         <div className="flex items-center justify-between text-xs sm:text-sm">
-                          <span className="text-gray-500">Attendu</span>
-                          <span className="font-semibold text-gray-900">
+                          <span className="text-adm-muted">Attendu</span>
+                          <span className="font-semibold text-adm-ink">
                             {sessionExpected === null ? "—" : formatPrice(sessionExpected)}
                           </span>
                         </div>
                         <div className="mt-2 flex items-center justify-between text-xs sm:text-sm">
-                          <span className="text-gray-500">Écart</span>
+                          <span className="text-adm-muted">Écart</span>
                           <span
                             className={`font-semibold ${
                               countedGap === null
-                                ? "text-gray-900"
+                                ? "text-adm-ink"
                                 : countedGap === 0
-                                  ? "text-gray-900"
+                                  ? "text-adm-ink"
                                   : countedGap > 0
                                     ? "text-green-700"
                                     : "text-red-700"
@@ -776,20 +776,20 @@ export default function CaissePage() {
                             ? "Clôturer la caisse"
                             : "Générez d'abord le rapport de clôture"
                         }
-                        className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Fermer la caisse
                       </button>
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <label className="block text-xs font-medium text-gray-700 sm:text-sm">
+                      <label className="block text-xs font-medium text-adm-ink/85 sm:text-sm">
                         Point de vente
                         <select
                           value={openPosId}
                           onChange={(event) => setPosChoice(event.target.value)}
                           aria-label="Point de vente"
-                          className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                          className="mt-1 w-full rounded-lg border border-adm-field bg-white px-3 py-2 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                         >
                           {activePoints.length === 0 && <option value="">Aucun point de vente</option>}
                           {activePoints.map((point) => (
@@ -799,7 +799,7 @@ export default function CaissePage() {
                           ))}
                         </select>
                       </label>
-                      <label className="block text-xs font-medium text-gray-700 sm:text-sm">
+                      <label className="block text-xs font-medium text-adm-ink/85 sm:text-sm">
                         Fond de caisse
                         <input
                           type="number"
@@ -808,20 +808,20 @@ export default function CaissePage() {
                           onChange={(event) => setCashInput(event.target.value)}
                           placeholder="0"
                           aria-label="Fond de caisse"
-                          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                          className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                         />
                       </label>
                       <button
                         onClick={() => void submitCash("open")}
                         disabled={cashSaving || !openPosId}
-                        className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Ouvrir la caisse
                       </button>
                     </div>
                   )
                 ) : (
-                  <p className="flex items-start gap-2 text-xs text-gray-500">
+                  <p className="flex items-start gap-2 text-xs text-adm-muted">
                     <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     Ouverture et fermeture réservées aux gestionnaires de caisse.
                   </p>
@@ -833,12 +833,12 @@ export default function CaissePage() {
       )}
 
       {tab === "journal" && (
-        <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+        <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
           <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-xs font-semibold text-gray-900 sm:text-sm">
+            <h2 className="text-xs font-semibold text-adm-ink sm:text-sm">
               Sessions de caisse
               {sessions !== null && (
-                <span className="ml-2 font-normal text-gray-500">
+                <span className="ml-2 font-normal text-adm-muted">
                   {filteredSessions.length} / {sessions.length}
                 </span>
               )}
@@ -848,7 +848,7 @@ export default function CaissePage() {
                 value={journalPos}
                 onChange={(event) => setJournalPos(event.target.value)}
                 aria-label="Filtrer par point de vente"
-                className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm"
+                className="min-h-9 rounded-lg border border-adm-field bg-white px-3 py-1.5 text-xs sm:text-sm"
               >
                 <option value="">Tous les points de vente</option>
                 {points.map((point) => (
@@ -861,21 +861,21 @@ export default function CaissePage() {
                 value={journalStatus}
                 onChange={(event) => setJournalStatus(event.target.value)}
                 aria-label="Filtrer par statut"
-                className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm"
+                className="min-h-9 rounded-lg border border-adm-field bg-white px-3 py-1.5 text-xs sm:text-sm"
               >
                 <option value="all">Tous les statuts</option>
                 <option value="OPEN">Ouvertes</option>
                 <option value="CLOSED">Fermées</option>
               </select>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-adm-muted/70" />
                 <input
                   type="search"
                   value={journalQuery}
                   onChange={(event) => setJournalQuery(event.target.value)}
                   placeholder="Rechercher…"
                   aria-label="Rechercher dans le journal"
-                  className="min-h-9 w-full rounded-lg border border-gray-300 py-1.5 pl-8 pr-3 text-xs sm:text-sm sm:w-56"
+                  className="min-h-9 w-full rounded-lg border border-adm-field py-1.5 pl-8 pr-3 text-xs sm:text-sm sm:w-56"
                 />
               </div>
             </div>
@@ -888,80 +888,80 @@ export default function CaissePage() {
           )}
 
           {journalLoading && sessions === null ? (
-            <p className="py-6 text-center text-sm text-gray-500">Chargement…</p>
+            <p className="py-6 text-center text-sm text-adm-muted">Chargement…</p>
           ) : !journalError && filteredSessions.length === 0 ? (
-            <p className="py-6 text-center text-sm text-gray-500">Aucune session de caisse.</p>
+            <p className="py-6 text-center text-sm text-adm-muted">Aucune session de caisse.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px]">
-                <thead className="border-b border-gray-200 bg-gray-50/80">
+                <thead className="border-b border-adm-line bg-adm-head">
                   <tr>
-                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Ouverture
                     </th>
-                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Fermeture
                     </th>
-                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Point de vente
                     </th>
-                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Caissier
                     </th>
-                    <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Fond
                     </th>
-                    <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Clôture
                     </th>
-                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Statut
                     </th>
-                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-3 sm:py-3">
+                    <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wider text-adm-muted sm:px-3 sm:py-3">
                       Rapport
                     </th>
                     <th className="px-2 py-2" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-adm-line">
                   {filteredSessions.map((item) => (
                     <Fragment key={item.id}>
                       <tr
                         onClick={() => void toggleRow(item.id)}
-                        className={`cursor-pointer hover:bg-gray-50 ${
-                          expandedId === item.id ? "bg-gray-50" : ""
+                        className={`cursor-pointer hover:bg-adm-head ${
+                          expandedId === item.id ? "bg-adm-head" : ""
                         }`}
                       >
-                        <td className="px-2 py-2 text-xs text-gray-700 sm:px-3 sm:py-3 sm:text-sm">
+                        <td className="px-2 py-2 text-xs text-adm-ink/85 sm:px-3 sm:py-3 sm:text-sm">
                           {fmtDateTime(item.openedAt)}
                         </td>
-                        <td className="px-2 py-2 text-xs text-gray-700 sm:px-3 sm:py-3 sm:text-sm">
+                        <td className="px-2 py-2 text-xs text-adm-ink/85 sm:px-3 sm:py-3 sm:text-sm">
                           {item.closedAt ? fmtDateTime(item.closedAt) : "—"}
                         </td>
-                        <td className="px-2 py-2 text-xs font-medium text-gray-800 sm:px-3 sm:py-3 sm:text-sm">
+                        <td className="px-2 py-2 text-xs font-medium text-adm-ink sm:px-3 sm:py-3 sm:text-sm">
                           <span className="break-words">
                             {item.pointOfSale?.name ?? "—"}
-                            <span className="ml-1 text-gray-400">({item.pointOfSale?.code})</span>
+                            <span className="ml-1 text-adm-muted/70">({item.pointOfSale?.code})</span>
                           </span>
                         </td>
-                        <td className="px-2 py-2 text-xs text-gray-700 sm:px-3 sm:py-3 sm:text-sm">
+                        <td className="px-2 py-2 text-xs text-adm-ink/85 sm:px-3 sm:py-3 sm:text-sm">
                           <span className="break-words">
                             {item.openedBy?.name || item.openedBy?.email || "—"}
                           </span>
                         </td>
-                        <td className="px-2 py-2 text-right text-xs font-semibold text-gray-900 sm:px-3 sm:py-3 sm:text-sm">
+                        <td className="px-2 py-2 text-right text-xs font-semibold text-adm-ink sm:px-3 sm:py-3 sm:text-sm">
                           {formatPrice(item.openingBalance)}
                         </td>
-                        <td className="px-2 py-2 text-right text-xs font-semibold text-gray-900 sm:px-3 sm:py-3 sm:text-sm">
+                        <td className="px-2 py-2 text-right text-xs font-semibold text-adm-ink sm:px-3 sm:py-3 sm:text-sm">
                           {item.closingBalance === null ? "—" : formatPrice(item.closingBalance)}
                         </td>
                         <td className="px-2 py-2 sm:px-3 sm:py-3">{statusBadge(item.status)}</td>
-                        <td className="px-2 py-2 text-xs text-gray-600 sm:px-3 sm:py-3 sm:text-sm">
+                        <td className="px-2 py-2 text-xs text-adm-muted sm:px-3 sm:py-3 sm:text-sm">
                           {item.reportReference ?? "—"}
                         </td>
                         <td className="px-2 py-2 text-right sm:px-3 sm:py-3">
                           <ChevronDown
-                            className={`h-4 w-4 text-gray-400 transition-transform ${
+                            className={`h-4 w-4 text-adm-muted/70 transition-transform ${
                               expandedId === item.id ? "rotate-180" : ""
                             }`}
                           />
@@ -969,69 +969,69 @@ export default function CaissePage() {
                       </tr>
                       {expandedId === item.id && (
                         <tr>
-                          <td colSpan={9} className="bg-gray-50/60 px-2 py-3 sm:px-3 sm:py-4">
+                          <td colSpan={9} className="bg-adm-head px-2 py-3 sm:px-3 sm:py-4">
                             {rowReportLoading ? (
-                              <p className="py-3 text-center text-xs text-gray-500 sm:text-sm">
+                              <p className="py-3 text-center text-xs text-adm-muted sm:text-sm">
                                 Chargement du détail…
                               </p>
                             ) : rowReport ? (
                               <div className="space-y-3">
                                                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <p className="text-[11px] text-gray-500">
+                                  <p className="text-[11px] text-adm-muted">
                                     {rowReport.session.reportReference
                                       ? `Réf. ${rowReport.session.reportReference}`
                                       : "Rapport non généré"}
                                   </p>
                                   <div className="flex gap-1.5">
-                                    <button onClick={() => exportClotureCaissePDF(rowReport)} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50"><Printer className="h-3.5 w-3.5" /> PDF</button>
-                                    <button onClick={() => exportClotureCaisseExcel(rowReport)} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50"><Download className="h-3.5 w-3.5" /> Excel</button>
+                                    <button onClick={() => exportClotureCaissePDF(rowReport)} className="inline-flex items-center gap-1 rounded-lg border border-adm-line bg-white px-2.5 py-1.5 text-[11px] font-medium text-adm-ink/85 hover:bg-adm-head"><Printer className="h-3.5 w-3.5" /> PDF</button>
+                                    <button onClick={() => exportClotureCaisseExcel(rowReport)} className="inline-flex items-center gap-1 rounded-lg border border-adm-line bg-white px-2.5 py-1.5 text-[11px] font-medium text-adm-ink/85 hover:bg-adm-head"><Download className="h-3.5 w-3.5" /> Excel</button>
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4 lg:grid-cols-7 sm:text-sm">
-                                  <div className="rounded-lg border border-gray-200 bg-white p-2"><p className="text-gray-500">Fond</p><p className="mt-0.5 font-semibold text-gray-900">{formatPrice(rowReport.reconciliation.openingBalance)}</p></div>
-                                  <div className="rounded-lg border border-gray-200 bg-white p-2"><p className="text-gray-500">Ventes</p><p className="mt-0.5 font-semibold text-gray-900">{formatPrice(rowReport.reconciliation.revenue)}</p></div>
-                                  <div className="rounded-lg border border-gray-200 bg-white p-2"><p className="text-gray-500">+ Encaissements</p><p className="mt-0.5 font-semibold text-green-700">{formatPrice(rowReport.reconciliation.cashIn ?? 0)}</p></div>
-                                  <div className="rounded-lg border border-gray-200 bg-white p-2"><p className="text-gray-500">- Décaissements</p><p className="mt-0.5 font-semibold text-red-700">{formatPrice(rowReport.reconciliation.cashOut ?? 0)}</p></div>
-                                  <div className="rounded-lg border border-gray-200 bg-white p-2"><p className="text-gray-500">Attendu</p><p className="mt-0.5 font-semibold text-gray-900">{formatPrice(rowReport.reconciliation.expected)}</p></div>
-                                  <div className="rounded-lg border border-gray-200 bg-white p-2"><p className="text-gray-500">Compté</p><p className="mt-0.5 font-semibold text-gray-900">{rowReport.reconciliation.closingBalance === null ? "-" : formatPrice(rowReport.reconciliation.closingBalance)}</p></div>
-                                  <div className="rounded-lg border border-gray-200 bg-white p-2"><p className="text-gray-500">Écart</p><p className={`mt-0.5 font-semibold ${rowReport.reconciliation.gap === null ? "text-gray-900" : rowReport.reconciliation.gap === 0 ? "text-gray-900" : rowReport.reconciliation.gap > 0 ? "text-green-700" : "text-red-700"}`}>{rowReport.reconciliation.gap === null ? "-" : formatPrice(rowReport.reconciliation.gap)}</p></div>
+                                  <div className="rounded-lg border border-adm-line bg-white p-2"><p className="text-adm-muted">Fond</p><p className="mt-0.5 font-semibold text-adm-ink">{formatPrice(rowReport.reconciliation.openingBalance)}</p></div>
+                                  <div className="rounded-lg border border-adm-line bg-white p-2"><p className="text-adm-muted">Ventes</p><p className="mt-0.5 font-semibold text-adm-ink">{formatPrice(rowReport.reconciliation.revenue)}</p></div>
+                                  <div className="rounded-lg border border-adm-line bg-white p-2"><p className="text-adm-muted">+ Encaissements</p><p className="mt-0.5 font-semibold text-green-700">{formatPrice(rowReport.reconciliation.cashIn ?? 0)}</p></div>
+                                  <div className="rounded-lg border border-adm-line bg-white p-2"><p className="text-adm-muted">- Décaissements</p><p className="mt-0.5 font-semibold text-red-700">{formatPrice(rowReport.reconciliation.cashOut ?? 0)}</p></div>
+                                  <div className="rounded-lg border border-adm-line bg-white p-2"><p className="text-adm-muted">Attendu</p><p className="mt-0.5 font-semibold text-adm-ink">{formatPrice(rowReport.reconciliation.expected)}</p></div>
+                                  <div className="rounded-lg border border-adm-line bg-white p-2"><p className="text-adm-muted">Compté</p><p className="mt-0.5 font-semibold text-adm-ink">{rowReport.reconciliation.closingBalance === null ? "-" : formatPrice(rowReport.reconciliation.closingBalance)}</p></div>
+                                  <div className="rounded-lg border border-adm-line bg-white p-2"><p className="text-adm-muted">Écart</p><p className={`mt-0.5 font-semibold ${rowReport.reconciliation.gap === null ? "text-adm-ink" : rowReport.reconciliation.gap === 0 ? "text-adm-ink" : rowReport.reconciliation.gap > 0 ? "text-green-700" : "text-red-700"}`}>{rowReport.reconciliation.gap === null ? "-" : formatPrice(rowReport.reconciliation.gap)}</p></div>
                                 </div>
 
                                                                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                                  <div className="rounded-lg border border-gray-200 bg-white p-3">
-                                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                  <div className="rounded-lg border border-adm-line bg-white p-3">
+                                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">
                                       Encaissements ventes ({rowReport.totals.orders} commande{rowReport.totals.orders > 1 ? "s" : ""})
                                     </p>
                                     <table className="w-full">
-                                      <tbody className="divide-y divide-gray-100">
+                                      <tbody className="divide-y divide-adm-line">
                                         {rowReport.paymentBreakdown.map((item) => (
                                           <tr key={item.method}>
-                                            <td className="py-1.5 text-xs text-gray-700 sm:text-sm">{paymentLabels[item.method] ?? item.method}</td>
-                                            <td className="py-1.5 text-right text-xs text-gray-500 sm:text-sm">{item.count} tx</td>
-                                            <td className="py-1.5 text-right text-xs font-semibold text-gray-900 sm:text-sm">{formatPrice(item.amount)}</td>
+                                            <td className="py-1.5 text-xs text-adm-ink/85 sm:text-sm">{paymentLabels[item.method] ?? item.method}</td>
+                                            <td className="py-1.5 text-right text-xs text-adm-muted sm:text-sm">{item.count} tx</td>
+                                            <td className="py-1.5 text-right text-xs font-semibold text-adm-ink sm:text-sm">{formatPrice(item.amount)}</td>
                                           </tr>
                                         ))}
                                         {rowReport.paymentBreakdown.length === 0 && (
-                                          <tr><td colSpan={3} className="py-2 text-xs text-gray-500 sm:text-sm">Aucune vente sur cette session.</td></tr>
+                                          <tr><td colSpan={3} className="py-2 text-xs text-adm-muted sm:text-sm">Aucune vente sur cette session.</td></tr>
                                         )}
                                       </tbody>
                                     </table>
                                   </div>
 
-                                  <div className="rounded-lg border border-gray-200 bg-white p-3">
-                                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Produits vendus</p>
+                                  <div className="rounded-lg border border-adm-line bg-white p-3">
+                                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">Produits vendus</p>
                                     <div className="max-h-48 overflow-y-auto">
                                       <table className="w-full">
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-adm-line">
                                           {rowReport.soldByProduct.map((item) => (
                                             <tr key={item.variantId}>
-                                              <td className="py-1.5 text-xs text-gray-700 sm:text-sm">{item.productName}{item.format && (<span className="ml-1 text-gray-400">{item.format}</span>)}</td>
-                                              <td className="py-1.5 text-right text-xs text-gray-500 sm:text-sm">×{item.quantity}</td>
-                                              <td className="py-1.5 text-right text-xs font-semibold text-gray-900 sm:text-sm">{formatPrice(item.amount)}</td>
+                                              <td className="py-1.5 text-xs text-adm-ink/85 sm:text-sm">{item.productName}{item.format && (<span className="ml-1 text-adm-muted/70">{item.format}</span>)}</td>
+                                              <td className="py-1.5 text-right text-xs text-adm-muted sm:text-sm">×{item.quantity}</td>
+                                              <td className="py-1.5 text-right text-xs font-semibold text-adm-ink sm:text-sm">{formatPrice(item.amount)}</td>
                                             </tr>
                                           ))}
                                           {rowReport.soldByProduct.length === 0 && (
-                                            <tr><td colSpan={3} className="py-2 text-xs text-gray-500 sm:text-sm">Aucun produit vendu.</td></tr>
+                                            <tr><td colSpan={3} className="py-2 text-xs text-adm-muted sm:text-sm">Aucun produit vendu.</td></tr>
                                           )}
                                         </tbody>
                                       </table>
@@ -1039,20 +1039,20 @@ export default function CaissePage() {
                                   </div>
                                 </div>
 
-                                <div className="rounded-lg border border-gray-200 bg-white p-3">
-                                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Mouvements manuels de caisse ({(rowReport.cashMovements ?? []).length})</p>
+                                <div className="rounded-lg border border-adm-line bg-white p-3">
+                                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">Mouvements manuels de caisse ({(rowReport.cashMovements ?? []).length})</p>
                                   {(rowReport.cashMovements ?? []).length === 0 ? (
-                                    <p className="text-xs text-gray-500 sm:text-sm">Aucun mouvement manuel.</p>
+                                    <p className="text-xs text-adm-muted sm:text-sm">Aucun mouvement manuel.</p>
                                   ) : (
                                     <div className="max-h-48 overflow-y-auto">
                                       <table className="w-full">
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-adm-line">
                                           {(rowReport.cashMovements ?? []).map((m) => (
                                             <tr key={m.id}>
                                               <td className="py-1.5 text-xs sm:text-sm"><span className={m.type==="IN" ? "font-semibold text-green-700" : "font-semibold text-red-700"}>{m.type==="IN" ? "Encaissement" : "Décaissement"}</span></td>
-                                              <td className="py-1.5 text-xs text-gray-700 sm:text-sm">{m.reason}{m.reference ? " ("+m.reference+")" : ""}</td>
-                                              <td className="py-1.5 text-right text-xs text-gray-500 sm:text-sm">{m.author ?? ""}</td>
-                                              <td className="py-1.5 text-right text-xs font-semibold text-gray-900 sm:text-sm">{formatPrice(m.amount)}</td>
+                                              <td className="py-1.5 text-xs text-adm-ink/85 sm:text-sm">{m.reason}{m.reference ? " ("+m.reference+")" : ""}</td>
+                                              <td className="py-1.5 text-right text-xs text-adm-muted sm:text-sm">{m.author ?? ""}</td>
+                                              <td className="py-1.5 text-right text-xs font-semibold text-adm-ink sm:text-sm">{formatPrice(m.amount)}</td>
                                             </tr>
                                           ))}
                                         </tbody>
@@ -1061,54 +1061,54 @@ export default function CaissePage() {
                                   )}
                                 </div>
 
-                                <div className="rounded-lg border border-gray-200 bg-white p-3">
-                                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                <div className="rounded-lg border border-adm-line bg-white p-3">
+                                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-adm-muted">
                                     Détail des ventes
                                   </p>
                                   <div className="max-h-64 overflow-y-auto">
                                     <table className="w-full">
                                       <thead>
-                                        <tr className="border-b border-gray-100">
-                                          <th className="py-1.5 text-left text-xs font-medium text-gray-500">
+                                        <tr className="border-b border-adm-line">
+                                          <th className="py-1.5 text-left text-xs font-medium text-adm-muted">
                                             N°
                                           </th>
-                                          <th className="py-1.5 text-left text-xs font-medium text-gray-500">
+                                          <th className="py-1.5 text-left text-xs font-medium text-adm-muted">
                                             Heure
                                           </th>
-                                          <th className="py-1.5 text-left text-xs font-medium text-gray-500">
+                                          <th className="py-1.5 text-left text-xs font-medium text-adm-muted">
                                             Client
                                           </th>
-                                          <th className="py-1.5 text-left text-xs font-medium text-gray-500">
+                                          <th className="py-1.5 text-left text-xs font-medium text-adm-muted">
                                             Mode
                                           </th>
-                                          <th className="py-1.5 text-left text-xs font-medium text-gray-500">
+                                          <th className="py-1.5 text-left text-xs font-medium text-adm-muted">
                                             Paiement
                                           </th>
-                                          <th className="py-1.5 text-right text-xs font-medium text-gray-500">
+                                          <th className="py-1.5 text-right text-xs font-medium text-adm-muted">
                                             Total
                                           </th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-gray-100">
+                                      <tbody className="divide-y divide-adm-line">
                                         {rowReport.orders.map((order) => (
                                           <tr key={order.id}>
-                                            <td className="py-1.5 text-xs text-gray-700 sm:text-sm">
+                                            <td className="py-1.5 text-xs text-adm-ink/85 sm:text-sm">
                                               {order.orderNumber}
                                             </td>
-                                            <td className="py-1.5 text-xs text-gray-500 sm:text-sm">
+                                            <td className="py-1.5 text-xs text-adm-muted sm:text-sm">
                                               {fmtDateTime(order.createdAt)}
                                             </td>
-                                            <td className="max-w-[140px] truncate py-1.5 text-xs text-gray-700 sm:text-sm">
+                                            <td className="max-w-[140px] truncate py-1.5 text-xs text-adm-ink/85 sm:text-sm">
                                               {order.customerName || "—"}
                                             </td>
-                                            <td className="py-1.5 text-xs text-gray-700 sm:text-sm">
+                                            <td className="py-1.5 text-xs text-adm-ink/85 sm:text-sm">
                                               {order.paymentMethodLabel}
                                             </td>
-                                            <td className="py-1.5 text-xs text-gray-700 sm:text-sm">
+                                            <td className="py-1.5 text-xs text-adm-ink/85 sm:text-sm">
                                               {PAYMENT_STATUS_LBL[order.paymentStatus] ??
                                                 order.paymentStatus}
                                             </td>
-                                            <td className="py-1.5 text-right text-xs font-semibold text-gray-900 sm:text-sm">
+                                            <td className="py-1.5 text-right text-xs font-semibold text-adm-ink sm:text-sm">
                                               {formatPrice(order.total)}
                                             </td>
                                           </tr>
@@ -1117,7 +1117,7 @@ export default function CaissePage() {
                                           <tr>
                                             <td
                                               colSpan={6}
-                                              className="py-2 text-xs text-gray-500 sm:text-sm"
+                                              className="py-2 text-xs text-adm-muted sm:text-sm"
                                             >
                                               Aucune vente sur cette session.
                                             </td>
@@ -1128,13 +1128,13 @@ export default function CaissePage() {
                                   </div>
                                 </div>
 
-                                <p className="text-right text-xs text-gray-400">
+                                <p className="text-right text-xs text-adm-muted/70">
                                   {rowReport.totals.items} article(s) · {rowReport.totals.products}{" "}
                                   produit(s) · {rowReport.totals.movements} mouvement(s)
                                 </p>
                               </div>
                             ) : (
-                              <p className="py-3 text-center text-xs text-gray-500 sm:text-sm">
+                              <p className="py-3 text-center text-xs text-adm-muted sm:text-sm">
                                 Détail indisponible.
                               </p>
                             )}

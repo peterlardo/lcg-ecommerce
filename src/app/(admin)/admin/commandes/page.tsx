@@ -481,38 +481,38 @@ export default function CommandesPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Commandes</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Commandes</h1>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
             <input
               type="text"
               placeholder="Nom du client..."
               value={searchName}
               onChange={(e) => handleSearchName(e.target.value)}
-              className="w-full sm:w-56 pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full sm:w-56 pl-9 pr-4 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
             <input
               type="text"
               placeholder="Code commande..."
               value={searchCode}
               onChange={(e) => handleSearchCode(e.target.value)}
-              className="w-full sm:w-56 pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full sm:w-56 pl-9 pr-4 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <Link
             href="/admin/archives"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-adm-ink/85 bg-white border border-adm-field hover:bg-adm-head rounded-lg transition-colors"
           >
             <Archive className="h-4 w-4" />
             Archives
           </Link>
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:opacity-90 rounded-lg transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-linear-to-r from-adm-accent to-adm-deep hover:opacity-90 rounded-lg transition-colors"
           >
             <Plus className="h-4 w-4" />
             Nouvelle commande
@@ -521,12 +521,12 @@ export default function CommandesPage() {
       </div>
 
       {dayFilter && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 sm:px-4">
-          <p className="text-sm font-semibold text-primary">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-tile border border-primary/30 bg-primary/5 px-3 py-2 sm:px-4">
+          <p className="text-sm font-semibold text-adm-accent">
             Commandes du {new Date(`${dayFilter}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} : {activeOrders.length}
-            <span className="font-normal text-gray-600"> · {activeOrders.filter((o) => o.paymentStatus === "PAID").length} payée{activeOrders.filter((o) => o.paymentStatus === "PAID").length > 1 ? "s" : ""}</span>
+            <span className="font-normal text-adm-muted"> · {activeOrders.filter((o) => o.paymentStatus === "PAID").length} payée{activeOrders.filter((o) => o.paymentStatus === "PAID").length > 1 ? "s" : ""}</span>
           </p>
-          <button type="button" onClick={() => { setDayFilter(""); setPage(1); window.history.replaceState(null, "", "/admin/commandes") }} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+          <button type="button" onClick={() => { setDayFilter(""); setPage(1); window.history.replaceState(null, "", "/admin/commandes") }} className="min-h-11 rounded-lg border border-adm-field bg-white px-4 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">
             Toutes les dates
           </button>
         </div>
@@ -542,8 +542,8 @@ export default function CommandesPage() {
             onClick={() => handleTab(tab)}
             className={`px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap transition-colors ${
               activeTab === tab
-                ? "bg-primary text-white"
-                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                ? "bg-linear-to-r from-adm-accent to-adm-deep text-white"
+                : "bg-white text-adm-muted border border-adm-line hover:bg-adm-head"
             }`}
           >
             {tab}
@@ -558,32 +558,32 @@ export default function CommandesPage() {
 
       <div className="space-y-4">
         {loading && (
-          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-8 text-center">
-            <p className="text-sm text-gray-500">Chargement des commandes...</p>
+          <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-8 text-center">
+            <p className="text-sm text-adm-muted">Chargement des commandes...</p>
           </div>
         )}
         {!loading && paged.map((order) => (
           <div
             key={order.id}
             // commande prévue un autre jour qu'aujourd'hui : fond bleu clair (demande du 2026-10-24)
-            className={`rounded-xl border overflow-hidden ${
-              isPlannedOtherDay(order, today) ? "bg-blue-50 border-blue-200" : "bg-white border-gray-200"
+            className={`rounded-tile border overflow-hidden ${
+              isPlannedOtherDay(order, today) ? "bg-blue-50 border-blue-200" : "bg-white border-adm-line"
             }`}
           >
             <button
               onClick={() => setExpanded(expanded === order.id ? null : order.id)}
-              className="w-full text-left p-3 sm:p-4 hover:bg-gray-50/50 transition-colors"
+              className="w-full text-left p-3 sm:p-4 hover:bg-adm-head transition-colors"
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <ShoppingCart className="h-4 w-4 text-gray-400" />
-                    <span className="text-sm font-mono font-medium text-gray-900">
+                    <ShoppingCart className="h-4 w-4 text-adm-muted/70" />
+                    <span className="text-sm font-mono font-medium text-adm-ink">
                       {order.orderNumber}
                     </span>
                     <span
                       className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                        sourceLabels[order.source]?.className || "bg-gray-100 text-gray-600"
+                        sourceLabels[order.source]?.className || "bg-adm-head text-adm-muted"
                       }`}
                     >
                       {sourceLabels[order.source]?.label || order.source || "En ligne"}
@@ -591,7 +591,7 @@ export default function CommandesPage() {
                     {order.paymentStatus && (
                       <span
                         className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                          paymentStatusConfig[order.paymentStatus]?.className || "bg-gray-100 text-gray-600"
+                          paymentStatusConfig[order.paymentStatus]?.className || "bg-adm-head text-adm-muted"
                         }`}
                       >
                         {paymentStatusConfig[order.paymentStatus]?.label || order.paymentStatus}
@@ -600,7 +600,7 @@ export default function CommandesPage() {
                     {order.status && (
                       <span
                         className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                          getStatusColor(order.status) || "bg-gray-100 text-gray-600"
+                          getStatusColor(order.status) || "bg-adm-head text-adm-muted"
                         }`}
                       >
                         {orderStatusLabel(order)}
@@ -615,7 +615,7 @@ export default function CommandesPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="break-words text-xs sm:text-sm font-medium text-gray-700">{order.customerName}</p>
+                    <p className="break-words text-xs sm:text-sm font-medium text-adm-ink/85">{order.customerName}</p>
                     {order.client?.isPartner && (
                       <span
                         title="Client partenaire lié à cette commande"
@@ -630,9 +630,9 @@ export default function CommandesPage() {
                     const cashier = order.cashierName ?? (order.source === "CAISSE" ? order.userName ?? null : null)
                     if (!order.userName && !cashier) return null
                     return (
-                      <p className="break-words text-xs text-gray-500">
-                        {order.userName && order.userName !== cashier ? <>Créée par <span className="font-semibold text-gray-700">{order.userName}</span></> : null}
-                        {cashier ? <>{order.userName && order.userName !== cashier ? " · " : ""}{order.paymentStatus === "PAID" ? "encaissée par" : "transmise à"} <span className="font-semibold text-gray-700">{cashier}</span></> : null}
+                      <p className="break-words text-xs text-adm-muted">
+                        {order.userName && order.userName !== cashier ? <>Créée par <span className="font-semibold text-adm-ink/85">{order.userName}</span></> : null}
+                        {cashier ? <>{order.userName && order.userName !== cashier ? " · " : ""}{order.paymentStatus === "PAID" ? "encaissée par" : "transmise à"} <span className="font-semibold text-adm-ink/85">{cashier}</span></> : null}
                       </p>
                     )
                   })()}
@@ -646,7 +646,7 @@ export default function CommandesPage() {
                         if (order.paymentStatus === "PAID") e.preventDefault()
                       }}
                       aria-disabled={order.paymentStatus === "PAID"}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border rounded-lg transition-colors ${order.paymentStatus === "PAID" ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed" : "text-primary-700 bg-primary-50 hover:bg-primary-100 border-primary-200"}`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border rounded-lg transition-colors ${order.paymentStatus === "PAID" ? "bg-adm-head text-adm-muted/70 border-adm-line cursor-not-allowed" : "text-adm-accent bg-adm-soft hover:bg-adm-soft border-adm-accent/30"}`}
                     >
                       <Receipt className="h-3.5 w-3.5" />
                       {order.paymentStatus === "PAID" ? "Ticket de caisse" : "Établir le ticket de caisse"}
@@ -663,7 +663,7 @@ export default function CommandesPage() {
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                         isSentToCashier(order)
                           ? "border border-green-200 bg-green-50 text-green-700 hover:bg-green-100"
-                          : "text-white bg-primary hover:opacity-90"
+                          : "text-white bg-linear-to-r from-adm-accent to-adm-deep hover:opacity-90"
                       }`}
                     >
                       {isSentToCashier(order) ? <CheckCircle2 className="h-3.5 w-3.5" /> : <BellRing className="h-3.5 w-3.5" />}
@@ -671,13 +671,13 @@ export default function CommandesPage() {
                     </button>
                   )}
                   <div className="hidden sm:block text-right">
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-sm font-semibold text-adm-ink">
                       {formatPrice(order.total)}
                     </p>
-                    <p className="text-xs text-gray-500">{formatDate(order.createdAt)}</p>
+                    <p className="text-xs text-adm-muted">{formatDate(order.createdAt)}</p>
                   </div>
                   <ChevronDown
-                    className={`h-5 w-5 text-gray-400 transition-transform ${
+                    className={`h-5 w-5 text-adm-muted/70 transition-transform ${
                       expanded === order.id ? "rotate-180" : ""
                     }`}
                   />
@@ -687,13 +687,13 @@ export default function CommandesPage() {
 
             {canSendPlanned(order) && (
               <div className="flex flex-col gap-2 border-t border-blue-200 px-3 py-2.5 sm:flex-row sm:items-center sm:px-4">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-primary-800 sm:shrink-0">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-adm-deep sm:shrink-0">
                   <BellRing className="h-4 w-4" />
                   {order.cashierName ? <>Transmise à {order.cashierName}</> : "Envoyer à la caisse"}
                 </p>
                 <select
                   aria-label={`Caissière pour la commande ${order.orderNumber}`}
-                  className="min-h-11 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 sm:text-sm"
+                  className="min-h-11 flex-1 rounded-lg border border-adm-field bg-white px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent sm:text-sm"
                   value={sendCashier[order.id] ?? ""}
                   disabled={sending === order.id}
                   onChange={(e) => setSendCashier((prev) => ({ ...prev, [order.id]: e.target.value }))}
@@ -709,7 +709,7 @@ export default function CommandesPage() {
                   type="button"
                   disabled={sending === order.id || !sendCashier[order.id] || sendCashier[order.id] === order.cashierId}
                   onClick={() => handleSendToCashier(order.id)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
                 >
                   <BellRing className="h-4 w-4" />
                   {sending === order.id ? "Envoi…" : order.cashierId ? "Changer de caissière" : "Envoyer à la caisse"}
@@ -719,84 +719,84 @@ export default function CommandesPage() {
             )}
 
             {expanded === order.id && (
-              <div className="border-t border-gray-100 bg-gray-50/50 p-3 sm:p-4">
+              <div className="border-t border-adm-line bg-adm-head p-3 sm:p-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                    <h4 className="text-xs font-semibold text-adm-muted uppercase tracking-wider mb-2">
                       Articles
                     </h4>
                     <div className="space-y-2">
                       {order.items.map((item, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between text-sm bg-white p-2 rounded-lg border border-gray-100 gap-2"
+                          className="flex items-center justify-between text-sm bg-white p-2 rounded-lg border border-adm-line gap-2"
                         >
-                          <span className="min-w-0 break-words text-gray-700">
+                          <span className="min-w-0 break-words text-adm-ink/85">
                             {item.name}
                             {item.format ? ` — ${item.format}` : ""}
                           </span>
-                          <span className="text-gray-500">x{item.quantity}</span>
-                          <span className="font-medium text-gray-900">
+                          <span className="text-adm-muted">x{item.quantity}</span>
+                          <span className="font-medium text-adm-ink">
                             {formatPrice(item.total)}
                           </span>
                         </div>
                       ))}
-                      <div className="flex items-center justify-between text-sm font-semibold pt-2 border-t border-gray-200">
-                        <span className="text-gray-900">Total</span>
-                        <span className="text-gray-900">
+                      <div className="flex items-center justify-between text-sm font-semibold pt-2 border-t border-adm-line">
+                        <span className="text-adm-ink">Total</span>
+                        <span className="text-adm-ink">
                           {formatPrice(order.total)}
                         </span>
                       </div>
                     </div>
                   </div>
                   <div>
-                    <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                    <h4 className="text-xs font-semibold text-adm-muted uppercase tracking-wider mb-2">
                       Informations de livraison
                     </h4>
-                    <div className="space-y-2 text-sm bg-white p-2.5 sm:p-3 rounded-lg border border-gray-100">
-                      <p className="break-words text-gray-700">
-                        <span className="font-medium text-gray-500">Adresse: </span>
+                    <div className="space-y-2 text-sm bg-white p-2.5 sm:p-3 rounded-lg border border-adm-line">
+                      <p className="break-words text-adm-ink/85">
+                        <span className="font-medium text-adm-muted">Adresse: </span>
                         {order.delivery
                           ? `${order.delivery.address}${order.delivery.district ? ` — ${order.delivery.district}` : ""} (${order.delivery.city})`
                           : "—"}
                       </p>
                       {order.delivery?.scheduledDate && (
-                        <p className="text-gray-700">
-                          <span className="font-medium text-gray-500">{order.delivery.mode === "PICKUP" ? "Retrait prévu : " : "Livraison prévue : "}</span>
+                        <p className="text-adm-ink/85">
+                          <span className="font-medium text-adm-muted">{order.delivery.mode === "PICKUP" ? "Retrait prévu : " : "Livraison prévue : "}</span>
                           <span className="font-semibold text-blue-800">{formatPlannedDay(order.delivery.scheduledDate)}</span>
                         </p>
                       )}
-                      <p className="text-gray-700">
-                        <span className="font-medium text-gray-500">Paiement: </span>
+                      <p className="text-adm-ink/85">
+                        <span className="font-medium text-adm-muted">Paiement: </span>
                         {paymentLabels[order.paymentMethod] || order.paymentMethod || "—"}
                       </p>
                       {order.pointOfSale && (
-                        <p className="text-gray-700">
-                          <span className="font-medium text-gray-500">Point de vente: </span>
+                        <p className="text-adm-ink/85">
+                          <span className="font-medium text-adm-muted">Point de vente: </span>
                           {order.pointOfSale.name}
                         </p>
                       )}
                       {order.paymentStatus && (
-                        <p className="text-gray-700">
-                          <span className="font-medium text-gray-500">Statut paiement: </span>
+                        <p className="text-adm-ink/85">
+                          <span className="font-medium text-adm-muted">Statut paiement: </span>
                           <span className={`inline-block px-2 py-0.5 text-xs font-medium rounded-full ${
-                            paymentStatusConfig[order.paymentStatus]?.className || "bg-gray-100 text-gray-600"
+                            paymentStatusConfig[order.paymentStatus]?.className || "bg-adm-head text-adm-muted"
                           }`}>
                             {paymentStatusConfig[order.paymentStatus]?.label || order.paymentStatus}
                           </span>
                         </p>
                       )}
-                      <p className="break-words text-gray-700">
-                        <span className="font-medium text-gray-500">Créé par: </span>
+                      <p className="break-words text-adm-ink/85">
+                        <span className="font-medium text-adm-muted">Créé par: </span>
                         {order.userName || "Système"}
                       </p>
-                      <p className="break-words text-gray-700">
-                        <span className="font-medium text-gray-500">Client: </span>
+                      <p className="break-words text-adm-ink/85">
+                        <span className="font-medium text-adm-muted">Client: </span>
                         {order.customerEmail || "email non renseigné"} | {order.customerPhone}
                       </p>
                       {order.delivery?.notes && (
-                        <p className="text-gray-700">
-                          <span className="font-medium text-gray-500">Notes: </span>
+                        <p className="text-adm-ink/85">
+                          <span className="font-medium text-adm-muted">Notes: </span>
                           {order.delivery.notes}
                         </p>
                       )}
@@ -805,7 +805,7 @@ export default function CommandesPage() {
                     <div className="mt-4 space-y-3">
                       <div className="flex flex-col sm:flex-row gap-2">
                         <select
-                          className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                          className="flex-1 rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                           defaultValue={order.userId ?? ""}
                           disabled={assigning === order.id}
                           onChange={(e) => {
@@ -830,7 +830,7 @@ export default function CommandesPage() {
                         <Link
                           href={order.paymentStatus === "PAID" ? "#" : `/admin/commandes/${order.id}/facture`}
                           aria-disabled={order.paymentStatus === "PAID"}
-                          className={`inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors ${order.paymentStatus === "PAID" ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "text-white bg-primary hover:opacity-90"}`}
+                          className={`inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors ${order.paymentStatus === "PAID" ? "bg-adm-head text-adm-muted/70 cursor-not-allowed" : "text-white bg-linear-to-r from-adm-accent to-adm-deep hover:opacity-90"}`}
                           onClick={(e) => { if (order.paymentStatus === "PAID") e.preventDefault() }}
                         >
                           <Receipt className="h-4 w-4" />
@@ -851,19 +851,19 @@ export default function CommandesPage() {
                       )}
 
                       {isOperateur && !canSendPlanned(order) && (
-                        <div className="space-y-2 rounded-lg border border-primary-200 bg-primary-50/60 p-2.5">
-                          <p className="flex items-center gap-1.5 text-xs font-semibold text-primary-800">
+                        <div className="space-y-2 rounded-lg border border-adm-accent/30 bg-adm-soft/60 p-2.5">
+                          <p className="flex items-center gap-1.5 text-xs font-semibold text-adm-deep">
                             <BellRing className="h-3.5 w-3.5" />
                             {isSentToCashier(order) ? "Commande envoyée à la caisse" : "Transmettre à la caisse"}
                           </p>
                           {order.cashierName && (
-                            <p className="text-xs text-primary-700">
+                            <p className="text-xs text-adm-accent">
                               Transmise à <span className="font-semibold">{order.cashierName}</span>
                             </p>
                           )}
                           <div className="flex flex-col sm:flex-row gap-2">
                             <select
-                              className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                              className="flex-1 rounded-lg border border-adm-field px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                               value={sendCashier[order.id] ?? ""}
                               disabled={sending === order.id}
                               onChange={(e) => setSendCashier((prev) => ({ ...prev, [order.id]: e.target.value }))}
@@ -879,14 +879,14 @@ export default function CommandesPage() {
                               type="button"
                               disabled={sending === order.id || !sendCashier[order.id] || sendCashier[order.id] === order.cashierId}
                               onClick={() => handleSendToCashier(order.id)}
-                              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg text-white bg-primary hover:opacity-90 disabled:opacity-50"
+                              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg text-white bg-linear-to-r from-adm-accent to-adm-deep hover:opacity-90 disabled:opacity-50"
                             >
                               <BellRing className="h-4 w-4" />
                               {sending === order.id ? "Envoi…" : isSentToCashier(order) ? "Changer de caissière" : "Envoyer à la caisse"}
                             </button>
                           </div>
                           {cashiers.length === 0 && (
-                            <p className="text-xs text-gray-500">Aucune caissière disponible.</p>
+                            <p className="text-xs text-adm-muted">Aucune caissière disponible.</p>
                           )}
                           {sendError && sending !== order.id && (
                             <p className="text-xs text-red-600">{sendError}</p>
@@ -901,22 +901,22 @@ export default function CommandesPage() {
           </div>
         ))}
         {!loading && filtered.length === 0 && (
-          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-8 text-center">
-            <ShoppingCart className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-sm text-gray-500">Aucune commande trouvée</p>
+          <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-8 text-center">
+            <ShoppingCart className="h-10 w-10 text-adm-muted/70 mx-auto mb-3" />
+            <p className="text-sm text-adm-muted">Aucune commande trouvée</p>
           </div>
         )}
         {!loading && filtered.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 sm:px-4 sm:py-3 gap-2 sm:gap-0">
-            <p className="text-xs text-gray-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between rounded-tile border border-adm-line bg-adm-tile px-3 py-2 sm:px-4 sm:py-3 gap-2 sm:gap-0">
+            <p className="text-xs text-adm-muted">
               {filtered.length} résultat{filtered.length > 1 ? "s" : ""} · Page {currentPage}/{totalPages}
             </p>
             <div className="flex min-w-0 max-w-full items-center gap-1 overflow-x-auto">
-              <button onClick={() => setPage(1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
-              <button onClick={() => setPage(currentPage - 1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1.5 text-xs text-gray-400">…</span> : <button key={p} onClick={() => setPage(p)} className={`min-w-[28px] rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${p === currentPage ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-100"}`}>{p}</button>)}
-              <button onClick={() => setPage(currentPage + 1)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
-              <button onClick={() => setPage(totalPages)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
+              <button onClick={() => setPage(1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
+              <button onClick={() => setPage(currentPage - 1)} disabled={currentPage <= 1} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1.5 text-xs text-adm-muted/70">…</span> : <button key={p} onClick={() => setPage(p)} className={`min-w-[28px] rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${p === currentPage ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "text-adm-muted hover:bg-adm-head"}`}>{p}</button>)}
+              <button onClick={() => setPage(currentPage + 1)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
+              <button onClick={() => setPage(totalPages)} disabled={currentPage >= totalPages} className="rounded-md px-2.5 py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
             </div>
           </div>
         )}
@@ -924,15 +924,15 @@ export default function CommandesPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4 overflow-y-auto">
-          <div className="bg-white sm:rounded-2xl rounded-t-2xl shadow-xl w-full sm:max-w-2xl max-w-full max-h-[90vh] sm:max-h-none my-0 sm:my-8 overflow-y-auto">
-            <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-gray-100">
+          <div className="bg-white sm:rounded-tile rounded-t-2xl shadow-xl w-full sm:max-w-2xl max-w-full max-h-[90vh] sm:max-h-none my-0 sm:my-8 overflow-y-auto">
+            <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-adm-line">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-gray-900">Nouvelle commande</h2>
-                <p className="text-xs text-gray-500 mt-0.5">Saisie opérateur — source : Opérateur</p>
+                <h2 className="text-base sm:text-lg font-bold text-adm-ink">Nouvelle commande</h2>
+                <p className="text-xs text-adm-muted mt-0.5">Saisie opérateur — source : Opérateur</p>
               </div>
               <button
                 onClick={() => setShowModal(false)}
-                className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                className="p-2 rounded-lg text-adm-muted/70 hover:text-adm-muted hover:bg-adm-head transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -947,7 +947,7 @@ export default function CommandesPage() {
                     id="order-partner"
                     value={form.clientId}
                     onChange={(e) => choosePartnerClient(e.target.value)}
-                    className="w-full min-h-11 px-3 py-2.5 text-base sm:text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full min-h-11 px-3 py-2.5 text-base sm:text-sm border border-adm-field rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   >
                     <option value="">Aucun - prix public</option>
                     {partnerClients.map((p) => (
@@ -965,41 +965,41 @@ export default function CommandesPage() {
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Client *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Client *</label>
                   <input
                     type="text"
                     value={form.customerName}
                     onChange={(e) => setForm({ ...form, customerName: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="Nom du client"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Téléphone *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Téléphone *</label>
                   <input
                     type="text"
                     value={form.customerPhone}
                     onChange={(e) => setForm({ ...form, customerPhone: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="+242..."
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Email</label>
                   <input
                     type="email"
                     value={form.customerEmail}
                     onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="optionnel"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Paiement</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Paiement</label>
                   <select
                     value={form.paymentMethod}
                     onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   >
                     <option value="CASH_ON_DELIVERY">Paiement à la livraison</option>
                     <option value="MOBILE_MONEY">Mobile Money</option>
@@ -1009,7 +1009,7 @@ export default function CommandesPage() {
                 {/* commerciaux et responsable commercial : point de vente de la commande (réglé dans Paramètres) */}
                 {isCommercialRole(role) && commercialPoints.length > 0 && (
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Point de vente</label>
+                    <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Point de vente</label>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {commercialPoints.map((p) => (
                         <button
@@ -1017,13 +1017,13 @@ export default function CommandesPage() {
                           type="button"
                           onClick={() => setOrderPointId(p.id)}
                           aria-pressed={orderPointId === p.id}
-                          className={`min-h-11 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors ${orderPointId === p.id ? "border-primary bg-primary text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}
+                          className={`min-h-11 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors ${orderPointId === p.id ? "border-primary bg-linear-to-r from-adm-accent to-adm-deep text-white" : "border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head"}`}
                         >
                           {p.name}
                         </button>
                       ))}
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">La caisse prendra le stock sur ce point de vente au moment du ticket.</p>
+                    <p className="mt-1 text-xs text-adm-muted">La caisse prendra le stock sur ce point de vente au moment du ticket.</p>
                   </div>
                 )}
                 <div className="sm:col-span-2 grid grid-cols-2 gap-2">
@@ -1033,7 +1033,7 @@ export default function CommandesPage() {
                       type="button"
                       onClick={() => setForm({ ...form, deliveryMode: mode })}
                       className={`min-h-11 rounded-lg border-2 px-3 text-sm font-semibold transition-colors ${
-                        form.deliveryMode === mode ? "border-primary-500 bg-primary-50 text-primary-700" : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                        form.deliveryMode === mode ? "border-adm-accent bg-adm-soft text-adm-accent" : "border-adm-line text-adm-muted hover:bg-adm-head"
                       }`}
                     >
                       {label}
@@ -1041,7 +1041,7 @@ export default function CommandesPage() {
                   ))}
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="order-scheduled-date" className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                  <label htmlFor="order-scheduled-date" className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">
                     {form.deliveryMode === "PICKUP" ? "Date de retrait prévue" : "Date de livraison prévue"}
                   </label>
                   <input
@@ -1050,18 +1050,18 @@ export default function CommandesPage() {
                     min={brazzavilleDay()}
                     value={form.scheduledDate}
                     onChange={(e) => setForm({ ...form, scheduledDate: e.target.value })}
-                    className="w-full min-h-11 px-3 py-2.5 text-base sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full min-h-11 px-3 py-2.5 text-base sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   />
-                  <p className="mt-1 text-xs text-gray-500">Une commande prévue un autre jour qu&apos;aujourd&apos;hui apparaît dans l&apos;onglet « Commandes prévues ».</p>
+                  <p className="mt-1 text-xs text-adm-muted">Une commande prévue un autre jour qu&apos;aujourd&apos;hui apparaît dans l&apos;onglet « Commandes prévues ».</p>
                 </div>
                 {form.deliveryMode === "DELIVERY" && (
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Zone de livraison *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Zone de livraison *</label>
                   <select
                     required
                     value={form.deliveryZoneId}
                     onChange={(e) => setForm({ ...form, deliveryZoneId: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   >
                     <option value="">Choisir une zone...</option>
                     {zones.map((zone) => (
@@ -1074,43 +1074,43 @@ export default function CommandesPage() {
                 )}
                 {form.deliveryMode === "DELIVERY" && (
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Adresse de livraison *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Adresse de livraison *</label>
                   <input
                     type="text"
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                     placeholder="Quartier, rue..."
                   />
                 </div>
                 )}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Quartier / District</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Quartier / District</label>
                   <input
                     type="text"
                     value={form.district}
                     onChange={(e) => setForm({ ...form, district: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Notes</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider mb-1.5">Notes</label>
                   <input
                     type="text"
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                    className="w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Articles *</label>
+                  <label className="block text-xs font-semibold text-adm-muted uppercase tracking-wider">Articles *</label>
                   <button
                     type="button"
                     onClick={addDraftItem}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-adm-accent hover:text-adm-accent"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Ajouter un article
@@ -1122,7 +1122,7 @@ export default function CommandesPage() {
                     const variants = product?.variants || []
                     const variant = variants.find((v) => v.id === item.variantId)
                     return (
-                      <div key={index} className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                      <div key={index} className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center bg-adm-head p-2.5 rounded-lg border border-adm-line">
                         <select
                           value={item.productId}
                           onChange={(e) => {
@@ -1130,7 +1130,7 @@ export default function CommandesPage() {
                             const firstVariant = products.find((p) => p.id === productId)?.variants[0]
                             updateDraftItem(index, { productId, variantId: firstVariant?.id || "" })
                           }}
-                          className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none"
+                          className="flex-1 px-3 py-2 text-sm border border-adm-field rounded-lg bg-white focus:outline-none"
                         >
                           <option value="">Produit...</option>
                           {products.map((p) => (
@@ -1140,7 +1140,7 @@ export default function CommandesPage() {
                         <select
                           value={item.variantId}
                           onChange={(e) => updateDraftItem(index, { variantId: e.target.value })}
-                          className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none"
+                          className="flex-1 px-3 py-2 text-sm border border-adm-field rounded-lg bg-white focus:outline-none"
                           disabled={!item.productId}
                         >
                           <option value="">Format...</option>
@@ -1155,16 +1155,16 @@ export default function CommandesPage() {
                           min={1}
                           value={item.quantity}
                           onChange={(e) => updateDraftItem(index, { quantity: Math.max(1, Number(e.target.value) || 1) })}
-                          className="w-20 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none"
+                          className="w-20 px-3 py-2 text-sm border border-adm-field rounded-lg bg-white focus:outline-none"
                         />
-                        <span className="text-sm font-semibold text-gray-900 w-28 text-right sm:text-left">
+                        <span className="text-sm font-semibold text-adm-ink w-28 text-right sm:text-left">
                           {variant ? formatPrice(unitPriceOf(variant) * item.quantity) : ""}
                         </span>
                         <button
                           type="button"
                           onClick={() => removeDraftItem(index)}
                           disabled={draftItems.length === 1}
-                          className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-30"
+                          className="p-2 rounded-lg text-adm-muted/70 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-30"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -1180,18 +1180,18 @@ export default function CommandesPage() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
+              <div className="flex justify-end gap-3 pt-2 border-t border-adm-line">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2.5 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                  className="px-4 py-2.5 text-sm font-semibold text-adm-muted bg-adm-head hover:bg-adm-soft rounded-lg transition-colors"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:opacity-90 rounded-lg transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-linear-to-r from-adm-accent to-adm-deep hover:opacity-90 rounded-lg transition-colors disabled:opacity-60"
                 >
                   {submitting ? "Création..." : "Créer la commande"}
                 </button>

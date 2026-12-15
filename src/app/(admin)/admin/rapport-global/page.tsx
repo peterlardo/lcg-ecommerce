@@ -83,13 +83,13 @@ export default function RapportGlobalPage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-            <LayoutDashboard className="h-6 w-6 text-primary-600" /> Rapport global
+          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-adm-ink">
+            <LayoutDashboard className="h-6 w-6 text-adm-accent" /> Rapport global
           </h1>
-          <p className="mt-1 text-sm text-gray-500">Synthèse consolidée de tous les processus.</p>
+          <p className="mt-1 text-sm text-adm-muted">Synthèse consolidée de tous les processus.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50">
+          <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-lg border border-adm-line bg-white px-3 py-2 text-xs sm:text-sm font-medium text-adm-ink/85 hover:bg-adm-head">
             <RefreshCw className="h-4 w-4" /> Actualiser
           </button>
           {data && (
@@ -108,10 +108,10 @@ export default function RapportGlobalPage() {
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <span className="shrink-0 text-sm font-medium text-gray-500">Période :</span>
-        <div className="flex flex-wrap gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1">
+        <span className="shrink-0 text-sm font-medium text-adm-muted">Période :</span>
+        <div className="flex flex-wrap gap-1 rounded-lg border border-adm-line bg-adm-head p-1">
           {periods.map((p) => (
-            <button key={p.id} onClick={() => handlePeriodChange(p.id)} className={`rounded-md px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors ${period === p.id ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
+            <button key={p.id} onClick={() => handlePeriodChange(p.id)} className={`rounded-md px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors ${period === p.id ? "bg-white text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink/85"}`}>
               {p.label}
             </button>
           ))}
@@ -123,10 +123,10 @@ export default function RapportGlobalPage() {
 
       {allPos.length > 1 && (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="shrink-0 text-sm font-medium text-gray-500">Point de vente :</span>
-          <div className="flex flex-wrap gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1">
+          <span className="shrink-0 text-sm font-medium text-adm-muted">Point de vente :</span>
+          <div className="flex flex-wrap gap-1 rounded-lg border border-adm-line bg-adm-head p-1">
             {allPos.map((p) => (
-              <button key={p.id} onClick={() => { setPos(p.id); void load(undefined, p.id) }} className={`rounded-md px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors ${pos === p.id ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
+              <button key={p.id} onClick={() => { setPos(p.id); void load(undefined, p.id) }} className={`rounded-md px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors ${pos === p.id ? "bg-white text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink/85"}`}>
                 {p.name}
               </button>
             ))}
@@ -135,11 +135,11 @@ export default function RapportGlobalPage() {
       )}
 
       {loading && !data ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-8 text-center text-xs sm:text-sm text-gray-500">Chargement du rapport global...</div>
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-8 text-center text-xs sm:text-sm text-adm-muted">Chargement du rapport global...</div>
       ) : data ? (
         <GlobalReportView data={data} />
       ) : (
-        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-8 text-center text-xs sm:text-sm text-gray-500">Aucune donnée.</div>
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-8 text-center text-xs sm:text-sm text-adm-muted">Aucune donnée.</div>
       )}
     </div>
   )

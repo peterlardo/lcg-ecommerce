@@ -88,43 +88,43 @@ export function InvoicePaymentDialog({ invoice, onClose, onDone }: { invoice: Pa
     }
   }
 
-  const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+  const field = "mt-1 w-full rounded-lg border border-adm-field px-3 py-2.5 focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={(e) => { if (e.target === e.currentTarget && !submitting) onClose() }}>
-      <form onSubmit={submit} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-2xl sm:p-6">
+      <form onSubmit={submit} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-tile sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Encaisser {invoice.reference}</h2>
-            <p className="text-sm text-gray-500">{invoice.clientName} · reste à encaisser {formatPrice(invoice.balance)}</p>
+            <h2 className="text-lg font-bold text-adm-ink">Encaisser {invoice.reference}</h2>
+            <p className="text-sm text-adm-muted">{invoice.clientName} · reste à encaisser {formatPrice(invoice.balance)}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+          <button type="button" onClick={onClose} aria-label="Fermer" className="rounded-lg p-2 text-adm-muted/70 hover:bg-adm-head hover:text-adm-muted">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="space-y-3">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-adm-ink/85">
             Montant encaissé (FCFA)
             <input type="number" min={1} max={Math.ceil(invoice.balance)} step="1" required value={amount} onChange={(e) => setAmount(e.target.value)} className={`${field} text-lg font-bold`} />
             {Number(amount) > 0 && Number(amount) < invoice.balance - 0.005 && (
               <span className="mt-1 block text-xs font-normal text-amber-700">Règlement partiel : il restera {formatPrice(invoice.balance - Number(amount))} (créance).</span>
             )}
           </label>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-adm-ink/85">
             Moyen de règlement
             <select value={method} onChange={(e) => setMethod(e.target.value)} className={`${field} bg-white`}>
               {METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
           </label>
           {REFERENCE_EXPECTED.includes(method) && (
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-adm-ink/85">
               {REFERENCE_LABEL[method] ?? "Référence de la transaction"}{referenceRequired ? " *" : ""}
               <input type="text" value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} required={referenceRequired}
                 placeholder={referenceRequired ? "" : "Facultatif, mais utile pour retrouver le paiement"} className={`${field} font-mono`} />
             </label>
           )}
           {method === "CHEQUE" && (
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-adm-ink/85">
               Banque émettrice *
               <input type="text" value={bank} onChange={(e) => setBank(e.target.value)} maxLength={120} required placeholder="Ex. : LCB Bank, BGFIBank, Ecobank…" className={field} />
             </label>
@@ -151,9 +151,9 @@ export function InvoicePaymentDialog({ invoice, onClose, onDone }: { invoice: Pa
               {proofs.length > 0 && (
                 <ul className="mt-2 space-y-1">
                   {proofs.map((f, i) => (
-                    <li key={i} className="flex items-center justify-between gap-2 rounded-md bg-white px-2 py-1.5 text-sm text-gray-800">
-                      <span className="truncate">{f.name} <span className="text-xs text-gray-500">({Math.max(1, Math.round(f.size / 1024))} Ko)</span></span>
-                      <button type="button" onClick={() => setProofs((current) => current.filter((_, j) => j !== i))} aria-label={`Retirer ${f.name}`} className="rounded p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600">
+                    <li key={i} className="flex items-center justify-between gap-2 rounded-md bg-white px-2 py-1.5 text-sm text-adm-ink">
+                      <span className="truncate">{f.name} <span className="text-xs text-adm-muted">({Math.max(1, Math.round(f.size / 1024))} Ko)</span></span>
+                      <button type="button" onClick={() => setProofs((current) => current.filter((_, j) => j !== i))} aria-label={`Retirer ${f.name}`} className="rounded p-1.5 text-adm-muted/70 hover:bg-red-50 hover:text-red-600">
                         <X className="h-4 w-4" />
                       </button>
                     </li>
@@ -162,18 +162,18 @@ export function InvoicePaymentDialog({ invoice, onClose, onDone }: { invoice: Pa
               )}
             </div>
           )}
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-adm-ink/85">
             Remarque (facultatif)
             <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="Ex. : remis par le gérant" className={field} />
           </label>
-          {proofRequired && <p className="text-sm text-gray-500">Ce règlement sera compté après validation par la caisse ou l&apos;administrateur (écran Encaissements).</p>}
+          {proofRequired && <p className="text-sm text-adm-muted">Ce règlement sera compté après validation par la caisse ou l&apos;administrateur (écran Encaissements).</p>}
           {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={submitting} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+          <button type="button" onClick={onClose} disabled={submitting} className="min-h-11 rounded-lg border border-adm-field bg-white px-4 py-2.5 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">
             Annuler
           </button>
-          <button type="submit" disabled={submitting || preparing} aria-busy={submitting} className="min-h-11 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" disabled={submitting || preparing} aria-busy={submitting} className="min-h-11 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
             {submitting ? "Enregistrement…" : "Enregistrer le règlement"}
           </button>
         </div>

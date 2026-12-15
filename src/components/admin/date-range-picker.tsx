@@ -89,9 +89,9 @@ export function DateRangePicker({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${open ? "border-primary-500 bg-primary-50 text-gray-900" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}
+        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${open ? "border-adm-accent bg-adm-soft text-adm-ink" : "border-adm-line bg-white text-adm-ink/85 hover:bg-adm-head"}`}
       >
-        <CalendarDays className="h-4 w-4 text-gray-400" />
+        <CalendarDays className="h-4 w-4 text-adm-muted/70" />
         <span className="whitespace-nowrap">{summary}</span>
         {!!(value.from || value.to) && (
           <span
@@ -108,7 +108,7 @@ export function DateRangePicker({
                 onChange({ from: "", to: "" })
               }
             }}
-            className="ml-1 rounded-full p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="ml-1 rounded-full p-0.5 text-adm-muted/70 hover:bg-adm-head hover:text-adm-muted"
             aria-label="Effacer la période"
           >
             <X className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export function DateRangePicker({
       </button>
 
       {open && (
-        <div className="absolute left-0 z-50 mt-2 rounded-xl border border-gray-200 bg-white p-3 shadow-xl">
+        <div className="absolute left-0 z-50 mt-2 rounded-tile border border-adm-line bg-adm-tile p-3 shadow-xl">
           <DayPicker
             mode="range"
             resetOnSelect
@@ -133,8 +133,8 @@ export function DateRangePicker({
                 orientation === "left" ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />,
             }}
           />
-          <div className="mt-2 flex items-center justify-between border-t border-gray-100 pt-2">
-            <span className="text-xs text-gray-500">
+          <div className="mt-2 flex items-center justify-between border-t border-adm-line pt-2">
+            <span className="text-xs text-adm-muted">
               {value.from || value.to ? `${label(fromIso(value.from))} → ${label(fromIso(value.to))}` : "Sélectionnez une date de début puis de fin"}
             </span>
             <button

@@ -76,7 +76,7 @@ interface PointOfSaleOption {
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> = {
   ACTIVE: { label: "Actif", color: "text-green-700 bg-green-100", icon: CheckCircle2 },
-  EXHAUSTED: { label: "Épuisé", color: "text-gray-600 bg-gray-100", icon: XCircle },
+  EXHAUSTED: { label: "Épuisé", color: "text-adm-muted bg-adm-head", icon: XCircle },
   EXPIRED: { label: "Expiré", color: "text-red-700 bg-red-100", icon: AlertCircle },
   DISABLED: { label: "Désactivé", color: "text-amber-700 bg-amber-100", icon: PowerOff },
 }
@@ -387,11 +387,11 @@ export default function ProductionPage() {
     }
   }
 
-  const inputClass = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-xs focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40 sm:py-2 sm:text-sm"
+  const inputClass = "mt-1 w-full rounded-lg border border-adm-field px-3 py-1.5 text-xs focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30 sm:py-2 sm:text-sm"
   // Version resserrée utilisée par « Nouveau lot » : les champs doivent tenir sur une seule ligne avec le bouton.
-  const lotInputClass = "mt-1 w-full rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40 sm:px-2.5 sm:py-1.5"
+  const lotInputClass = "mt-1 w-full rounded-lg border border-adm-field px-2 py-1 text-xs focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30 sm:px-2.5 sm:py-1.5"
   const destinationField = (compact = false) => (
-    <label className={`block text-xs font-medium text-gray-700 ${compact ? "" : "sm:text-sm"}`}>
+    <label className={`block text-xs font-medium text-adm-ink/85 ${compact ? "" : "sm:text-sm"}`}>
       Point de vente de destination
       <select value={destinationPointOfSaleId} onChange={(e) => setDestinationPointOfSaleId(e.target.value)} className={`${compact ? lotInputClass : inputClass} bg-white`}>
         {activePoints.length === 0 && <option value="">Aucun point de vente actif</option>}
@@ -404,14 +404,14 @@ export default function ProductionPage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Production & Lots</h1>
-          <p className="mt-1 text-xs text-gray-500 sm:text-sm">Gestion des lots de production, traçabilité et suivi FIFO.</p>
+          <h1 className="text-xl font-bold text-adm-ink sm:text-2xl">Production & Lots</h1>
+          <p className="mt-1 text-xs text-adm-muted sm:text-sm">Gestion des lots de production, traçabilité et suivi FIFO.</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={async () => { const { generateLotDocumentationPDF } = await import("@/lib/lot-doc-pdf"); generateLotDocumentationPDF().save("Documentation-Lot-Production-Traceabilite.pdf") }} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:py-2 sm:text-sm">
+          <button onClick={async () => { const { generateLotDocumentationPDF } = await import("@/lib/lot-doc-pdf"); generateLotDocumentationPDF().save("Documentation-Lot-Production-Traceabilite.pdf") }} className="inline-flex items-center gap-2 rounded-lg border border-adm-line bg-white px-3 py-1.5 text-xs font-medium text-adm-ink/85 hover:bg-adm-head sm:py-2 sm:text-sm">
             <FileText className="h-4 w-4" /> Documentation
           </button>
-          <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:py-2 sm:text-sm">
+          <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-lg border border-adm-line bg-white px-3 py-1.5 text-xs font-medium text-adm-ink/85 hover:bg-adm-head sm:py-2 sm:text-sm">
             <RefreshCw className="h-4 w-4" /> Actualiser
           </button>
         </div>
@@ -430,39 +430,39 @@ export default function ProductionPage() {
       ))}
       <div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
-          <div className="rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
-            <p className=" font-medium text-gray-500 ">Lots actifs</p>
-            <p className="mt-1 text-lg font-bold text-gray-900 sm:text-xl">{totals.activeLots} <span className="text-xs font-medium text-gray-400 sm:text-sm">/ {totals.lots}</span></p>
+          <div className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-4">
+            <p className=" font-medium text-adm-muted ">Lots actifs</p>
+            <p className="mt-1 text-lg font-bold text-adm-ink sm:text-xl">{totals.activeLots} <span className="text-xs font-medium text-adm-muted/70 sm:text-sm">/ {totals.lots}</span></p>
           </div>
-          <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-3 sm:p-4">
+          <div className="rounded-tile border border-blue-200 bg-blue-50/40 p-3 sm:p-4">
             <p className=" font-medium text-blue-700 ">Total produit (tous les lots)</p>
             <p className="mt-1 text-lg font-bold text-blue-800 sm:text-xl">{totals.produced}</p>
           </div>
-          <div className="rounded-xl border border-green-200 bg-green-50/40 p-3 sm:p-4">
+          <div className="rounded-tile border border-green-200 bg-green-50/40 p-3 sm:p-4">
             <p className=" font-medium text-green-700 ">Reste dans les lots actifs</p>
             <p className="mt-1 text-lg font-bold text-green-800 sm:text-xl">{totals.activeRemaining}</p>
           </div>
-          <div className="rounded-xl border border-yellow-200 bg-yellow-50/40 p-3 sm:p-4">
+          <div className="rounded-tile border border-yellow-200 bg-yellow-50/40 p-3 sm:p-4">
             <p className=" font-medium text-yellow-700 ">Formats en alerte de stock</p>
             <p className="mt-1 text-lg font-bold text-yellow-800 sm:text-xl">{reports ? reports.stockAlerts.length : "—"}</p>
           </div>
         </div>
-        <p className="mt-1.5 text-xs text-gray-400">Ces chiffres portent sur l&apos;ensemble des lots ; ils ne changent pas avec les filtres de la liste.</p>
+        <p className="mt-1.5 text-xs text-adm-muted/70">Ces chiffres portent sur l&apos;ensemble des lots ; ils ne changent pas avec les filtres de la liste.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6">
-        <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+        <section className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
-            <h2 className="flex items-center gap-2 text-xs font-semibold text-gray-900 sm:text-sm">{formMode === "single" ? <Factory className="h-4 w-4" /> : <Boxes className="h-4 w-4" />} {formMode === "single" ? "Nouveau lot" : "Production groupée"}</h2>
-            <div className="flex gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1">
-              <button type="button" onClick={() => switchFormMode("single")} className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${formMode === "single" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>Lot simple</button>
-              <button type="button" onClick={() => switchFormMode("batch")} className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${formMode === "batch" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>Production groupée</button>
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-adm-ink sm:text-sm">{formMode === "single" ? <Factory className="h-4 w-4" /> : <Boxes className="h-4 w-4" />} {formMode === "single" ? "Nouveau lot" : "Production groupée"}</h2>
+            <div className="flex gap-1 rounded-lg border border-adm-line bg-adm-head p-1">
+              <button type="button" onClick={() => switchFormMode("single")} className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${formMode === "single" ? "bg-white text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink/85"}`}>Lot simple</button>
+              <button type="button" onClick={() => switchFormMode("batch")} className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${formMode === "batch" ? "bg-white text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink/85"}`}>Production groupée</button>
             </div>
           </div>
 
           {formMode === "single" && (
           <form onSubmit={submitProduction} className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-end">
-            <label className="block text-xs font-medium text-gray-700 sm:min-w-[110px] sm:flex-1">
+            <label className="block text-xs font-medium text-adm-ink/85 sm:min-w-[110px] sm:flex-1">
               Produit / format
               <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className={`${lotInputClass} bg-white`}>
                 {stockVariants.length === 0 && <option value="">Aucun produit disponible</option>}
@@ -470,26 +470,26 @@ export default function ProductionPage() {
               </select>
             </label>
             <div className="sm:min-w-[120px] sm:flex-1">{destinationField(true)}</div>
-            <label className="block text-xs font-medium text-gray-700 sm:min-w-[64px] sm:flex-1">
+            <label className="block text-xs font-medium text-adm-ink/85 sm:min-w-[64px] sm:flex-1">
               Quantité à produire
               <input type="number" min={1} step={1} inputMode="numeric" value={quantity} onChange={(e) => setQuantity(wholeQuantity(e.target.value, 1))} className={lotInputClass} />
             </label>
-            <label className="block text-xs font-medium text-gray-700 sm:min-w-[110px] sm:flex-1">
+            <label className="block text-xs font-medium text-adm-ink/85 sm:min-w-[110px] sm:flex-1">
               Date d&apos;expiration (optionnel)
               <input type="date" min={todayInput()} value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className={lotInputClass} />
             </label>
-            <label className="block text-xs font-medium text-gray-700 sm:min-w-[90px] sm:flex-1">
+            <label className="block text-xs font-medium text-adm-ink/85 sm:min-w-[90px] sm:flex-1">
               Note
               <input value={note} onChange={(e) => setNote(e.target.value)} className={lotInputClass} placeholder="Production glaçon..." />
             </label>
             {selectedVariant && (
-              <div className="rounded-lg bg-gray-50 p-2.5 text-xs text-gray-600 sm:order-last sm:basis-full sm:p-3">
-                Stock total : <span className="font-semibold text-gray-900">{totalStock(selectedVariant)} {selectedVariant.unit ?? ""}</span>
-                <span className="mx-1.5 text-gray-300">|</span>
-                {selectedPoint?.name ?? "Destination"} : <span className="font-semibold text-gray-900">{stockAt(selectedVariant, destinationPointOfSaleId)} {selectedVariant.unit ?? ""}</span>
+              <div className="rounded-lg bg-adm-head p-2.5 text-xs text-adm-muted sm:order-last sm:basis-full sm:p-3">
+                Stock total : <span className="font-semibold text-adm-ink">{totalStock(selectedVariant)} {selectedVariant.unit ?? ""}</span>
+                <span className="mx-1.5 text-adm-muted/70">|</span>
+                {selectedPoint?.name ?? "Destination"} : <span className="font-semibold text-adm-ink">{stockAt(selectedVariant, destinationPointOfSaleId)} {selectedVariant.unit ?? ""}</span>
               </div>
             )}
-            <button disabled={!canProduce || !variantId || submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 sm:w-auto sm:shrink-0">
+            <button disabled={!canProduce || !variantId || submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 sm:w-auto sm:shrink-0">
               <PackagePlus className="h-4 w-4" /> {submitting ? "Création en cours..." : "Créer le lot"}
             </button>
           </form>
@@ -499,55 +499,55 @@ export default function ProductionPage() {
             <form onSubmit={submitBatchProduction} className="space-y-3 sm:space-y-4">
               {destinationField()}
 
-              <div className="flex gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1">
-                <button type="button" onClick={() => setBatchMode("uniform")} className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${batchMode === "uniform" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>Quantité unique</button>
-                <button type="button" onClick={() => setBatchMode("custom")} className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${batchMode === "custom" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>Personnalisé</button>
+              <div className="flex gap-1 rounded-lg border border-adm-line bg-adm-head p-1">
+                <button type="button" onClick={() => setBatchMode("uniform")} className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${batchMode === "uniform" ? "bg-white text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink/85"}`}>Quantité unique</button>
+                <button type="button" onClick={() => setBatchMode("custom")} className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${batchMode === "custom" ? "bg-white text-adm-ink shadow-sm" : "text-adm-muted hover:text-adm-ink/85"}`}>Personnalisé</button>
               </div>
 
               {batchMode === "uniform" && (
-                <label className="block text-xs font-medium text-gray-700 sm:text-sm">
+                <label className="block text-xs font-medium text-adm-ink/85 sm:text-sm">
                   Quantité pour chaque format coché
                   <input type="number" min={1} step={1} inputMode="numeric" value={batchQty} onChange={(e) => setBatchQty(wholeQuantity(e.target.value, 1))} className={inputClass} />
                 </label>
               )}
 
-              <label className="block text-xs font-medium text-gray-700 sm:text-sm">
+              <label className="block text-xs font-medium text-adm-ink/85 sm:text-sm">
                 Date d&apos;expiration (optionnel)
                 <input type="date" min={todayInput()} value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className={inputClass} />
               </label>
-              <label className="block text-xs font-medium text-gray-700 sm:text-sm">
+              <label className="block text-xs font-medium text-adm-ink/85 sm:text-sm">
                 Note
                 <input value={note} onChange={(e) => setNote(e.target.value)} className={inputClass} placeholder="Production groupée..." />
               </label>
 
-              <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-200">
+              <div className="max-h-56 overflow-y-auto rounded-lg border border-adm-line">
                 <table className="w-full min-w-[480px] text-xs sm:text-sm">
-                  <thead className="sticky top-0 bg-gray-50/80">
+                  <thead className="sticky top-0 bg-adm-head">
                     <tr>
-                      <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-3 sm:py-2 ">Produit</th>
-                      <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-3 sm:py-2 ">Format</th>
-                      <th className="px-2 py-1.5 text-right  font-semibold uppercase text-gray-500 sm:px-3 sm:py-2 " title="Stock total, tous points de vente">Total</th>
-                      <th className="px-2 py-1.5 text-right  font-semibold uppercase text-gray-500 sm:px-3 sm:py-2 " title="Stock du point de vente de destination">Destination</th>
-                      <th className="px-2 py-1.5 text-right  font-semibold uppercase text-gray-500 sm:px-3 sm:py-2 ">Quantité</th>
+                      <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-3 sm:py-2 ">Produit</th>
+                      <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-3 sm:py-2 ">Format</th>
+                      <th className="px-2 py-1.5 text-right  font-semibold uppercase text-adm-muted sm:px-3 sm:py-2 " title="Stock total, tous points de vente">Total</th>
+                      <th className="px-2 py-1.5 text-right  font-semibold uppercase text-adm-muted sm:px-3 sm:py-2 " title="Stock du point de vente de destination">Destination</th>
+                      <th className="px-2 py-1.5 text-right  font-semibold uppercase text-adm-muted sm:px-3 sm:py-2 ">Quantité</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-adm-line">
                     {stockVariants.map((v) => (
-                      <tr key={v.variantId} className="hover:bg-gray-50/50">
+                      <tr key={v.variantId} className="hover:bg-adm-head">
                         <td className="px-2 py-1.5 sm:px-3 sm:py-2">{v.productName}</td>
-                        <td className="px-2 py-1.5 text-gray-600 sm:px-3 sm:py-2">{v.format}</td>
+                        <td className="px-2 py-1.5 text-adm-muted sm:px-3 sm:py-2">{v.format}</td>
                         <td className="px-2 py-1.5 text-right sm:px-3 sm:py-2">{totalStock(v)}</td>
                         <td className="px-2 py-1.5 text-right sm:px-3 sm:py-2">{stockAt(v, destinationPointOfSaleId)}</td>
                         <td className="px-2 py-1.5 text-right sm:px-3 sm:py-2">
                           {batchMode === "uniform" ? (
                             <label className="inline-flex cursor-pointer items-center justify-end gap-2">
-                              <span className={`font-semibold ${batchExcluded[v.variantId] ? "text-gray-300 line-through" : "text-primary-700"}`}>×{batchQty}</span>
+                              <span className={`font-semibold ${batchExcluded[v.variantId] ? "text-adm-muted/70 line-through" : "text-adm-accent"}`}>×{batchQty}</span>
                               <input
                                 type="checkbox"
                                 checked={!batchExcluded[v.variantId]}
                                 onChange={(e) => setBatchExcluded((prev) => ({ ...prev, [v.variantId]: !e.target.checked }))}
                                 aria-label={`Produire ${v.productName} ${v.format}`}
-                                className="h-4 w-4 rounded border-gray-300"
+                                className="h-4 w-4 rounded border-adm-field"
                               />
                             </label>
                           ) : (
@@ -560,7 +560,7 @@ export default function ProductionPage() {
                               onChange={(e) => setBatchQtys((prev) => ({ ...prev, [v.variantId]: wholeQuantity(e.target.value, 0) }))}
                               placeholder="0"
                               aria-label={`Quantité pour ${v.productName} ${v.format}`}
-                              className="w-20 rounded-lg border border-gray-300 px-2 py-1 text-right text-xs focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40 sm:text-sm"
+                              className="w-20 rounded-lg border border-adm-field px-2 py-1 text-right text-xs focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30 sm:text-sm"
                             />
                           )}
                         </td>
@@ -570,36 +570,36 @@ export default function ProductionPage() {
                 </table>
               </div>
 
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-adm-muted">
                 {batchEntries.length === 0
                   ? "Aucun format retenu pour l'instant."
                   : `${batchEntries.length} lot(s) seront créés, soit ${batchTotal} unité(s) au total${selectedPoint ? ` pour ${selectedPoint.name}` : ""}.`}
               </p>
 
-              <button disabled={batchSubmitting || !canProduce || batchEntries.length === 0} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 sm:py-2.5 sm:text-sm">
+              <button disabled={batchSubmitting || !canProduce || batchEntries.length === 0} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 sm:py-2.5 sm:text-sm">
                 <Boxes className="h-4 w-4" /> {batchSubmitting ? "Production en cours..." : "Produire en groupe"}
               </button>
             </form>
           )}
         </section>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+        <section className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-5">
           <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-            <h2 className="text-xs font-semibold text-gray-900 sm:text-sm">{hasFilter ? "Lots filtrés" : "Tous les lots"} ({filteredLots.length})</h2>
+            <h2 className="text-xs font-semibold text-adm-ink sm:text-sm">{hasFilter ? "Lots filtrés" : "Tous les lots"} ({filteredLots.length})</h2>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                <input value={searchLot} onChange={(e) => setSearchLot(e.target.value)} aria-label="Rechercher un lot" className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-1.5 text-xs focus:border-primary-500 focus:outline-none sm:w-56 sm:py-2 sm:text-sm" placeholder="Rechercher un lot..." />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
+                <input value={searchLot} onChange={(e) => setSearchLot(e.target.value)} aria-label="Rechercher un lot" className="w-full rounded-lg border border-adm-field pl-9 pr-3 py-1.5 text-xs focus:border-adm-accent focus:outline-none sm:w-56 sm:py-2 sm:text-sm" placeholder="Rechercher un lot..." />
               </div>
-              <select value={filterVariantId} onChange={(e) => setFilterVariantId(e.target.value)} aria-label="Filtrer par produit" className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs bg-white sm:py-2 sm:text-sm">
+              <select value={filterVariantId} onChange={(e) => setFilterVariantId(e.target.value)} aria-label="Filtrer par produit" className="rounded-lg border border-adm-field px-3 py-1.5 text-xs bg-white sm:py-2 sm:text-sm">
                 <option value="">Tous les produits</option>
                 {stockVariants.map((v) => <option key={v.variantId} value={v.variantId}>{v.productName} - {v.format}</option>)}
               </select>
-              <select value={posFilter} onChange={(e) => setFilterPointOfSaleId(e.target.value)} aria-label="Filtrer par point de vente" className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs bg-white sm:py-2 sm:text-sm">
+              <select value={posFilter} onChange={(e) => setFilterPointOfSaleId(e.target.value)} aria-label="Filtrer par point de vente" className="rounded-lg border border-adm-field px-3 py-1.5 text-xs bg-white sm:py-2 sm:text-sm">
                 <option value="">Tous les PDV</option>
                 {filterPoints.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
-              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} aria-label="Filtrer par statut" className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs bg-white sm:py-2 sm:text-sm">
+              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} aria-label="Filtrer par statut" className="rounded-lg border border-adm-field px-3 py-1.5 text-xs bg-white sm:py-2 sm:text-sm">
                 <option value="">Tous les statuts</option>
                 {Object.entries(STATUS_CONFIG).map(([key, st]) => <option key={key} value={key}>{st.label}</option>)}
               </select>
@@ -612,37 +612,37 @@ export default function ProductionPage() {
 
           <div className="overflow-x-auto max-h-[400px] sm:max-h-[500px]">
             <table className="w-full min-w-[880px] text-xs sm:text-sm">
-              <thead className="sticky top-0 bg-gray-50/80">
+              <thead className="sticky top-0 bg-adm-head">
                 <tr>
-                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Numéro</th>
-                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Produit</th>
-                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Format</th>
-                  <th className="px-2 py-1.5 text-right  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Qté</th>
-                  <th className="px-2 py-1.5 text-right  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Restant</th>
-                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Point de vente</th>
-                  <th className="px-2 py-1.5 text-center  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Statut</th>
-                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Production</th>
-                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Expiration</th>
-                  <th className="px-2 py-1.5 text-center  font-semibold uppercase text-gray-500 sm:px-4 sm:py-2 ">Actions</th>
+                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Numéro</th>
+                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Produit</th>
+                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Format</th>
+                  <th className="px-2 py-1.5 text-right  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Qté</th>
+                  <th className="px-2 py-1.5 text-right  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Restant</th>
+                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Point de vente</th>
+                  <th className="px-2 py-1.5 text-center  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Statut</th>
+                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Production</th>
+                  <th className="px-2 py-1.5 text-left  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Expiration</th>
+                  <th className="px-2 py-1.5 text-center  font-semibold uppercase text-adm-muted sm:px-4 sm:py-2 ">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-adm-line">
                 {filteredLots.map((lot) => {
                   const st = STATUS_CONFIG[lot.status] ?? STATUS_CONFIG.ACTIVE
                   const Icon = st.icon
                   const late = isPastExpiry(lot)
                   return (
-                    <tr key={lot.id} className="hover:bg-gray-50/50">
-                      <td className="px-2 py-2 font-mono  font-semibold text-primary-700 sm:px-4 sm:py-2.5 ">{lot.lotNumber}</td>
+                    <tr key={lot.id} className="hover:bg-adm-head">
+                      <td className="px-2 py-2 font-mono  font-semibold text-adm-accent sm:px-4 sm:py-2.5 ">{lot.lotNumber}</td>
                       <td className="px-2 py-2 sm:px-4 sm:py-2.5">{lot.variant.product.name}</td>
-                      <td className="px-2 py-2 text-gray-600 sm:px-4 sm:py-2.5">{lot.variant.format}</td>
+                      <td className="px-2 py-2 text-adm-muted sm:px-4 sm:py-2.5">{lot.variant.format}</td>
                       <td className="px-2 py-2 text-right font-semibold sm:px-4 sm:py-2.5">{lot.initialQuantity}</td>
-                      <td className={`px-2 py-2 text-right font-bold sm:px-4 sm:py-2.5 ${lot.remainingQuantity === 0 ? "text-gray-400" : "text-gray-900"}`}>{lot.remainingQuantity}</td>
+                      <td className={`px-2 py-2 text-right font-bold sm:px-4 sm:py-2.5 ${lot.remainingQuantity === 0 ? "text-adm-muted/70" : "text-adm-ink"}`}>{lot.remainingQuantity}</td>
                       <td className="px-2 py-2 text-left sm:px-4 sm:py-2.5">
                         {lot.destination ? (
                           <span className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-700 sm:px-2">{lot.destination.name} ({lot.destination.code})</span>
                         ) : (
-                          <span className="text-gray-400  ">—</span>
+                          <span className="text-adm-muted/70  ">—</span>
                         )}
                       </td>
                       <td className="px-2 py-2 text-center sm:px-4 sm:py-2.5">
@@ -650,12 +650,12 @@ export default function ProductionPage() {
                           <Icon className="h-3 w-3" /> {st.label}
                         </span>
                       </td>
-                      <td className="px-2 py-2 text-gray-600 sm:px-4 sm:py-2.5">{fmtDate(lot.productionDate)}</td>
-                      <td className={`px-2 py-2 sm:px-4 sm:py-2.5 ${late ? "font-semibold text-red-700" : "text-gray-600"}`} title={late ? "Date d'expiration dépassée : ce lot est encore actif" : undefined}>
+                      <td className="px-2 py-2 text-adm-muted sm:px-4 sm:py-2.5">{fmtDate(lot.productionDate)}</td>
+                      <td className={`px-2 py-2 sm:px-4 sm:py-2.5 ${late ? "font-semibold text-red-700" : "text-adm-muted"}`} title={late ? "Date d'expiration dépassée : ce lot est encore actif" : undefined}>
                         {lot.expiryDate ? fmtDate(lot.expiryDate) : "-"}{late ? " (dépassée)" : ""}
                       </td>
                       <td className="whitespace-nowrap px-2 py-2 text-center sm:px-4 sm:py-2.5">
-                        <button onClick={() => viewLot(lot)} className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600" title="Détails" aria-label={`Détails du lot ${lot.lotNumber}`}>
+                        <button onClick={() => viewLot(lot)} className="rounded p-1.5 text-adm-muted/70 hover:bg-adm-head hover:text-adm-muted" title="Détails" aria-label={`Détails du lot ${lot.lotNumber}`}>
                           <FileText className="h-4 w-4" />
                         </button>
                         <LotActions
@@ -668,7 +668,7 @@ export default function ProductionPage() {
                   )
                 })}
                 {filteredLots.length === 0 && (
-                  <tr><td colSpan={10} className="px-2 py-6 text-center text-xs text-gray-500 sm:px-4 sm:py-8 sm:text-sm">{loading ? "Chargement..." : "Aucun lot trouvé."}</td></tr>
+                  <tr><td colSpan={10} className="px-2 py-6 text-center text-xs text-adm-muted sm:px-4 sm:py-8 sm:text-sm">{loading ? "Chargement..." : "Aucun lot trouvé."}</td></tr>
                 )}
               </tbody>
             </table>
@@ -678,38 +678,38 @@ export default function ProductionPage() {
 
       {selectedLot && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4" onClick={() => setSelectedLot(null)}>
-          <div className="max-h-[90vh] w-full max-w-full overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 shadow-xl sm:max-w-2xl sm:p-6 sm:max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[90vh] w-full max-w-full overflow-y-auto overscroll-contain rounded-tile bg-white p-4 shadow-xl sm:max-w-2xl sm:p-6 sm:max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-start justify-between sm:mb-4">
               <div>
-                <h3 className="text-base font-bold text-gray-900 sm:text-lg">Lot {selectedLot.lotNumber}</h3>
-                <p className="text-xs text-gray-500 sm:text-sm">{selectedLot.variant?.product?.name} - {selectedLot.variant?.format}</p>
+                <h3 className="text-base font-bold text-adm-ink sm:text-lg">Lot {selectedLot.lotNumber}</h3>
+                <p className="text-xs text-adm-muted sm:text-sm">{selectedLot.variant?.product?.name} - {selectedLot.variant?.format}</p>
               </div>
-              <button onClick={() => setSelectedLot(null)} aria-label="Fermer" className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"><XCircle className="h-5 w-5" /></button>
+              <button onClick={() => setSelectedLot(null)} aria-label="Fermer" className="rounded-lg p-1 text-adm-muted/70 hover:bg-adm-head"><XCircle className="h-5 w-5" /></button>
             </div>
 
             <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-              <div className="rounded-lg bg-gray-50 p-2 text-center sm:p-3"><p className=" text-gray-500 ">Produit</p><p className="text-sm font-bold sm:text-base">{selectedLot.initialQuantity}</p></div>
-              <div className="rounded-lg bg-gray-50 p-2 text-center sm:p-3"><p className=" text-gray-500 ">Restant</p><p className="text-sm font-bold sm:text-base">{selectedLot.remainingQuantity}</p></div>
-              <div className="rounded-lg bg-gray-50 p-2 text-center sm:p-3"><p className=" text-gray-500 ">Consommé</p><p className="text-sm font-bold sm:text-base">{selectedLot.initialQuantity - selectedLot.remainingQuantity}</p></div>
-              <div className="rounded-lg bg-gray-50 p-2 text-center sm:p-3"><p className=" text-gray-500 ">Statut</p><p className={`text-sm font-bold sm:text-base ${selectedLot.status === "ACTIVE" ? "text-green-700" : selectedLot.status === "EXPIRED" ? "text-red-700" : "text-gray-600"}`}>{STATUS_CONFIG[selectedLot.status]?.label ?? selectedLot.status}</p></div>
+              <div className="rounded-lg bg-adm-head p-2 text-center sm:p-3"><p className=" text-adm-muted ">Produit</p><p className="text-sm font-bold sm:text-base">{selectedLot.initialQuantity}</p></div>
+              <div className="rounded-lg bg-adm-head p-2 text-center sm:p-3"><p className=" text-adm-muted ">Restant</p><p className="text-sm font-bold sm:text-base">{selectedLot.remainingQuantity}</p></div>
+              <div className="rounded-lg bg-adm-head p-2 text-center sm:p-3"><p className=" text-adm-muted ">Consommé</p><p className="text-sm font-bold sm:text-base">{selectedLot.initialQuantity - selectedLot.remainingQuantity}</p></div>
+              <div className="rounded-lg bg-adm-head p-2 text-center sm:p-3"><p className=" text-adm-muted ">Statut</p><p className={`text-sm font-bold sm:text-base ${selectedLot.status === "ACTIVE" ? "text-green-700" : selectedLot.status === "EXPIRED" ? "text-red-700" : "text-adm-muted"}`}>{STATUS_CONFIG[selectedLot.status]?.label ?? selectedLot.status}</p></div>
             </div>
 
             <div className="mb-3 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2 sm:gap-3 sm:text-sm">
-              <div><span className="text-gray-500">Production :</span> <span className="font-medium">{fmtDate(selectedLot.productionDate)}</span></div>
-              {selectedLot.destination && <div><span className="text-gray-500">Point de vente :</span> <span className="font-medium">{selectedLot.destination.name} ({selectedLot.destination.code})</span></div>}
-              {selectedLot.expiryDate && <div><span className="text-gray-500">Expiration :</span> <span className={`font-medium ${isPastExpiry(selectedLot) ? "text-red-700" : ""}`}>{fmtDate(selectedLot.expiryDate)}{isPastExpiry(selectedLot) ? " (dépassée)" : ""}</span></div>}
-              {selectedLot.createdBy && <div><span className="text-gray-500">Créé par :</span> <span className="font-medium">{selectedLot.createdBy.name}</span></div>}
-              {selectedLot.notes && <div><span className="text-gray-500">Note :</span> <span className="font-medium">{selectedLot.notes}</span></div>}
+              <div><span className="text-adm-muted">Production :</span> <span className="font-medium">{fmtDate(selectedLot.productionDate)}</span></div>
+              {selectedLot.destination && <div><span className="text-adm-muted">Point de vente :</span> <span className="font-medium">{selectedLot.destination.name} ({selectedLot.destination.code})</span></div>}
+              {selectedLot.expiryDate && <div><span className="text-adm-muted">Expiration :</span> <span className={`font-medium ${isPastExpiry(selectedLot) ? "text-red-700" : ""}`}>{fmtDate(selectedLot.expiryDate)}{isPastExpiry(selectedLot) ? " (dépassée)" : ""}</span></div>}
+              {selectedLot.createdBy && <div><span className="text-adm-muted">Créé par :</span> <span className="font-medium">{selectedLot.createdBy.name}</span></div>}
+              {selectedLot.notes && <div><span className="text-adm-muted">Note :</span> <span className="font-medium">{selectedLot.notes}</span></div>}
             </div>
 
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h4 className="text-xs font-semibold text-gray-900 sm:text-sm">Historique des allocations ({(selectedLot.allocations ?? []).length})</h4>
+              <h4 className="text-xs font-semibold text-adm-ink sm:text-sm">Historique des allocations ({(selectedLot.allocations ?? []).length})</h4>
               {selectedLot.status === "EXHAUSTED" || selectedLot.status === "EXPIRED" ? (
                 <button onClick={() => deleteLot(selectedLot)} className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2 py-1  font-medium text-red-600 hover:bg-red-50 sm:px-3 sm:py-1.5 ">
                   <Trash2 className="h-3 w-3" /> Supprimer
                 </button>
               ) : (
-                <span className="text-xs text-gray-400">Seul un lot épuisé ou expiré peut être supprimé</span>
+                <span className="text-xs text-adm-muted/70">Seul un lot épuisé ou expiré peut être supprimé</span>
               )}
             </div>
 
@@ -729,7 +729,7 @@ export default function ProductionPage() {
                   <div className="space-y-1 sm:space-y-1.5">
                     {Array.from(byPos.values()).map((p) => (
                       <div key={p.code} className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="text-gray-700">{p.name} <span className=" text-gray-400 ">({p.code})</span></span>
+                        <span className="text-adm-ink/85">{p.name} <span className=" text-adm-muted/70 ">({p.code})</span></span>
                         <span className="font-semibold text-amber-700">{p.qty} unités</span>
                       </div>
                     ))}
@@ -740,19 +740,19 @@ export default function ProductionPage() {
 
             <div className="max-h-48 overflow-y-auto sm:max-h-60">
               {(selectedLot.allocations ?? []).length === 0 ? (
-                <p className="text-xs text-gray-500 sm:text-sm">Aucune allocation (lot non encore utilisé).</p>
+                <p className="text-xs text-adm-muted sm:text-sm">Aucune allocation (lot non encore utilisé).</p>
               ) : (
                 <table className="w-full min-w-[420px] text-xs sm:text-sm">
-                  <thead className="sticky top-0 bg-gray-50/80">
+                  <thead className="sticky top-0 bg-adm-head">
                     <tr>
-                      <th className="px-2 py-1 text-left  font-semibold uppercase text-gray-500 sm:px-3 sm:py-1.5 ">Type</th>
-                      <th className="px-2 py-1 text-right  font-semibold uppercase text-gray-500 sm:px-3 sm:py-1.5 ">Qté</th>
-                      <th className="px-2 py-1 text-left  font-semibold uppercase text-gray-500 sm:px-3 sm:py-1.5 ">Référence</th>
-                      <th className="px-2 py-1 text-left  font-semibold uppercase text-gray-500 sm:px-3 sm:py-1.5 ">PDV</th>
-                      <th className="px-2 py-1 text-left  font-semibold uppercase text-gray-500 sm:px-3 sm:py-1.5 ">Date</th>
+                      <th className="px-2 py-1 text-left  font-semibold uppercase text-adm-muted sm:px-3 sm:py-1.5 ">Type</th>
+                      <th className="px-2 py-1 text-right  font-semibold uppercase text-adm-muted sm:px-3 sm:py-1.5 ">Qté</th>
+                      <th className="px-2 py-1 text-left  font-semibold uppercase text-adm-muted sm:px-3 sm:py-1.5 ">Référence</th>
+                      <th className="px-2 py-1 text-left  font-semibold uppercase text-adm-muted sm:px-3 sm:py-1.5 ">PDV</th>
+                      <th className="px-2 py-1 text-left  font-semibold uppercase text-adm-muted sm:px-3 sm:py-1.5 ">Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-adm-line">
                     {(selectedLot.allocations ?? []).map((a: LotAllocation) => (
                       <tr key={a.id}>
                         <td className="px-2 py-1 sm:px-3 sm:py-1.5">{ALLOC_TYPE[a.type] ?? a.type}</td>
@@ -762,10 +762,10 @@ export default function ProductionPage() {
                           {a.pointOfSale ? (
                             <span className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-700 sm:px-2">{a.pointOfSale.name}</span>
                           ) : (
-                            <span className="text-gray-400 text-xs">—</span>
+                            <span className="text-adm-muted/70 text-xs">—</span>
                           )}
                         </td>
-                        <td className="px-2 py-1 text-gray-500 sm:px-3 sm:py-1.5">{fmtDateTime(a.createdAt)}</td>
+                        <td className="px-2 py-1 text-adm-muted sm:px-3 sm:py-1.5">{fmtDateTime(a.createdAt)}</td>
                       </tr>
                     ))}
                   </tbody>

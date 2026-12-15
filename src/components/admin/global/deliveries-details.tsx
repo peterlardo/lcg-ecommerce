@@ -8,7 +8,7 @@ import { LocalDateTime } from "./format"
 import { StatusPill } from "./status-pill"
 import { DELIVERY_MODE_LBL } from "./labels"
 
-const DASH = <span className="text-gray-400">—</span>
+const DASH = <span className="text-adm-muted/70">—</span>
 
 /** Livraisons : client, mode, zone, livreur, statut et frais. */
 export function DeliveriesDetails({ rows, total }: { rows: GlobalDeliveryDetail[]; total: number }) {

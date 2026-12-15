@@ -23,7 +23,7 @@ const PAYMENT_STATE: Record<string, { label: string; className: string }> = {
   PAID: { label: "Payée", className: "bg-green-100 text-green-700" },
   PARTIAL: { label: "Partiellement payée", className: "bg-amber-100 text-amber-800" },
   UNPAID: { label: "Non payée", className: "bg-rose-100 text-rose-700" },
-  CANCELLED: { label: "Annulée par avoir", className: "bg-gray-100 text-gray-500" },
+  CANCELLED: { label: "Annulée par avoir", className: "bg-adm-head text-adm-muted" },
 }
 
 /** Règlement saisi mais pas encore validé par la caisse ou l'administrateur. */
@@ -66,13 +66,13 @@ interface CommercialDashboard {
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
-  DRAFT: { label: "Brouillon", className: "bg-gray-100 text-gray-600" },
+  DRAFT: { label: "Brouillon", className: "bg-adm-head text-adm-muted" },
   SENT: { label: "Envoyé", className: "bg-blue-100 text-blue-700" },
   CONFIRMED: { label: "Confirmé", className: "bg-emerald-100 text-emerald-700" },
   REJECTED: { label: "Refusé", className: "bg-rose-100 text-rose-700" },
   DELIVERED: { label: "Livré", className: "bg-indigo-100 text-indigo-700" },
   INVOICED: { label: "Facturé", className: "bg-green-100 text-green-700" },
-  CANCELLED: { label: "Annulé", className: "bg-gray-100 text-gray-500" },
+  CANCELLED: { label: "Annulé", className: "bg-adm-head text-adm-muted" },
 }
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -88,25 +88,25 @@ function monthLabel(yearMonth: string): string {
 
 function Kpi({ label, value, hint, tone }: { label: string; value: string | number; hint?: string; tone?: "alert" }) {
   return (
-    <div className={`rounded-xl border bg-white p-3 sm:p-4 ${tone === "alert" ? "border-red-200" : "border-gray-200"}`}>
-      <p className="text-xs font-medium text-gray-500">{label}</p>
-      <p className={`mt-1 text-xl font-bold ${tone === "alert" ? "text-red-700" : "text-gray-900"}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
+    <div className={`rounded-tile border bg-white p-3 sm:p-4 ${tone === "alert" ? "border-red-200" : "border-adm-line"}`}>
+      <p className="text-xs font-medium text-adm-muted">{label}</p>
+      <p className={`mt-1 text-xl font-bold ${tone === "alert" ? "text-red-700" : "text-adm-ink"}`}>{value}</p>
+      {hint && <p className="mt-1 text-xs text-adm-muted">{hint}</p>}
     </div>
   )
 }
 
 function RecentTable({ title, empty, rows, seeAll }: { title: string; empty: string; rows: RecentDocument[]; seeAll?: string }) {
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
+    <section className="rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-semibold text-gray-900">{title}</h2>
-        {seeAll && <Link href={seeAll} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">Voir tout</Link>}
+        <h2 className="font-semibold text-adm-ink">{title}</h2>
+        {seeAll && <Link href={seeAll} className="inline-flex min-h-11 items-center text-sm font-semibold text-adm-accent hover:underline">Voir tout</Link>}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[420px] text-left text-sm">
           <thead>
-            <tr className="text-xs text-gray-500">
+            <tr className="text-xs text-adm-muted">
               <th className="py-1.5 pr-3 font-medium">Référence</th>
               <th className="py-1.5 pr-3 font-medium">Client</th>
               <th className="py-1.5 pr-3 text-right font-medium">Montant</th>
@@ -115,19 +115,19 @@ function RecentTable({ title, empty, rows, seeAll }: { title: string; empty: str
           </thead>
           <tbody>
             {rows.map((doc) => (
-              <tr key={doc.id} className="border-t border-gray-100">
+              <tr key={doc.id} className="border-t border-adm-line">
                 <td className="py-2.5 pr-3">
-                  <Link href={`/admin/bons-b2b/${doc.id}/document`} className="font-mono text-xs text-primary underline-offset-2 hover:underline">{doc.reference}</Link>
+                  <Link href={`/admin/bons-b2b/${doc.id}/document`} className="font-mono text-xs text-adm-accent underline-offset-2 hover:underline">{doc.reference}</Link>
                 </td>
-                <td className="py-2.5 pr-3 text-gray-700">{doc.clientName}</td>
-                <td className="whitespace-nowrap py-2.5 pr-3 text-right font-medium text-gray-900">{formatPrice(doc.total)}</td>
+                <td className="py-2.5 pr-3 text-adm-ink/85">{doc.clientName}</td>
+                <td className="whitespace-nowrap py-2.5 pr-3 text-right font-medium text-adm-ink">{formatPrice(doc.total)}</td>
                 <td className="py-2.5">
                   {doc.paymentState ? (
                     <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${PAYMENT_STATE[doc.paymentState].className}`}>
                       {doc.paymentState === "PARTIAL" && doc.balance ? `Reste ${formatPrice(doc.balance)}` : PAYMENT_STATE[doc.paymentState].label}
                     </span>
                   ) : (
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[doc.status]?.className ?? "bg-gray-100 text-gray-600"}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[doc.status]?.className ?? "bg-adm-head text-adm-muted"}`}>
                       {STATUS[doc.status]?.label ?? doc.status}
                     </span>
                   )}
@@ -136,7 +136,7 @@ function RecentTable({ title, empty, rows, seeAll }: { title: string; empty: str
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={4} className="py-6 text-center text-gray-500">{empty}</td>
+                <td colSpan={4} className="py-6 text-center text-adm-muted">{empty}</td>
               </tr>
             )}
           </tbody>
@@ -202,12 +202,12 @@ export default function CommercialDashboardPage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900 sm:text-2xl">
-            <BriefcaseBusiness className="h-6 w-6 text-primary" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-adm-ink sm:text-2xl">
+            <BriefcaseBusiness className="h-6 w-6 text-adm-accent" />
             Tableau de bord commercial
           </h1>
           {dash && (
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-adm-muted">
               {monthLabel(dash.month)} · {dash.allPortfolio ? "tout le portefeuille B2B" : "vos clients B2B"}
             </p>
           )}
@@ -215,7 +215,7 @@ export default function CommercialDashboardPage() {
         <button
           type="button"
           onClick={() => { setLoading(true); setReload((n) => n + 1) }}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-adm-field bg-white px-4 py-2 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Actualiser
         </button>
@@ -223,7 +223,7 @@ export default function CommercialDashboardPage() {
 
       {/* cartes du jour du tableau de bord classique (demande du 2026-10-16) */}
       <section aria-label="Aujourd'hui" className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Aujourd&apos;hui</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-adm-muted">Aujourd&apos;hui</h2>
         <DailyStatsCards />
       </section>
 
@@ -237,11 +237,11 @@ export default function CommercialDashboardPage() {
           <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0" /> {message}</span>
         </div>
       )}
-      {loading && !dash && <p className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-500">Chargement...</p>}
+      {loading && !dash && <p className="rounded-tile border border-adm-line bg-adm-tile p-4 text-sm text-adm-muted">Chargement...</p>}
 
       {/* règlements saisis (virement, chèque, espèces) pas encore validés : l'argent n'est pas compté avant validation */}
       {dash && dash.pendingPayments && dash.pendingPayments.length > 0 && (
-        <section className="rounded-xl border border-amber-300 bg-amber-50 p-3 sm:p-5">
+        <section className="rounded-tile border border-amber-300 bg-amber-50 p-3 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-semibold text-amber-900">
               <Clock className="h-5 w-5 shrink-0" />
@@ -294,7 +294,7 @@ export default function CommercialDashboardPage() {
 
       {dash && (
         <>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Ce mois-ci</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-adm-muted">Ce mois-ci</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
             <Kpi label="Chiffre d'affaires du mois" value={formatPrice(dash.ca)} hint={`${dash.facturesMois} facture${dash.facturesMois > 1 ? "s" : ""} émise${dash.facturesMois > 1 ? "s" : ""} ce mois-ci`} />
             {dash.target > 0 && (
@@ -317,10 +317,10 @@ export default function CommercialDashboardPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Link href="/admin/creances" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
+            <Link href="/admin/creances" className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
               Voir les créances
             </Link>
-            <Link href="/admin/clients-b2b" className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+            <Link href="/admin/clients-b2b" className="inline-flex items-center gap-2 rounded-lg border border-adm-field bg-white px-4 py-2.5 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">
               Clients B2B
             </Link>
           </div>

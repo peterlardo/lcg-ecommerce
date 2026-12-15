@@ -232,12 +232,12 @@ export default function NouveauClientPage() {
   }
 
   const inputCls =
-    "w-full min-h-12 px-3.5 py-2.5 text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
-  const labelCls = "block text-sm font-medium text-gray-700 mb-1.5"
+    "w-full min-h-12 px-3.5 py-2.5 text-base border border-adm-field rounded-tile bg-white focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
+  const labelCls = "block text-sm font-medium text-adm-ink/85 mb-1.5"
 
   if (status === "loading") {
     return (
-      <div className="flex items-center justify-center py-24 text-gray-500">
+      <div className="flex items-center justify-center py-24 text-adm-muted">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     )
@@ -245,10 +245,10 @@ export default function NouveauClientPage() {
 
   if (!allowed) {
     return (
-      <div className="max-w-xl mx-auto mt-10 bg-white border border-gray-200 rounded-2xl p-6 text-center">
+      <div className="max-w-xl mx-auto mt-10 bg-white border border-adm-line rounded-tile p-6 text-center">
         <AlertTriangle className="h-8 w-8 text-amber-500 mx-auto mb-3" />
-        <h1 className="text-lg font-semibold text-gray-900">Écran réservé aux commerciaux</h1>
-        <p className="text-base text-gray-600 mt-2">L&apos;inscription d&apos;un client est ouverte aux commerciaux, au responsable commercial et à l&apos;administrateur.</p>
+        <h1 className="text-lg font-semibold text-adm-ink">Écran réservé aux commerciaux</h1>
+        <p className="text-base text-adm-muted mt-2">L&apos;inscription d&apos;un client est ouverte aux commerciaux, au responsable commercial et à l&apos;administrateur.</p>
       </div>
     )
   }
@@ -256,17 +256,17 @@ export default function NouveauClientPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-5" ref={topRef}>
       <div className="flex items-start gap-3">
-        <div className="h-12 w-12 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+        <div className="h-12 w-12 shrink-0 rounded-tile bg-primary/10 text-adm-accent flex items-center justify-center">
           <UserPlus className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Nouveau client</h1>
-          <p className="text-base text-gray-600">Inscrivez une entreprise (B2B) ou un particulier (B2C) dans le fichier clients.</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Nouveau client</h1>
+          <p className="text-base text-adm-muted">Inscrivez une entreprise (B2B) ou un particulier (B2C) dans le fichier clients.</p>
         </div>
       </div>
 
       {created && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5" role="status">
+        <div className="bg-emerald-50 border border-emerald-200 rounded-tile p-4 sm:p-5" role="status">
           <div className="flex items-start gap-3">
             <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600 mt-0.5" />
             <div className="min-w-0 flex-1">
@@ -277,14 +277,14 @@ export default function NouveauClientPage() {
               <div className="flex flex-wrap gap-2 mt-3">
                 <Link
                   href={created.type === "B2B" ? "/admin/clients-b2b" : "/admin/clients"}
-                  className="inline-flex items-center min-h-12 px-4 rounded-xl bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
+                  className="inline-flex items-center min-h-12 px-4 rounded-tile bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
                 >
                   Voir le fichier clients
                 </Link>
                 {created.type === "B2B" && (
                   <Link
                     href="/admin/devis-b2b"
-                    className="inline-flex items-center min-h-12 px-4 rounded-xl bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
+                    className="inline-flex items-center min-h-12 px-4 rounded-tile bg-white border border-emerald-300 text-base font-medium text-emerald-900 hover:bg-emerald-100"
                   >
                     Faire un devis
                   </Link>
@@ -296,13 +296,13 @@ export default function NouveauClientPage() {
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-800 text-base px-4 py-3 rounded-xl" role="alert">
+        <div className="bg-red-50 border border-red-200 text-red-800 text-base px-4 py-3 rounded-tile" role="alert">
           {error}
         </div>
       )}
 
       <form
-        className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 space-y-5"
+        className="bg-white border border-adm-line rounded-tile p-4 sm:p-6 space-y-5"
         onSubmit={(e) => {
           e.preventDefault()
           void save(false)
@@ -328,14 +328,14 @@ export default function NouveauClientPage() {
                   setConfirmDuplicate(false)
                   setError("")
                 }}
-                className={`flex items-center gap-3 text-left min-h-16 px-4 py-3 rounded-xl border-2 transition-colors ${
-                  type === value ? "border-primary bg-primary/5 text-primary" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                className={`flex items-center gap-3 text-left min-h-16 px-4 py-3 rounded-tile border-2 transition-colors ${
+                  type === value ? "border-primary bg-primary/5 text-adm-accent" : "border-adm-line bg-white text-adm-ink/85 hover:border-adm-field"
                 }`}
               >
                 <Icon className="h-6 w-6 shrink-0" />
                 <span className="min-w-0">
                   <span className="block text-base font-semibold">{title}</span>
-                  <span className="block text-sm text-gray-500">{hint}</span>
+                  <span className="block text-sm text-adm-muted">{hint}</span>
                 </span>
               </button>
             ))}
@@ -380,7 +380,7 @@ export default function NouveauClientPage() {
           <div>
             <label className={labelCls} htmlFor="nc-phone">Téléphone *</label>
             <div className="relative">
-              <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none" />
+              <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-adm-muted/70 pointer-events-none" />
               <input id="nc-phone" type="tel" inputMode="tel" className={`${inputCls} pl-11`} value={form.phone} onChange={set("phone")} placeholder="06 600 00 00" autoComplete="tel" />
             </div>
           </div>
@@ -400,7 +400,7 @@ export default function NouveauClientPage() {
 
         {/* Doublons : affichés près du téléphone, là où le commercial regarde en saisissant */}
       {shownDuplicates.length > 0 && (
-        <div ref={duplicatesRef} className={`scroll-mt-40 rounded-2xl border p-4 sm:p-5 ${confirmDuplicate ? "bg-amber-50 border-amber-300" : "bg-amber-50/60 border-amber-200"}`} role="alert">
+        <div ref={duplicatesRef} className={`scroll-mt-40 rounded-tile border p-4 sm:p-5 ${confirmDuplicate ? "bg-amber-50 border-amber-300" : "bg-amber-50/60 border-amber-200"}`} role="alert">
           <div className="flex items-start gap-3">
             <AlertTriangle className="h-6 w-6 shrink-0 text-amber-600 mt-0.5" />
             <div className="min-w-0 flex-1">
@@ -410,11 +410,11 @@ export default function NouveauClientPage() {
               <p className="text-base text-amber-800">Vérifiez qu&apos;il ne s&apos;agit pas du même client avant de l&apos;enregistrer une seconde fois.</p>
               <ul className="mt-3 space-y-2">
                 {shownDuplicates.map((d) => (
-                  <li key={d.id} className="bg-white border border-amber-200 rounded-xl px-3.5 py-2.5">
-                    <p className="text-base font-semibold text-gray-900">
-                      {d.label} <span className="font-normal text-gray-500">· {d.type === "B2B" ? "entreprise" : "particulier"}{d.isActive ? "" : " · inactif"}</span>
+                  <li key={d.id} className="bg-white border border-amber-200 rounded-tile px-3.5 py-2.5">
+                    <p className="text-base font-semibold text-adm-ink">
+                      {d.label} <span className="font-normal text-adm-muted">· {d.type === "B2B" ? "entreprise" : "particulier"}{d.isActive ? "" : " · inactif"}</span>
                     </p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-adm-muted">
                       {[d.phone, d.city, d.commercialName ? `suivi par ${d.commercialName}` : null].filter(Boolean).join(" · ") || "Sans coordonnées"}
                       <span className="text-amber-700 font-medium"> — {DUPLICATE_REASON_LABELS[d.reason]}</span>
                     </p>
@@ -427,7 +427,7 @@ export default function NouveauClientPage() {
                     type="button"
                     onClick={() => void save(true)}
                     disabled={saving}
-                    className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl bg-amber-600 text-white text-base font-semibold hover:bg-amber-700 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-tile bg-amber-600 text-white text-base font-semibold hover:bg-amber-700 disabled:opacity-60"
                   >
                     {saving && <Loader2 className="h-5 w-5 animate-spin" />}
                     C&apos;est un autre client : enregistrer quand même
@@ -435,7 +435,7 @@ export default function NouveauClientPage() {
                   <button
                     type="button"
                     onClick={() => setConfirmDuplicate(false)}
-                    className="inline-flex items-center min-h-12 px-4 rounded-xl bg-white border border-amber-300 text-base font-medium text-amber-900 hover:bg-amber-100"
+                    className="inline-flex items-center min-h-12 px-4 rounded-tile bg-white border border-amber-300 text-base font-medium text-amber-900 hover:bg-amber-100"
                   >
                     Corriger la saisie
                   </button>
@@ -447,24 +447,24 @@ export default function NouveauClientPage() {
       )}
 
         {/* Position sur la carte */}
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+        <div className="rounded-tile border border-adm-line bg-adm-head p-4">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={locate}
               disabled={locating}
-              className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl bg-white border border-gray-300 text-base font-medium text-gray-800 hover:border-primary hover:text-primary disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-tile bg-white border border-adm-field text-base font-medium text-adm-ink hover:border-primary hover:text-adm-accent disabled:opacity-60"
             >
               {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <LocateFixed className="h-5 w-5" />}
               {position ? "Reprendre ma position" : "Je suis chez le client : relever ma position"}
             </button>
             {position && (
-              <button type="button" onClick={() => setPosition(null)} className="inline-flex items-center min-h-12 px-3 text-base text-gray-600 underline">
+              <button type="button" onClick={() => setPosition(null)} className="inline-flex items-center min-h-12 px-3 text-base text-adm-muted underline">
                 Retirer
               </button>
             )}
           </div>
-          <p className="flex items-start gap-2 text-sm text-gray-600 mt-3">
+          <p className="flex items-start gap-2 text-sm text-adm-muted mt-3">
             <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
             {position
               ? `Position relevée (${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}), précise à ${position.accuracy} m près. Elle placera le client sur la carte de la zone commerciale.`
@@ -486,7 +486,7 @@ export default function NouveauClientPage() {
             </select>
           </div>
         ) : (
-          <p className="text-base text-gray-600">Ce client sera inscrit à votre nom : vous en serez le commercial attitré.</p>
+          <p className="text-base text-adm-muted">Ce client sera inscrit à votre nom : vous en serez le commercial attitré.</p>
         )}
 
         <div>
@@ -495,11 +495,11 @@ export default function NouveauClientPage() {
         </div>
 
         <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
-          <p className="text-sm text-gray-500">* champs obligatoires</p>
+          <p className="text-sm text-adm-muted">* champs obligatoires</p>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 min-h-14 px-6 rounded-xl bg-primary text-primary-foreground text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-14 px-6 rounded-tile bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-5 w-5 animate-spin" /> : <UserPlus className="h-5 w-5" />}
             Enregistrer le client
@@ -508,21 +508,21 @@ export default function NouveauClientPage() {
       </form>
 
       {recent.length > 0 && (
-        <section className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
-          <h2 className="text-base font-semibold text-gray-900 mb-3">{role === "COMMERCIAL" ? "Vos derniers clients inscrits" : "Derniers clients inscrits"}</h2>
-          <ul className="divide-y divide-gray-100">
+        <section className="bg-white border border-adm-line rounded-tile p-4 sm:p-6">
+          <h2 className="text-base font-semibold text-adm-ink mb-3">{role === "COMMERCIAL" ? "Vos derniers clients inscrits" : "Derniers clients inscrits"}</h2>
+          <ul className="divide-y divide-adm-line">
             {recent.map((c) => (
               <li key={c.id} className="flex items-center gap-3 py-3">
                 <span className={`h-10 w-10 shrink-0 rounded-lg flex items-center justify-center ${c.type === "B2B" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"}`}>
                   {c.type === "B2B" ? <Building2 className="h-5 w-5" /> : <UserIcon className="h-5 w-5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-base font-medium text-gray-900 truncate">{nameOf(c)}</span>
-                  <span className="block text-sm text-gray-500 truncate">
+                  <span className="block text-base font-medium text-adm-ink truncate">{nameOf(c)}</span>
+                  <span className="block text-sm text-adm-muted truncate">
                     {[c.type === "B2B" ? "Entreprise" : "Particulier", c.phone, c.city].filter(Boolean).join(" · ")}
                   </span>
                 </span>
-                <span className="text-sm text-gray-500 shrink-0">{new Date(c.createdAt).toLocaleDateString("fr-FR")}</span>
+                <span className="text-sm text-adm-muted shrink-0">{new Date(c.createdAt).toLocaleDateString("fr-FR")}</span>
               </li>
             ))}
           </ul>

@@ -8,7 +8,7 @@ import { LocalDateTime } from "./format"
 import { StatusPill } from "./status-pill"
 import { CASH_STATUS_LBL } from "./labels"
 
-const DASH = <span className="text-gray-400">—</span>
+const DASH = <span className="text-adm-muted/70">—</span>
 
 /** Sessions de caisse : ouverture, fermeture, soldes et écart. */
 export function CashDetails({ rows, total }: { rows: GlobalCashSessionDetail[]; total: number }) {
@@ -52,7 +52,7 @@ export function CashDetails({ rows, total }: { rows: GlobalCashSessionDetail[]; 
         ) : (
           <span
             className={`whitespace-nowrap font-semibold ${
-              r.gap === 0 ? "text-gray-900" : r.gap > 0 ? "text-green-700" : "text-red-700"
+              r.gap === 0 ? "text-adm-ink" : r.gap > 0 ? "text-green-700" : "text-red-700"
             }`}
           >
             {formatPrice(r.gap)}

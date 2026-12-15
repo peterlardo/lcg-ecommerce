@@ -6,7 +6,7 @@ import { CollapsibleSection } from "./collapsible-section"
 import { LocalDateTime } from "./format"
 import { MOVEMENT_LBL, MOVEMENT_NEGATIVE_TYPES } from "./labels"
 
-const DASH = <span className="text-gray-400">—</span>
+const DASH = <span className="text-adm-muted/70">—</span>
 
 /** Quantité signée : les quantités sont stockées en positif, le type porte le sens. */
 function signedQuantity(type: string, quantity: number) {
@@ -32,7 +32,7 @@ export function StockMovementsDetails({ rows, total }: { rows: GlobalMovementDet
       render: (r) => <LocalDateTime value={r.createdAt} className="whitespace-nowrap" />,
     },
     { key: "type", label: "Type", render: (r) => MOVEMENT_LBL[r.type] ?? r.type },
-    { key: "productName", label: "Produit", render: (r) => <span className="font-medium text-gray-900">{r.productName}</span> },
+    { key: "productName", label: "Produit", render: (r) => <span className="font-medium text-adm-ink">{r.productName}</span> },
     { key: "format", label: "Format", render: (r) => r.format },
     { key: "quantity", label: "Quantité", align: "right", render: (r) => signedQuantity(r.type, r.quantity).node },
     { key: "reason", label: "Motif", render: (r) => r.reason ?? DASH },

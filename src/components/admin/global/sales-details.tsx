@@ -8,7 +8,7 @@ import { LocalDateTime } from "./format"
 import { StatusPill } from "./status-pill"
 import { PAYMENT_METHOD_LBL, PAYMENT_STATUS_LBL, SOURCE_LBL } from "./labels"
 
-const DASH = <span className="text-gray-400">—</span>
+const DASH = <span className="text-adm-muted/70">—</span>
 
 /** Détail des ventes : chaque commande avec caissière, client, heure et montant. */
 export function SalesDetails({ rows, total }: { rows: GlobalSaleDetail[]; total: number }) {
@@ -21,7 +21,7 @@ export function SalesDetails({ rows, total }: { rows: GlobalSaleDetail[]; total:
     {
       key: "orderNumber",
       label: "N° commande",
-      render: (r) => <span className="whitespace-nowrap font-medium text-gray-900">{r.orderNumber}</span>,
+      render: (r) => <span className="whitespace-nowrap font-medium text-adm-ink">{r.orderNumber}</span>,
     },
     { key: "customerName", label: "Client", render: (r) => r.customerName ?? DASH },
     { key: "cashier", label: "Caissière", render: (r) => r.cashier ?? DASH },
@@ -45,7 +45,7 @@ export function SalesDetails({ rows, total }: { rows: GlobalSaleDetail[]; total:
       key: "total",
       label: "Total",
       align: "right",
-      render: (r) => <span className="whitespace-nowrap font-medium text-gray-900">{formatPrice(r.total)}</span>,
+      render: (r) => <span className="whitespace-nowrap font-medium text-adm-ink">{formatPrice(r.total)}</span>,
     },
     { key: "pointOfSale", label: "PDV", render: (r) => r.pointOfSale ?? DASH },
   ]

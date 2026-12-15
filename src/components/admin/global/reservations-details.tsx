@@ -7,7 +7,7 @@ import { LocalDateTime } from "./format"
 import { StatusPill } from "./status-pill"
 import { RESERVATION_STATUS_LBL } from "./labels"
 
-const DASH = <span className="text-gray-400">—</span>
+const DASH = <span className="text-adm-muted/70">—</span>
 
 /** Pré-commandes (réservations) : client, contact, créneau demandé et statut. */
 export function ReservationsDetails({ rows, total }: { rows: GlobalReservationDetail[]; total: number }) {

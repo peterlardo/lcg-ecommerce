@@ -94,14 +94,14 @@ export default function ProductionParametresPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Paramètres production</h1>
-          <p className="text-sm text-gray-500">Produits fabriqués, reliés aux formats vendus : la quantité conforme saisie au registre entre en stock sur ce format.</p>
+          <h1 className="text-2xl font-bold text-adm-ink">Paramètres production</h1>
+          <p className="text-sm text-adm-muted">Produits fabriqués, reliés aux formats vendus : la quantité conforme saisie au registre entre en stock sur ce format.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {unlinked.length > 0 && (
             <button onClick={importCatalogue} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100"><Download className="h-4 w-4" />Ajouter les formats du catalogue ({unlinked.length})</button>
           )}
-          <button onClick={add} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50"><Plus className="h-4 w-4" />Ajouter</button>
+          <button onClick={add} className="inline-flex items-center gap-2 rounded-lg border border-adm-line bg-white px-3 py-2 text-sm font-medium hover:bg-adm-head"><Plus className="h-4 w-4" />Ajouter</button>
           <button onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Enregistrer
           </button>
@@ -114,17 +114,17 @@ export default function ProductionParametresPage() {
           {unlinkedParams} produit(s) ne sont reliés à aucun format vendu : leurs lots seront enregistrés au registre mais <strong>n’entreront pas en stock</strong>. Choisissez un « Format vendu » ou supprimez la ligne.
         </div>
       )}
-      <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-        {loading ? <div className="p-8 text-center text-sm text-gray-500">Chargement...</div> : (
+      <div className="rounded-tile border border-adm-line bg-adm-tile overflow-hidden">
+        {loading ? <div className="p-8 text-center text-sm text-adm-muted">Chargement...</div> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500"><tr><th className="px-3 py-2">Produit</th><th className="px-3 py-2">Format vendu (stock)</th><th className="px-3 py-2">Code lot</th><th className="px-3 py-2">Unité</th><th className="px-3 py-2">Poids (kg)</th><th className="px-3 py-2">Objectif / jour</th><th className="px-3 py-2"></th></tr></thead>
-              <tbody className="divide-y divide-gray-100">
+              <thead className="bg-adm-head text-left text-xs uppercase text-adm-muted"><tr><th className="px-3 py-2">Produit</th><th className="px-3 py-2">Format vendu (stock)</th><th className="px-3 py-2">Code lot</th><th className="px-3 py-2">Unité</th><th className="px-3 py-2">Poids (kg)</th><th className="px-3 py-2">Objectif / jour</th><th className="px-3 py-2"></th></tr></thead>
+              <tbody className="divide-y divide-adm-line">
                 {params.map((p, i) => (
                   <tr key={p.id || i}>
-                    <td className="px-3 py-2"><input className="w-full rounded border border-gray-200 px-2 py-1" value={p.name} onChange={(e) => update(i, { name: e.target.value })} /></td>
+                    <td className="px-3 py-2"><input className="w-full rounded border border-adm-line px-2 py-1" value={p.name} onChange={(e) => update(i, { name: e.target.value })} /></td>
                     <td className="px-3 py-2">
-                      <select className={`w-56 rounded border px-2 py-1 ${p.variantId ? "border-gray-200" : "border-amber-300 bg-amber-50"}`} value={p.variantId || ""} onChange={(e) => update(i, { variantId: e.target.value || null })}>
+                      <select className={`w-56 rounded border px-2 py-1 ${p.variantId ? "border-adm-line" : "border-amber-300 bg-amber-50"}`} value={p.variantId || ""} onChange={(e) => update(i, { variantId: e.target.value || null })}>
                         <option value="">— Aucun (pas d’entrée en stock) —</option>
                         {variants.map((v) => {
                           const usedElsewhere = params.some((o, j) => j !== i && o.variantId === v.id)
@@ -132,22 +132,22 @@ export default function ProductionParametresPage() {
                         })}
                       </select>
                     </td>
-                    <td className="px-3 py-2"><input maxLength={4} className="w-24 rounded border border-gray-200 px-2 py-1 uppercase" value={p.code} onChange={(e) => update(i, { code: e.target.value.toUpperCase() })} /></td>
-                    <td className="px-3 py-2"><input className="w-24 rounded border border-gray-200 px-2 py-1" value={p.unit} onChange={(e) => update(i, { unit: e.target.value })} /></td>
-                    <td className="px-3 py-2"><input type="number" step="0.01" className="w-28 rounded border border-gray-200 px-2 py-1" value={p.weightKg} onChange={(e) => update(i, { weightKg: Number(e.target.value) })} /></td>
-                    <td className="px-3 py-2"><input type="number" className="w-28 rounded border border-gray-200 px-2 py-1" value={p.dailyObjective} onChange={(e) => update(i, { dailyObjective: Number(e.target.value) })} /></td>
+                    <td className="px-3 py-2"><input maxLength={4} className="w-24 rounded border border-adm-line px-2 py-1 uppercase" value={p.code} onChange={(e) => update(i, { code: e.target.value.toUpperCase() })} /></td>
+                    <td className="px-3 py-2"><input className="w-24 rounded border border-adm-line px-2 py-1" value={p.unit} onChange={(e) => update(i, { unit: e.target.value })} /></td>
+                    <td className="px-3 py-2"><input type="number" step="0.01" className="w-28 rounded border border-adm-line px-2 py-1" value={p.weightKg} onChange={(e) => update(i, { weightKg: Number(e.target.value) })} /></td>
+                    <td className="px-3 py-2"><input type="number" className="w-28 rounded border border-adm-line px-2 py-1" value={p.dailyObjective} onChange={(e) => update(i, { dailyObjective: Number(e.target.value) })} /></td>
                     <td className="px-3 py-2"><button onClick={() => remove(i)} className="rounded p-1 text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></td>
                   </tr>
                 ))}
-                {!params.length && <tr><td colSpan={7} className="px-4 py-6 text-center text-gray-500">Aucun paramètre. Cliquez sur Ajouter.</td></tr>}
+                {!params.length && <tr><td colSpan={7} className="px-4 py-6 text-center text-adm-muted">Aucun paramètre. Cliquez sur Ajouter.</td></tr>}
               </tbody>
               {params.length > 0 && (
-                <tfoot className="bg-gray-50 font-semibold">
+                <tfoot className="bg-adm-head font-semibold">
                   <tr>
                     <td className="px-3 py-2" colSpan={5}>Objectif journalier</td>
                     <td className="px-3 py-2" colSpan={2}>
                       {objectiveByUnit.map(([unit, q]) => `${q.toLocaleString("fr-FR")} ${unit}`).join(" · ") || "—"}
-                      {objectiveKg > 0 && <span className="ml-2 font-normal text-gray-500">≈ {objectiveKg.toLocaleString("fr-FR")} kg</span>}
+                      {objectiveKg > 0 && <span className="ml-2 font-normal text-adm-muted">≈ {objectiveKg.toLocaleString("fr-FR")} kg</span>}
                     </td>
                   </tr>
                 </tfoot>

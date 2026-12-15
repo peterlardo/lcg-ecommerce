@@ -8,7 +8,7 @@ import { LocalDateTime } from "./format"
 import { StatusPill } from "./status-pill"
 import { B2B_DOC_LBL, B2B_STATUS_LBL } from "./labels"
 
-const DASH = <span className="text-gray-400">—</span>
+const DASH = <span className="text-adm-muted/70">—</span>
 
 /** Documents commerciaux B2B : devis, commandes, livraisons, factures, avoirs. */
 export function B2bDetails({ rows, total }: { rows: GlobalB2bDocumentDetail[]; total: number }) {
@@ -21,7 +21,7 @@ export function B2bDetails({ rows, total }: { rows: GlobalB2bDocumentDetail[]; t
     {
       key: "reference",
       label: "N° document",
-      render: (r) => <span className="whitespace-nowrap font-medium text-gray-900">{r.reference}</span>,
+      render: (r) => <span className="whitespace-nowrap font-medium text-adm-ink">{r.reference}</span>,
     },
     { key: "type", label: "Type", render: (r) => B2B_DOC_LBL[r.type] ?? r.type },
     { key: "client", label: "Client", render: (r) => r.client ?? DASH },
@@ -29,7 +29,7 @@ export function B2bDetails({ rows, total }: { rows: GlobalB2bDocumentDetail[]; t
       key: "total",
       label: "Montant",
       align: "right",
-      render: (r) => <span className="whitespace-nowrap font-medium text-gray-900">{formatPrice(r.total)}</span>,
+      render: (r) => <span className="whitespace-nowrap font-medium text-adm-ink">{formatPrice(r.total)}</span>,
     },
     { key: "status", label: "Statut", render: (r) => <StatusPill status={r.status} label={B2B_STATUS_LBL[r.status] ?? r.status} /> },
   ]

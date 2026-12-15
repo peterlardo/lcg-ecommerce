@@ -39,7 +39,7 @@ interface Totals {
 const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   VALIDATED: "bg-green-100 text-green-700",
-  REJECTED: "bg-gray-100 text-gray-500 line-through",
+  REJECTED: "bg-adm-head text-adm-muted line-through",
 }
 
 /** Jour de Brazzaville (UTC+1), au format AAAA-MM-JJ. */
@@ -51,7 +51,7 @@ function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
 }
 
-const inputClass = "min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+const inputClass = "min-h-11 rounded-lg border border-adm-field bg-white px-3 py-2 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
 
 export default function EncaissementsPage() {
   const today = localDay(new Date())
@@ -166,42 +166,42 @@ export default function EncaissementsPage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900 sm:text-2xl">
-            <Banknote className="h-6 w-6 text-primary" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-adm-ink sm:text-2xl">
+            <Banknote className="h-6 w-6 text-adm-accent" />
             Encaissements
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-adm-muted">
             Règlements reçus sur les factures B2B. Les ventes au comptoir, payées au ticket, sont dans Caisse et Tickets.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/creances" className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+          <Link href="/admin/creances" className="inline-flex min-h-11 items-center rounded-lg border border-adm-field bg-white px-4 py-2 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">
             Voir les créances
           </Link>
-          <button type="button" onClick={exportCsv} disabled={payments.length === 0} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+          <button type="button" onClick={exportCsv} disabled={payments.length === 0} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-adm-field bg-white px-4 py-2 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head disabled:opacity-50">
             <Download className="h-4 w-4" /> Exporter (CSV)
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
+      <div className="flex flex-col gap-3 rounded-tile border border-adm-line bg-adm-tile p-3 sm:p-4">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
+          <label className="flex flex-col gap-1 text-sm font-medium text-adm-ink/85">
             Du
             <input type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} className={inputClass} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
+          <label className="flex flex-col gap-1 text-sm font-medium text-adm-ink/85">
             Au
             <input type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} className={inputClass} />
           </label>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setPeriod(today, today)} className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Aujourd&apos;hui</button>
-            <button type="button" onClick={() => setPeriod(monthStart, today)} className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Ce mois</button>
+            <button type="button" onClick={() => setPeriod(today, today)} className="min-h-11 rounded-lg border border-adm-field bg-white px-3 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">Aujourd&apos;hui</button>
+            <button type="button" onClick={() => setPeriod(monthStart, today)} className="min-h-11 rounded-lg border border-adm-field bg-white px-3 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">Ce mois</button>
           </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
             <input
               type="search"
               value={search}
@@ -227,36 +227,36 @@ export default function EncaissementsPage() {
 
       {totals && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <p className="text-sm font-medium text-gray-500">Encaissé (validé)</p>
+          <div className="rounded-tile border border-adm-line bg-adm-tile p-4">
+            <p className="text-sm font-medium text-adm-muted">Encaissé (validé)</p>
             <p className="mt-1 text-2xl font-bold text-green-700">{formatPrice(totals.validated)}</p>
-            <p className="text-sm text-gray-500">{totals.validatedCount} règlement{totals.validatedCount > 1 ? "s" : ""}</p>
+            <p className="text-sm text-adm-muted">{totals.validatedCount} règlement{totals.validatedCount > 1 ? "s" : ""}</p>
           </div>
           <button
             type="button"
             onClick={() => setStatus(status === "PENDING" ? "" : "PENDING")}
             aria-pressed={status === "PENDING"}
-            className={`rounded-xl border p-4 text-left ${status === "PENDING" ? "border-amber-400 bg-amber-50" : "border-gray-200 bg-white hover:bg-amber-50/50"}`}
+            className={`rounded-tile border p-4 text-left ${status === "PENDING" ? "border-amber-400 bg-amber-50" : "border-adm-line bg-white hover:bg-amber-50/50"}`}
           >
-            <p className="text-sm font-medium text-gray-500">À valider</p>
+            <p className="text-sm font-medium text-adm-muted">À valider</p>
             <p className="mt-1 text-2xl font-bold text-amber-700">{formatPrice(totals.pending)}</p>
-            <p className="text-sm text-gray-500">{totals.pendingCount} règlement{totals.pendingCount > 1 ? "s" : ""}{totals.pendingCount > 0 ? " · toucher pour les voir" : ""}</p>
+            <p className="text-sm text-adm-muted">{totals.pendingCount} règlement{totals.pendingCount > 1 ? "s" : ""}{totals.pendingCount > 0 ? " · toucher pour les voir" : ""}</p>
           </button>
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <p className="text-sm font-medium text-gray-500">Par moyen (validé)</p>
+          <div className="rounded-tile border border-adm-line bg-adm-tile p-4">
+            <p className="text-sm font-medium text-adm-muted">Par moyen (validé)</p>
             {totals.byMethod.length === 0 ? (
-              <p className="mt-1 text-sm text-gray-400">—</p>
+              <p className="mt-1 text-sm text-adm-muted/70">—</p>
             ) : (
               <ul className="mt-1 space-y-0.5 text-sm">
                 {totals.byMethod.map((m) => (
                   <li key={m.method} className="flex justify-between gap-2">
-                    <span className="text-gray-700">{RECEIPT_METHOD_LABEL[m.method] ?? m.method}</span>
-                    <span className="font-semibold text-gray-900">{formatPrice(m.amount)}</span>
+                    <span className="text-adm-ink/85">{RECEIPT_METHOD_LABEL[m.method] ?? m.method}</span>
+                    <span className="font-semibold text-adm-ink">{formatPrice(m.amount)}</span>
                   </li>
                 ))}
               </ul>
             )}
-            {totals.rejectedCount > 0 && <p className="mt-1 text-sm text-gray-500">Refusés : {totals.rejectedCount} ({formatPrice(totals.rejected)})</p>}
+            {totals.rejectedCount > 0 && <p className="mt-1 text-sm text-adm-muted">Refusés : {totals.rejectedCount} ({formatPrice(totals.rejected)})</p>}
           </div>
         </div>
       )}
@@ -273,15 +273,15 @@ export default function EncaissementsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        {loading && <p className="p-4 text-sm text-gray-500">Chargement des encaissements...</p>}
-        {!loading && payments.length === 0 && !error && <p className="p-8 text-center text-sm text-gray-500">Aucun règlement sur cette période.</p>}
+      <div className="overflow-hidden rounded-tile border border-adm-line bg-adm-tile">
+        {loading && <p className="p-4 text-sm text-adm-muted">Chargement des encaissements...</p>}
+        {!loading && payments.length === 0 && !error && <p className="p-8 text-center text-sm text-adm-muted">Aucun règlement sur cette période.</p>}
         {!loading && payments.length > 0 && (
           <>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[960px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <tr className="border-b border-adm-line text-xs font-semibold uppercase tracking-wide text-adm-muted">
                     <th className="px-3 py-2.5 sm:px-4">Date</th>
                     <th className="px-3 py-2.5">Client</th>
                     <th className="px-3 py-2.5">Facture</th>
@@ -292,25 +292,25 @@ export default function EncaissementsPage() {
                     {canValidate && <th className="px-3 py-2.5 text-right sm:px-4">Actions</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-adm-line">
                   {payments.map((p) => (
                     <tr key={p.id} className={p.validationStatus === "PENDING" ? "bg-amber-50/40" : ""}>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-gray-700 sm:px-4">{formatDateTime(p.createdAt)}</td>
-                      <td className="px-3 py-2.5 font-semibold text-gray-900">{p.clientName}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-adm-ink/85 sm:px-4">{formatDateTime(p.createdAt)}</td>
+                      <td className="px-3 py-2.5 font-semibold text-adm-ink">{p.clientName}</td>
                       <td className="px-3 py-2.5">
                         {p.invoice ? (
-                          <Link href={`/admin/bons-b2b/${p.invoice.id}/document`} className="whitespace-nowrap font-mono text-sm text-primary underline-offset-2 hover:underline">{p.invoice.reference}</Link>
+                          <Link href={`/admin/bons-b2b/${p.invoice.id}/document`} className="whitespace-nowrap font-mono text-sm text-adm-accent underline-offset-2 hover:underline">{p.invoice.reference}</Link>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-adm-muted/70">—</span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-gray-700">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-adm-ink/85">
                         {RECEIPT_METHOD_LABEL[p.method] ?? p.method}
-                        {p.reference && <span className="block font-mono text-xs text-gray-500">{p.method === "CHEQUE" ? "n°" : "réf."} {p.reference}</span>}
-                        {p.bank && <span className="block text-xs text-gray-500">{p.bank}</span>}
+                        {p.reference && <span className="block font-mono text-xs text-adm-muted">{p.method === "CHEQUE" ? "n°" : "réf."} {p.reference}</span>}
+                        {p.bank && <span className="block text-xs text-adm-muted">{p.bank}</span>}
                         {/* justificatifs : preuve du virement, scan du chèque */}
                         {(p.proofs ?? []).map((proof, i) => (
-                          <a key={proof.id} href={`/api/encaissements/preuves/${proof.id}`} target="_blank" rel="noopener" className="mt-1 flex items-center gap-1 text-xs font-semibold text-primary underline-offset-2 hover:underline">
+                          <a key={proof.id} href={`/api/encaissements/preuves/${proof.id}`} target="_blank" rel="noopener" className="mt-1 flex items-center gap-1 text-xs font-semibold text-adm-accent underline-offset-2 hover:underline">
                             <Paperclip className="h-3.5 w-3.5" /> {p.method === "CHEQUE" ? "Scan du chèque" : p.method === "BANK_TRANSFER" ? "Preuve du virement" : "Justificatif"}{(p.proofs?.length ?? 0) > 1 ? ` ${i + 1}` : ""}
                           </a>
                         ))}
@@ -318,17 +318,17 @@ export default function EncaissementsPage() {
                           <span className="mt-1 block text-xs font-semibold text-red-600">Aucun justificatif</span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-base font-bold text-gray-900">{formatPrice(p.amount)}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-base font-bold text-adm-ink">{formatPrice(p.amount)}</td>
                       <td className="px-3 py-2.5">
-                        <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[p.validationStatus] ?? "bg-gray-100 text-gray-700"}`}>{VALIDATION_LABEL[p.validationStatus] ?? p.validationStatus}</span>
+                        <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[p.validationStatus] ?? "bg-adm-head text-adm-ink/85"}`}>{VALIDATION_LABEL[p.validationStatus] ?? p.validationStatus}</span>
                         {p.validationStatus !== "PENDING" && p.validatedBy && (
-                          <span className="block text-xs text-gray-500">par {p.validatedBy}</span>
+                          <span className="block text-xs text-adm-muted">par {p.validatedBy}</span>
                         )}
-                        {p.rejectReason && <span className="block text-xs text-gray-500">{p.rejectReason}</span>}
+                        {p.rejectReason && <span className="block text-xs text-adm-muted">{p.rejectReason}</span>}
                       </td>
-                      <td className="px-3 py-2.5 text-gray-700">
-                        {p.receivedBy ?? <span className="text-gray-400">—</span>}
-                        {p.notes && <span className="block text-xs text-gray-500">{p.notes}</span>}
+                      <td className="px-3 py-2.5 text-adm-ink/85">
+                        {p.receivedBy ?? <span className="text-adm-muted/70">—</span>}
+                        {p.notes && <span className="block text-xs text-adm-muted">{p.notes}</span>}
                       </td>
                       {canValidate && (
                         <td className="px-3 py-2.5 sm:px-4">
@@ -359,8 +359,8 @@ export default function EncaissementsPage() {
                 </tbody>
               </table>
             </div>
-            <p className="border-t border-gray-100 px-4 py-3 text-sm text-gray-500">
-              {count} règlement{count > 1 ? "s" : ""} · validés affichés : <span className="font-semibold text-gray-900">{formatPrice(shownTotal)}</span>
+            <p className="border-t border-adm-line px-4 py-3 text-sm text-adm-muted">
+              {count} règlement{count > 1 ? "s" : ""} · validés affichés : <span className="font-semibold text-adm-ink">{formatPrice(shownTotal)}</span>
               {truncated ? ` · seuls les ${payments.length} plus récents sont affichés : réduisez la période pour voir les autres` : ""}
             </p>
           </>
@@ -371,18 +371,18 @@ export default function EncaissementsPage() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={(e) => { if (e.target === e.currentTarget && !busy) setRejecting(null) }}>
           <form
             onSubmit={(e) => { e.preventDefault(); if (rejectReason.trim()) void decide(rejecting, "reject", rejectReason.trim()) }}
-            className="w-full rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-2xl sm:p-6"
+            className="w-full rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-tile sm:p-6"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Refuser ce règlement</h2>
-                <p className="text-sm text-gray-500">{rejecting.clientName} · {formatPrice(rejecting.amount)} · {RECEIPT_METHOD_LABEL[rejecting.method] ?? rejecting.method}</p>
+                <h2 className="text-lg font-bold text-adm-ink">Refuser ce règlement</h2>
+                <p className="text-sm text-adm-muted">{rejecting.clientName} · {formatPrice(rejecting.amount)} · {RECEIPT_METHOD_LABEL[rejecting.method] ?? rejecting.method}</p>
               </div>
-              <button type="button" onClick={() => setRejecting(null)} aria-label="Fermer" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+              <button type="button" onClick={() => setRejecting(null)} aria-label="Fermer" className="rounded-lg p-2 text-adm-muted/70 hover:bg-adm-head hover:text-adm-muted">
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-adm-ink/85">
               Motif (obligatoire)
               <input
                 type="text"
@@ -394,9 +394,9 @@ export default function EncaissementsPage() {
                 className={`${inputClass} mt-1 w-full`}
               />
             </label>
-            <p className="mt-2 text-sm text-gray-500">Le règlement ne comptera plus : la somme redevient due sur la facture.</p>
+            <p className="mt-2 text-sm text-adm-muted">Le règlement ne comptera plus : la somme redevient due sur la facture.</p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setRejecting(null)} disabled={busy !== null} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50">Annuler</button>
+              <button type="button" onClick={() => setRejecting(null)} disabled={busy !== null} className="min-h-11 rounded-lg border border-adm-field bg-white px-4 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">Annuler</button>
               <button type="submit" disabled={busy !== null || !rejectReason.trim()} className="min-h-11 rounded-lg bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
                 {busy ? "Enregistrement…" : "Refuser le règlement"}
               </button>

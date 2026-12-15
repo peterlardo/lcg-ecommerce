@@ -51,45 +51,45 @@ export default function MessagesPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Messages</h1>
-        <p className="text-sm text-gray-500">
+        <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Messages</h1>
+        <p className="text-sm text-adm-muted">
           {messages.filter((m) => !m.lu).length} non lu{messages.filter((m) => !m.lu).length > 1 ? "s" : ""}
         </p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <input
             type="text"
             placeholder="Rechercher dans les messages..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+            className="w-full pl-9 pr-4 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
           />
         </div>
         <div className="relative">
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as typeof filter)}
-            className="pl-3 pr-8 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 appearance-none bg-white"
+            className="pl-3 pr-8 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent appearance-none bg-white"
           >
             <option value="all">Tous</option>
             <option value="unread">Non lus</option>
             <option value="read">Lus</option>
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70 pointer-events-none" />
         </div>
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-8 text-center">
-          <p className="text-xs sm:text-sm text-gray-500">Chargement...</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-8 text-center">
+          <p className="text-xs sm:text-sm text-adm-muted">Chargement...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-8 text-center">
-          <MessageSquare className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-          <p className="text-xs sm:text-sm text-gray-500">Aucun message trouvé</p>
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-8 text-center">
+          <MessageSquare className="h-10 w-10 text-adm-muted/70 mx-auto mb-3" />
+          <p className="text-xs sm:text-sm text-adm-muted">Aucun message trouvé</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -101,29 +101,29 @@ export default function MessagesPage() {
                   setSelected(msg)
                   if (!msg.lu) handleMarkRead(msg.id)
                 }}
-                className={`w-full text-left p-3 sm:p-4 rounded-xl border transition-all ${
+                className={`w-full text-left p-3 sm:p-4 rounded-tile border transition-all ${
                   selected?.id === msg.id
-                    ? "border-primary-300 bg-primary-50/50"
+                    ? "border-adm-accent/30 bg-adm-soft/50"
                     : !msg.lu
-                      ? "border-primary-200 bg-white shadow-sm"
-                      : "border-gray-200 bg-white hover:shadow-sm"
+                      ? "border-adm-accent/30 bg-white shadow-sm"
+                      : "border-adm-line bg-white hover:shadow-sm"
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <div
                     className={`w-2 h-2 rounded-full mt-2 shrink-0 ${
-                      !msg.lu ? "bg-primary-500" : "bg-transparent"
+                      !msg.lu ? "bg-linear-to-r from-adm-accent to-adm-deep" : "bg-transparent"
                     }`}
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className={`text-xs sm:text-sm truncate ${!msg.lu ? "font-semibold text-gray-900" : "font-medium text-gray-700"}`}>
+                      <p className={`text-xs sm:text-sm truncate ${!msg.lu ? "font-semibold text-adm-ink" : "font-medium text-adm-ink/85"}`}>
                         {msg.nom}
                       </p>
-                      <span className="shrink-0 text-xs text-gray-400">{new Date(msg.createdAt).toLocaleDateString("fr-FR")}</span>
+                      <span className="shrink-0 text-xs text-adm-muted/70">{new Date(msg.createdAt).toLocaleDateString("fr-FR")}</span>
                     </div>
-                    <p className="text-xs text-gray-500 mt-0.5">{msg.objet}</p>
-                    <p className="text-xs text-gray-400 mt-1 truncate">{msg.message}</p>
+                    <p className="text-xs text-adm-muted mt-0.5">{msg.objet}</p>
+                    <p className="text-xs text-adm-muted/70 mt-1 truncate">{msg.message}</p>
                   </div>
                 </div>
               </button>
@@ -132,11 +132,11 @@ export default function MessagesPage() {
 
           <div className={`${selected ? "block" : "hidden lg:block"} lg:col-span-2`}>
             {selected ? (
-              <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
+              <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-6">
                 <div className="mb-3 lg:hidden">
                   <button
                     onClick={() => setSelected(null)}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-900"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-adm-muted hover:text-adm-ink"
                   >
                     <ChevronLeft className="h-4 w-4" /> Retour aux messages
                   </button>
@@ -144,14 +144,14 @@ export default function MessagesPage() {
 
                 <div className="flex items-start justify-between mb-4 sm:mb-6">
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-gray-900">{selected.nom}</h2>
-                    <p className="text-sm text-gray-500">{selected.objet}</p>
+                    <h2 className="text-base sm:text-lg font-bold text-adm-ink">{selected.nom}</h2>
+                    <p className="text-sm text-adm-muted">{selected.objet}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {!selected.lu && (
                       <button
                         onClick={() => handleMarkRead(selected.id)}
-                        className="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                        className="p-2 text-adm-muted/70 hover:text-adm-accent hover:bg-adm-soft rounded-lg transition-colors"
                         title="Marquer comme lu"
                       >
                         <Eye className="h-4 w-4" />
@@ -159,7 +159,7 @@ export default function MessagesPage() {
                     )}
                     <button
                       onClick={() => handleDelete(selected.id)}
-                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-adm-muted/70 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                       title="Supprimer"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -167,36 +167,36 @@ export default function MessagesPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6 p-3 sm:p-4 bg-gray-50 rounded-lg">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6 p-3 sm:p-4 bg-adm-head rounded-lg">
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase">Nom</p>
-                    <p className="text-sm text-gray-900 mt-0.5">{selected.nom}</p>
+                    <p className="text-xs font-semibold text-adm-muted uppercase">Nom</p>
+                    <p className="text-sm text-adm-ink mt-0.5">{selected.nom}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase">Téléphone</p>
-                    <p className="text-sm text-gray-900 mt-0.5">{selected.telephone}</p>
+                    <p className="text-xs font-semibold text-adm-muted uppercase">Téléphone</p>
+                    <p className="text-sm text-adm-ink mt-0.5">{selected.telephone}</p>
                   </div>
                   {selected.email && (
                     <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase">Email</p>
-                      <p className="text-sm text-gray-900 mt-0.5 break-all">{selected.email}</p>
+                      <p className="text-xs font-semibold text-adm-muted uppercase">Email</p>
+                      <p className="text-sm text-adm-ink mt-0.5 break-all">{selected.email}</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase">Date</p>
-                    <p className="text-sm text-gray-900 mt-0.5">{selected.createdAt}</p>
+                    <p className="text-xs font-semibold text-adm-muted uppercase">Date</p>
+                    <p className="text-sm text-adm-ink mt-0.5">{selected.createdAt}</p>
                   </div>
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Message</p>
-                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{selected.message}</p>
+                  <p className="text-xs font-semibold text-adm-muted uppercase mb-2">Message</p>
+                  <p className="text-xs sm:text-sm text-adm-ink/85 leading-relaxed whitespace-pre-wrap">{selected.message}</p>
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-8 text-center flex flex-col items-center justify-center min-h-[200px] sm:min-h-[300px]">
-                <MessageSquare className="h-12 w-12 text-gray-300 mb-4" />
-                <p className="text-xs sm:text-sm text-gray-500">Sélectionnez un message pour le lire</p>
+              <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-8 text-center flex flex-col items-center justify-center min-h-[200px] sm:min-h-[300px]">
+                <MessageSquare className="h-12 w-12 text-adm-muted/70 mb-4" />
+                <p className="text-xs sm:text-sm text-adm-muted">Sélectionnez un message pour le lire</p>
               </div>
             )}
           </div>

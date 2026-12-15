@@ -145,11 +145,11 @@ export function CreancesPanel() {
     <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-            <HandCoins className="h-6 w-6 shrink-0 text-primary" />
+          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-adm-ink sm:text-2xl">
+            <HandCoins className="h-6 w-6 shrink-0 text-adm-accent" />
             Créances
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-adm-muted">
             {tab === "factures"
               ? `Impayés à recouvrer — ${filtered.length} ligne${filtered.length > 1 ? "s" : ""} — reste ${formatPrice(totalBalance)}`
               : tab === "aging"
@@ -175,7 +175,7 @@ export function CreancesPanel() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {(
             [
-              { label: "À recevoir", value: formatPrice(summary.totalBalance), detail: "", tone: "text-gray-900" },
+              { label: "À recevoir", value: formatPrice(summary.totalBalance), detail: "", tone: "text-adm-ink" },
               { label: "En retard", value: formatPrice(summary.overdueBalance), detail: "", tone: "text-red-700" },
               {
                 label: "Promesses en cours",
@@ -183,22 +183,22 @@ export function CreancesPanel() {
                 detail: `${summary.promisePendingCount} promesse${summary.promisePendingCount > 1 ? "s" : ""}`,
                 tone: "text-blue-700",
               },
-              { label: "Clients débiteurs", value: String(summary.debtorClients), detail: "", tone: "text-gray-900" },
-              { label: "Au-dessus du plafond", value: String(summary.clientsOverLimit), detail: "", tone: summary.clientsOverLimit > 0 ? "text-red-700" : "text-gray-900" },
-              { label: "Plafonds accordés", value: formatPrice(summary.creditLimitTotal), detail: "", tone: "text-gray-900" },
+              { label: "Clients débiteurs", value: String(summary.debtorClients), detail: "", tone: "text-adm-ink" },
+              { label: "Au-dessus du plafond", value: String(summary.clientsOverLimit), detail: "", tone: summary.clientsOverLimit > 0 ? "text-red-700" : "text-adm-ink" },
+              { label: "Plafonds accordés", value: formatPrice(summary.creditLimitTotal), detail: "", tone: "text-adm-ink" },
             ] as { label: string; value: string; detail: string; tone: string }[]
           ).map((kpi) => (
-            <div key={kpi.label} className="rounded-xl border border-gray-200 bg-white p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{kpi.label}</p>
+            <div key={kpi.label} className="rounded-tile border border-adm-line bg-adm-tile p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-adm-muted">{kpi.label}</p>
               <p className={`mt-1 text-lg font-bold sm:text-xl ${kpi.tone}`}>{kpi.value}</p>
-              {kpi.detail && <p className="text-xs text-gray-500">{kpi.detail}</p>}
+              {kpi.detail && <p className="text-xs text-adm-muted">{kpi.detail}</p>}
             </div>
           ))}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-0 border-b border-gray-200 px-3 pt-1 sm:px-4">
+      <div className="overflow-hidden rounded-tile border border-adm-line bg-adm-tile">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-0 border-b border-adm-line px-3 pt-1 sm:px-4">
           <div className="-mb-px flex gap-1 overflow-x-auto">
             {(
               [
@@ -213,13 +213,13 @@ export function CreancesPanel() {
                 onClick={() => setTab(t.key)}
                 className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold transition-colors sm:px-4 ${
                   tab === t.key
-                    ? "border-primary text-primary"
-                    : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-800"
+                    ? "border-primary text-adm-accent"
+                    : "border-transparent text-adm-muted hover:border-adm-field hover:text-adm-ink"
                 }`}
               >
                 <t.Icon className="h-4 w-4 shrink-0" aria-hidden />
                 {t.label}
-                <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${tab === t.key ? "bg-primary/10 text-primary" : "bg-gray-100 text-gray-600"}`}>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${tab === t.key ? "bg-primary/10 text-adm-accent" : "bg-adm-head text-adm-muted"}`}>
                   {t.count}
                 </span>
               </button>
@@ -229,7 +229,7 @@ export function CreancesPanel() {
             <button
               type="button"
               onClick={() => setClientFilter(null)}
-              className="mb-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 text-sm font-medium text-primary hover:bg-primary/10"
+              className="mb-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 text-sm font-medium text-adm-accent hover:bg-primary/10"
             >
               Client : {byClient.find((c) => c.clientId === clientFilter)?.clientName ?? "sélectionné"}
               <X className="h-4 w-4" />
@@ -239,8 +239,8 @@ export function CreancesPanel() {
 
         {tab === "factures" && (
           <>
-            <div className="flex flex-col gap-3 border-b border-gray-100 bg-gray-50/60 p-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <div className="flex flex-wrap gap-1 rounded-lg border border-gray-200 bg-white p-1">
+            <div className="flex flex-col gap-3 border-b border-adm-line bg-adm-head p-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="flex flex-wrap gap-1 rounded-lg border border-adm-line bg-white p-1">
                 {(() => {
                   const tabs: { key: "all" | "ORDINAIRES" | "B2B" | "PARTENAIRE"; label: string; count?: number }[] = [
                     { key: "all", label: "Tous" },
@@ -253,7 +253,7 @@ export function CreancesPanel() {
                       key={t.key}
                       type="button"
                       onClick={() => setTypeFilter(t.key)}
-                      className={`rounded-md px-3 py-1.5 text-sm font-semibold ${typeFilter === t.key ? "bg-primary text-white" : "text-gray-700 hover:bg-gray-50"}`}
+                      className={`rounded-md px-3 py-1.5 text-sm font-semibold ${typeFilter === t.key ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "text-adm-ink/85 hover:bg-adm-head"}`}
                     >
                       {t.count === undefined ? t.label : `${t.label} (${t.count})`}
                     </button>
@@ -261,29 +261,29 @@ export function CreancesPanel() {
                 })()}
               </div>
               <div className="relative min-w-0 sm:w-64">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Client ou référence…"
-                  className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                  className="w-full rounded-lg border border-adm-field bg-white py-2 pl-9 pr-3 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
                 />
               </div>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-adm-ink/85">
                 <input type="checkbox" checked={onlyOverdue} onChange={(e) => setOnlyOverdue(e.target.checked)} />
                 À relancer (échéance dépassée)
               </label>
             </div>
-            {loading && <p className="p-4 text-sm text-gray-500">Chargement des créances...</p>}
+            {loading && <p className="p-4 text-sm text-adm-muted">Chargement des créances...</p>}
             {!loading && filtered.length === 0 && (
-              <p className="p-8 text-center text-sm text-gray-500">{creances.length === 0 ? "Aucune créance : toutes les factures émises sont soldées." : "Aucune créance pour ces critères."}</p>
+              <p className="p-8 text-center text-sm text-adm-muted">{creances.length === 0 ? "Aucune créance : toutes les factures émises sont soldées." : "Aucune créance pour ces critères."}</p>
             )}
             {!loading && filtered.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <tr className="border-b border-adm-line text-xs font-semibold uppercase tracking-wide text-adm-muted">
                   <th className="px-3 py-2.5 sm:px-4">Client</th>
                   <th className="px-3 py-2.5">Type</th>
                   <th className="px-3 py-2.5">Référence</th>
@@ -296,13 +296,13 @@ export function CreancesPanel() {
                   <th className="px-3 py-2.5 text-right sm:px-4">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-adm-line">
                 {filtered.map((c) => (
                   <tr key={c.id} className={overLimit(c) ? "bg-red-50/60" : ""}>
                     <td className="px-3 py-2.5 sm:px-4">
-                      <p className="font-semibold text-gray-900">{c.clientName}</p>
+                      <p className="font-semibold text-adm-ink">{c.clientName}</p>
                       {c.creditLimit !== null && (
-                        <p className={`text-xs ${overLimit(c) ? "font-semibold text-red-700" : "text-gray-500"}`}>
+                        <p className={`text-xs ${overLimit(c) ? "font-semibold text-red-700" : "text-adm-muted"}`}>
                           Plafond {formatPrice(c.creditLimit)}{overLimit(c) ? " · dépassé" : ""}
                         </p>
                       )}
@@ -315,32 +315,32 @@ export function CreancesPanel() {
                       </span>
                     </td>
                     <td className="px-3 py-2.5">
-                      <p className="font-mono text-xs text-gray-700">{c.reference}</p>
-                      <p className="text-xs text-gray-500">{c.kind === "b2b" ? "Facture du" : "Vente du"} {formatDate(c.createdAt)}</p>
+                      <p className="font-mono text-xs text-adm-ink/85">{c.reference}</p>
+                      <p className="text-xs text-adm-muted">{c.kind === "b2b" ? "Facture du" : "Vente du"} {formatDate(c.createdAt)}</p>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right text-gray-700">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right text-adm-ink/85">
                       {formatPrice(c.total)}
-                      {c.credited > 0 && <span className="block text-xs text-gray-500">avoir − {formatPrice(c.credited)}</span>}
+                      {c.credited > 0 && <span className="block text-xs text-adm-muted">avoir − {formatPrice(c.credited)}</span>}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right text-gray-700">{formatPrice(c.paid)}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right text-adm-ink/85">{formatPrice(c.paid)}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-right">
                       {c.pendingAmount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">{formatPrice(c.pendingAmount)}</span>}
                       {c.promisePending > 0 && <span className="block text-xs text-blue-700">Promesse : {formatPrice(c.promisePending)}</span>}
-                      {c.pendingAmount <= 0 && c.promisePending <= 0 && <span className="text-gray-400">—</span>}
+                      {c.pendingAmount <= 0 && c.promisePending <= 0 && <span className="text-adm-muted/70">—</span>}
                     </td>
-                    <td className={`whitespace-nowrap px-3 py-2.5 text-right text-base font-bold ${c.overdue ? "text-red-700" : "text-gray-900"}`}>{formatPrice(c.balance)}</td>
+                    <td className={`whitespace-nowrap px-3 py-2.5 text-right text-base font-bold ${c.overdue ? "text-red-700" : "text-adm-ink"}`}>{formatPrice(c.balance)}</td>
                     <td className="whitespace-nowrap px-3 py-2.5">
-                      <p className={c.overdue ? "font-semibold text-red-700" : "text-gray-700"}>{formatDate(c.dueDate)}</p>
-                      <p className="text-xs text-gray-500">{c.overdue ? "dépassée" : `${c.paymentTermsDays} jours`}</p>
+                      <p className={c.overdue ? "font-semibold text-red-700" : "text-adm-ink/85"}>{formatDate(c.dueDate)}</p>
+                      <p className="text-xs text-adm-muted">{c.overdue ? "dépassée" : `${c.paymentTermsDays} jours`}</p>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-gray-700">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-adm-ink/85">
                       {c.reminderCount > 0 ? (
                         <>
                           {c.reminderCount}
-                          {c.lastReminderAt && <span className="block text-xs text-gray-500">dernière le {formatDate(c.lastReminderAt)}</span>}
+                          {c.lastReminderAt && <span className="block text-xs text-adm-muted">dernière le {formatDate(c.lastReminderAt)}</span>}
                         </>
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span className="text-adm-muted/70">—</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5 sm:px-4">
@@ -361,7 +361,7 @@ export function CreancesPanel() {
                               type="button"
                               onClick={() => act(c, "reminder")}
                               disabled={busy !== null}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-adm-field bg-white px-3 py-2 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head disabled:opacity-50"
                             >
                               <BellRing className="h-4 w-4" /> {busy === `reminder-${c.id}` ? "Relance…" : "Relancer"}
                             </button>
@@ -369,7 +369,7 @@ export function CreancesPanel() {
                               <button
                                 type="button"
                                 onClick={() => openPayment(c)}
-                                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
+                                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
                               >
                                 <HandCoins className="h-4 w-4" /> Encaisser
                               </button>
@@ -378,11 +378,11 @@ export function CreancesPanel() {
                         ) : (
                           <div className="flex flex-wrap justify-end gap-2">
                             {c.balance > 0 && (
-                              <button type="button" onClick={() => setPayingOrder(c)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:opacity-90">
+                              <button type="button" onClick={() => setPayingOrder(c)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-3 py-2 text-sm font-semibold text-white hover:opacity-90">
                                 <HandCoins className="h-4 w-4" /> Encaisser
                               </button>
                             )}
-                            <a href={`/admin/commandes/${c.id}/facture`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                            <a href={`/admin/commandes/${c.id}/facture`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-adm-field bg-white px-3 py-2 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">
                               Voir commande
                             </a>
                           </div>
@@ -400,26 +400,26 @@ export function CreancesPanel() {
 
       {tab === "aging" && (
           <div className="overflow-x-auto">
-          <div className="grid min-w-[900px] grid-cols-5 divide-x divide-gray-100">
+          <div className="grid min-w-[900px] grid-cols-5 divide-x divide-adm-line">
             {aging.map((bucket) => (
               <div key={bucket.key} className="p-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{bucket.label}</p>
-                <p className={`mt-1 text-lg font-bold ${bucket.key === "not_due" ? "text-gray-900" : "text-red-700"}`}>{formatPrice(bucket.balance)}</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-wide text-adm-muted">{bucket.label}</p>
+                <p className={`mt-1 text-lg font-bold ${bucket.key === "not_due" ? "text-adm-ink" : "text-red-700"}`}>{formatPrice(bucket.balance)}</p>
+                <p className="text-xs text-adm-muted">
                   {bucket.count} facture{bucket.count > 1 ? "s" : ""} · {bucket.clients} client{bucket.clients > 1 ? "s" : ""}
                 </p>
                 <ul className="mt-2 space-y-2">
                   {bucket.lines.map((line) => (
-                    <li key={line.id} className="rounded-lg bg-gray-50 p-2 text-xs">
-                      <p className="font-mono text-gray-700">{line.reference}</p>
-                      <p className="truncate font-semibold text-gray-900">{line.clientName}</p>
-                      <p className="font-bold text-gray-900">{formatPrice(line.balance)}</p>
-                      <p className="text-gray-500">
+                    <li key={line.id} className="rounded-lg bg-adm-head p-2 text-xs">
+                      <p className="font-mono text-adm-ink/85">{line.reference}</p>
+                      <p className="truncate font-semibold text-adm-ink">{line.clientName}</p>
+                      <p className="font-bold text-adm-ink">{formatPrice(line.balance)}</p>
+                      <p className="text-adm-muted">
                         {formatDate(line.dueDate)} · {line.daysLate > 0 ? `${line.daysLate} j de retard` : "à échoir"}
                       </p>
                     </li>
                   ))}
-                  {bucket.lines.length === 0 && <li className="text-gray-400">Aucune facture</li>}
+                  {bucket.lines.length === 0 && <li className="text-adm-muted/70">Aucune facture</li>}
                 </ul>
               </div>
             ))}
@@ -430,12 +430,12 @@ export function CreancesPanel() {
       {tab === "clients" && (
           <>
           {byClient.length === 0 ? (
-            <p className="p-8 text-center text-sm text-gray-500">Aucun client débiteur.</p>
+            <p className="p-8 text-center text-sm text-adm-muted">Aucun client débiteur.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[980px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <tr className="border-b border-adm-line text-xs font-semibold uppercase tracking-wide text-adm-muted">
                     <th className="px-3 py-2.5 sm:px-4">Client</th>
                     <th className="px-3 py-2.5 text-right">Encours</th>
                     <th className="px-3 py-2.5 text-right">Dont en retard</th>
@@ -446,25 +446,25 @@ export function CreancesPanel() {
                     <th className="px-3 py-2.5 text-right sm:px-4">Détail</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-adm-line">
                   {byClient.map((client) => (
                     <tr key={client.clientId} className={client.overLimit ? "bg-red-50/60" : ""}>
                       <td className="px-3 py-2.5 sm:px-4">
-                        <p className="font-semibold text-gray-900">{client.clientName}</p>
-                        {client.commercialName && <p className="text-xs text-gray-500">Commercial : {client.commercialName}</p>}
+                        <p className="font-semibold text-adm-ink">{client.clientName}</p>
+                        {client.commercialName && <p className="text-xs text-adm-muted">Commercial : {client.commercialName}</p>}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-base font-bold text-gray-900">{formatPrice(client.balance)}</td>
-                      <td className={`whitespace-nowrap px-3 py-2.5 text-right font-semibold ${client.overdueBalance > 0 ? "text-red-700" : "text-gray-500"}`}>{formatPrice(client.overdueBalance)}</td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-gray-700">{client.oldestOverdueDays > 0 ? `${client.oldestOverdueDays} j` : "—"}</td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-gray-700">{client.openInvoices}</td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-gray-700">{client.nextDueDate ? formatDate(client.nextDueDate) : "—"}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-base font-bold text-adm-ink">{formatPrice(client.balance)}</td>
+                      <td className={`whitespace-nowrap px-3 py-2.5 text-right font-semibold ${client.overdueBalance > 0 ? "text-red-700" : "text-adm-muted"}`}>{formatPrice(client.overdueBalance)}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-adm-ink/85">{client.oldestOverdueDays > 0 ? `${client.oldestOverdueDays} j` : "—"}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-adm-ink/85">{client.openInvoices}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-adm-ink/85">{client.nextDueDate ? formatDate(client.nextDueDate) : "—"}</td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         {client.creditLimit !== null ? (
-                          <span className={client.overLimit ? "font-semibold text-red-700" : "text-gray-700"}>
+                          <span className={client.overLimit ? "font-semibold text-red-700" : "text-adm-ink/85"}>
                             {formatPrice(client.creditLimit)}{client.overLimit ? " · dépassé" : ""}
                           </span>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-adm-muted/70">—</span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-right sm:px-4">
@@ -474,7 +474,7 @@ export function CreancesPanel() {
                             setClientFilter(client.clientId)
                             setTab("factures")
                           }}
-                          className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                          className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border border-adm-field bg-white px-3 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head"
                         >
                           Voir les factures
                         </button>

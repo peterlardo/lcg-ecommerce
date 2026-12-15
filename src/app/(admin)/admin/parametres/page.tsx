@@ -50,7 +50,7 @@ function SaveBtn({ section, label, saving, saved, onSave }: { section: string; l
       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
         isSaved
           ? "bg-green-100 text-green-700 border border-green-200"
-          : "bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
+          : "bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground hover:opacity-90 disabled:opacity-50"
       }`}
     >
       {isActive ? (
@@ -303,22 +303,22 @@ export default function ParametresPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Paramètres</h1>
-        <Settings className="h-5 w-5 text-gray-400" />
+        <h1 className="text-xl sm:text-2xl font-bold text-adm-ink">Paramètres</h1>
+        <Settings className="h-5 w-5 text-adm-muted/70" />
       </div>
 
       {saveError && (
         <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{saveError}</div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
+      <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900">Paramètres généraux</h3>
+          <h3 className="text-xs sm:text-sm font-semibold text-adm-ink">Paramètres généraux</h3>
           <SaveBtn section="generaux" saving={saving} saved={saved} onSave={handleSave} />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Nom de l&apos;entreprise
             </label>
             <input
@@ -327,11 +327,11 @@ export default function ParametresPage() {
               onChange={(e) =>
                 setGeneral((prev) => ({ ...prev, companyName: e.target.value }))
               }
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Email
             </label>
             <input
@@ -340,11 +340,11 @@ export default function ParametresPage() {
               onChange={(e) =>
                 setGeneral((prev) => ({ ...prev, email: e.target.value }))
               }
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Téléphone
             </label>
             <input
@@ -353,11 +353,11 @@ export default function ParametresPage() {
               onChange={(e) =>
                 setGeneral((prev) => ({ ...prev, phone: e.target.value }))
               }
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Adresse
             </label>
             <input
@@ -366,11 +366,11 @@ export default function ParametresPage() {
               onChange={(e) =>
                 setGeneral((prev) => ({ ...prev, address: e.target.value }))
               }
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Site web
             </label>
             <input
@@ -379,11 +379,11 @@ export default function ParametresPage() {
               onChange={(e) =>
                 setGeneral((prev) => ({ ...prev, website: e.target.value }))
               }
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Mentions légales (pied des devis, bons et factures)
             </label>
             <input
@@ -393,24 +393,24 @@ export default function ParametresPage() {
                 setGeneral((prev) => ({ ...prev, legal: e.target.value }))
               }
               placeholder="Forme, capital, RCCM, NIU"
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
         </div>
-        <p className="mt-3 text-xs text-gray-500">Le nom, l&apos;adresse, le téléphone, le site et les mentions légales s&apos;impriment en tête et en pied des documents B2B.</p>
+        <p className="mt-3 text-xs text-adm-muted">Le nom, l&apos;adresse, le téléphone, le site et les mentions légales s&apos;impriment en tête et en pied des documents B2B.</p>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
+      <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900">Paramètres de livraison</h3>
+          <h3 className="text-xs sm:text-sm font-semibold text-adm-ink">Paramètres de livraison</h3>
           <SaveBtn section="livraison" saving={saving} saved={saved} onSave={handleSave} />
         </div>
-        <p className="mb-4 text-xs text-gray-500">
+        <p className="mb-4 text-xs text-adm-muted">
           Les frais s&apos;appliquent aux commandes de la boutique en ligne dès l&apos;enregistrement. 0 = livraison gratuite.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Frais de livraison (F)
             </label>
             <input
@@ -422,11 +422,11 @@ export default function ParametresPage() {
                   deliveryFee: parseInt(e.target.value) || 0,
                 }))
               }
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Livraison gratuite à partir de (F)
             </label>
             <input
@@ -438,11 +438,11 @@ export default function ParametresPage() {
                   freeDeliveryThreshold: parseInt(e.target.value) || 0,
                 }))
               }
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label className="block text-xs font-medium text-adm-muted mb-1">
               Zones de livraison
             </label>
             <div className="flex flex-wrap gap-2">
@@ -479,7 +479,7 @@ export default function ParametresPage() {
                       }
                       if (e.key === "Escape") setShowZoneInput(false)
                     }}
-                    className="w-36 px-2 py-1 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary-500/40"
+                    className="w-36 px-2 py-1 text-xs border border-adm-field rounded-lg focus:outline-none focus:ring-1 focus:ring-adm-accent/30"
                     placeholder="Nom de la zone"
                     autoFocus
                   />
@@ -501,7 +501,7 @@ export default function ParametresPage() {
               ) : (
                 <button
                   onClick={() => setShowZoneInput(true)}
-                  className="px-2.5 py-1 text-xs font-medium text-gray-500 border border-dashed border-gray-300 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
+                  className="px-2.5 py-1 text-xs font-medium text-adm-muted border border-dashed border-adm-field rounded-lg hover:border-adm-accent/50 hover:text-adm-accent transition-colors"
                 >
                   + Ajouter une zone
                 </button>
@@ -511,9 +511,9 @@ export default function ParametresPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
+      <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900">Moyens de paiement</h3>
+          <h3 className="text-xs sm:text-sm font-semibold text-adm-ink">Moyens de paiement</h3>
           <SaveBtn section="paiement" saving={saving} saved={saved} onSave={handleSave} />
         </div>
         <div className="space-y-2 sm:space-y-3">
@@ -524,16 +524,16 @@ export default function ParametresPage() {
           ].map((item) => (
             <div
               key={item.key}
-              className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-gray-50 hover:bg-gray-100/50 transition-colors"
+              className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-adm-head hover:bg-adm-head transition-colors"
             >
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-gray-900">{item.label}</p>
-                <p className="  text-gray-500">{item.desc}</p>
+                <p className="text-xs sm:text-sm font-medium text-adm-ink">{item.label}</p>
+                <p className="  text-adm-muted">{item.desc}</p>
               </div>
               <button
                 onClick={() => togglePayment(item.key)}
                 className={`relative w-10 h-5 rounded-full transition-colors ${
-                  payment[item.key] ? "bg-primary" : "bg-gray-300"
+                  payment[item.key] ? "bg-linear-to-r from-adm-accent to-adm-deep" : "bg-gray-300"
                 }`}
               >
                 <span
@@ -547,20 +547,20 @@ export default function ParametresPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
+      <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900">Points de vente des commerciaux</h3>
+          <h3 className="text-xs sm:text-sm font-semibold text-adm-ink">Points de vente des commerciaux</h3>
           <SaveBtn section="commerciaux" saving={saving} saved={saved} onSave={handleSave} />
         </div>
-        <p className="mb-3 text-xs text-gray-500">
+        <p className="mb-3 text-xs text-adm-muted">
           Les commerciaux et le responsable commercial enregistrent leurs commandes sur l&apos;un de ces points de vente (ils choisissent dans le formulaire de commande) ; la caisse y prend le stock au ticket.
         </p>
         {allPoints.length === 0 ? (
-          <p className="text-sm text-gray-500">Chargement des points de vente…</p>
+          <p className="text-sm text-adm-muted">Chargement des points de vente…</p>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {allPoints.filter((p) => p.isActive).map((p) => (
-              <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-800 hover:bg-gray-50">
+              <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-adm-line px-3 py-2 text-sm text-adm-ink hover:bg-adm-head">
                 <input
                   type="checkbox"
                   className="h-5 w-5 accent-primary"
@@ -574,12 +574,12 @@ export default function ParametresPage() {
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
+      <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900">Coordonnées de règlement (factures)</h3>
+          <h3 className="text-xs sm:text-sm font-semibold text-adm-ink">Coordonnées de règlement (factures)</h3>
           <SaveBtn section="reglement" saving={saving} saved={saved} onSave={handleSave} />
         </div>
-        <p className="mb-4 text-xs text-gray-500">
+        <p className="mb-4 text-xs text-adm-muted">
           Imprimées sur les factures et dans les factures envoyées par e-mail, dès qu&apos;un compte ou un numéro est saisi. Laissez vide ce que LCG n&apos;utilise pas.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -591,32 +591,32 @@ export default function ParametresPage() {
             { key: "airtelMoney" as const, label: "N° Airtel Money", placeholder: "+242 05 …" },
           ].map((field) => (
             <div key={field.key}>
-              <label className="block text-xs font-medium text-gray-600 mb-1">{field.label}</label>
+              <label className="block text-xs font-medium text-adm-muted mb-1">{field.label}</label>
               <input
                 type="text"
                 value={bank[field.key]}
                 onChange={(e) => setBank((prev) => ({ ...prev, [field.key]: e.target.value }))}
                 placeholder={field.placeholder}
-                className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
               />
             </div>
           ))}
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-gray-600 mb-1">Consigne de paiement (facultatif)</label>
+            <label className="block text-xs font-medium text-adm-muted mb-1">Consigne de paiement (facultatif)</label>
             <input
               type="text"
               value={bank.instructions}
               onChange={(e) => setBank((prev) => ({ ...prev, instructions: e.target.value }))}
               placeholder="Ex. : indiquer le numéro de facture dans le libellé du virement"
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
             />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
+      <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900">Notifications</h3>
+          <h3 className="text-xs sm:text-sm font-semibold text-adm-ink">Notifications</h3>
           <SaveBtn section="notifications" saving={saving} saved={saved} onSave={handleSave} />
         </div>
         <div className="space-y-2 sm:space-y-3">
@@ -628,16 +628,16 @@ export default function ParametresPage() {
           ].map((item) => (
             <div
               key={item.key}
-              className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-gray-50 hover:bg-gray-100/50 transition-colors"
+              className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-adm-head hover:bg-adm-head transition-colors"
             >
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-gray-900">{item.label}</p>
-                <p className="  text-gray-500">{item.desc}</p>
+                <p className="text-xs sm:text-sm font-medium text-adm-ink">{item.label}</p>
+                <p className="  text-adm-muted">{item.desc}</p>
               </div>
               <button
                 onClick={() => toggleNotification(item.key)}
                 className={`relative w-10 h-5 rounded-full transition-colors ${
-                  notifications[item.key] ? "bg-primary" : "bg-gray-300"
+                  notifications[item.key] ? "bg-linear-to-r from-adm-accent to-adm-deep" : "bg-gray-300"
                 }`}
               >
                 <span
@@ -651,31 +651,31 @@ export default function ParametresPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
+      <div className="bg-adm-tile rounded-tile border border-adm-line p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900">Annonces (bannière)</h3>
-          <span className="  text-gray-400">Messages diffusés aux utilisateurs connectés</span>
+          <h3 className="text-xs sm:text-sm font-semibold text-adm-ink">Annonces (bannière)</h3>
+          <span className="  text-adm-muted/70">Messages diffusés aux utilisateurs connectés</span>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Message</label>
+            <label className="block text-xs font-medium text-adm-muted mb-1">Message</label>
             <textarea
               value={annMessage}
               onChange={(e) => setAnnMessage(e.target.value)}
               rows={3}
-              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+              className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
               placeholder="Ex : Maintenance prévue ce soir à 22h..."
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Couleur (ton)</label>
+              <label className="block text-xs font-medium text-adm-muted mb-1">Couleur (ton)</label>
               <select
                 value={annTone}
                 onChange={(e) => setAnnTone(e.target.value)}
-                className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
               >
                 <option value="danger">Rouge (danger)</option>
                 <option value="warning">Ambre (attention)</option>
@@ -683,28 +683,28 @@ export default function ParametresPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Expiration (heures)</label>
+              <label className="block text-xs font-medium text-adm-muted mb-1">Expiration (heures)</label>
               <input
                 type="number"
                 min={0}
                 value={annExpiryHours}
                 onChange={(e) => setAnnExpiryHours(e.target.value === "" ? "" : parseInt(e.target.value) || 0)}
-                className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+                className="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
                 placeholder="24 = 24h, vide = jamais"
               />
-              <p className="mt-1 text-xs text-gray-400">Vide ou 0 = n&apos;expire jamais. Défaut : 24h.</p>
+              <p className="mt-1 text-xs text-adm-muted/70">Vide ou 0 = n&apos;expire jamais. Défaut : 24h.</p>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Audience</label>
+            <label className="block text-xs font-medium text-adm-muted mb-1">Audience</label>
             <div className="flex flex-wrap gap-3">
               {[
                 { value: "ALL", label: "Tous les utilisateurs" },
                 { value: "ROLES", label: "Rôles spécifiques" },
                 { value: "USERS", label: "Utilisateurs spécifiques" },
               ].map((opt) => (
-                <label key={opt.value} className="inline-flex items-center gap-1.5 text-xs text-gray-700">
+                <label key={opt.value} className="inline-flex items-center gap-1.5 text-xs text-adm-ink/85">
                   <input
                     type="radio"
                     name="audience"
@@ -720,7 +720,7 @@ export default function ParametresPage() {
 
           {annAudience === "ROLES" && (
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Rôles ciblés</label>
+              <label className="block text-xs font-medium text-adm-muted mb-1">Rôles ciblés</label>
               <div className="flex flex-wrap gap-2">
                 {ROLES.map((r) => (
                   <button
@@ -729,8 +729,8 @@ export default function ParametresPage() {
                     onClick={() => toggleRole(r.value)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors ${
                       annRoles.includes(r.value)
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-gray-50 text-gray-600 border-gray-200 hover:border-primary-300"
+                        ? "bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground border-primary"
+                        : "bg-adm-head text-adm-muted border-adm-line hover:border-adm-accent/50"
                     }`}
                   >
                     {r.label}
@@ -742,15 +742,15 @@ export default function ParametresPage() {
 
           {annAudience === "USERS" && (
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Utilisateurs ciblés</label>
-              <div className="max-h-48 overflow-y-auto rounded-lg border border-gray-200 p-2 space-y-1">
+              <label className="block text-xs font-medium text-adm-muted mb-1">Utilisateurs ciblés</label>
+              <div className="max-h-48 overflow-y-auto rounded-lg border border-adm-line p-2 space-y-1">
                 {annUsers.length === 0 ? (
-                  <p className="text-xs text-gray-400">Aucun utilisateur.</p>
+                  <p className="text-xs text-adm-muted/70">Aucun utilisateur.</p>
                 ) : (
                   annUsers.map((u) => (
                     <label
                       key={u.id}
-                      className="flex items-center gap-2 text-xs text-gray-700 p-1 rounded hover:bg-gray-50"
+                      className="flex items-center gap-2 text-xs text-adm-ink/85 p-1 rounded hover:bg-adm-head"
                     >
                       <input
                         type="checkbox"
@@ -759,7 +759,7 @@ export default function ParametresPage() {
                         className="accent-primary"
                       />
                       <span className="font-medium">{u.name || u.email}</span>
-                      <span className="text-gray-400">({u.role})</span>
+                      <span className="text-adm-muted/70">({u.role})</span>
                     </label>
                   ))
                 )}
@@ -771,7 +771,7 @@ export default function ParametresPage() {
             <button
               onClick={publishAnnouncement}
               disabled={annSaving || !annMessage.trim()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               {annSaving ? (
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -783,24 +783,24 @@ export default function ParametresPage() {
           </div>
         </div>
 
-        <div className="mt-5 border-t border-gray-100 pt-4">
-          <h4 className="text-xs font-semibold text-gray-700 mb-2">Annonces existantes</h4>
+        <div className="mt-5 border-t border-adm-line pt-4">
+          <h4 className="text-xs font-semibold text-adm-ink/85 mb-2">Annonces existantes</h4>
           {annLoading ? (
-            <p className="text-xs text-gray-400">Chargement...</p>
+            <p className="text-xs text-adm-muted/70">Chargement...</p>
           ) : annList.length === 0 ? (
-            <p className="text-xs text-gray-400">Aucune annonce pour le moment.</p>
+            <p className="text-xs text-adm-muted/70">Aucune annonce pour le moment.</p>
           ) : (
             <ul className="space-y-2">
               {annList.map((a) => (
                 <li
                   key={a.id}
-                  className="flex items-start justify-between gap-3 p-2.5 rounded-lg bg-gray-50"
+                  className="flex items-start justify-between gap-3 p-2.5 rounded-lg bg-adm-head"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm text-gray-900 whitespace-pre-wrap break-words">
+                    <p className="text-xs sm:text-sm text-adm-ink whitespace-pre-wrap break-words">
                       {a.message}
                     </p>
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-1 text-xs text-adm-muted/70">
                       {a.tone.toUpperCase()} ·{" "}
                       {a.audience === "ALL"
                         ? "Tous"

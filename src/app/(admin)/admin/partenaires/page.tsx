@@ -24,12 +24,12 @@ interface PartnerClient {
 }
 
 const inputCls =
-  "w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
-const labelCls = "block text-xs font-medium text-gray-600 mb-1"
+  "w-full px-3 py-2.5 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
+const labelCls = "block text-xs font-medium text-adm-muted mb-1"
 const btnPrimary =
-  "inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
+  "inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium text-white bg-linear-to-r from-adm-accent to-adm-deep rounded-lg hover:bg-linear-to-r from-adm-accent to-adm-deep disabled:opacity-50"
 const btnSecondary =
-  "inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+  "inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium text-adm-ink/85 bg-white border border-adm-field rounded-lg hover:bg-adm-head disabled:opacity-50"
 const btnDanger =
   "inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 disabled:opacity-50"
 
@@ -296,8 +296,8 @@ export default function PartenairesPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-          <Handshake className="h-5 w-5 text-primary-600" /> Partenaires
+        <h1 className="text-xl font-semibold text-adm-ink flex items-center gap-2">
+          <Handshake className="h-5 w-5 text-adm-accent" /> Partenaires
         </h1>
         {canCreate && (
           <button onClick={() => { setForm(emptyForm); setShowCreate(true) }} className={btnPrimary}>
@@ -317,9 +317,9 @@ export default function PartenairesPage() {
       {toast && <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{toast}</div>}
 
       {showCreate && (
-        <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">Nouveau client partenaire</h2>
+            <h2 className="text-sm font-semibold text-adm-ink">Nouveau client partenaire</h2>
             <button onClick={() => setShowCreate(false)} className="p-2 min-h-[44px] min-w-[44px]" aria-label="Annuler">
               <X className="h-4 w-4" />
             </button>
@@ -392,7 +392,7 @@ export default function PartenairesPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
           <input
             className={inputCls + " pl-9"}
             placeholder="Rechercher (nom, société, téléphone)…"
@@ -400,23 +400,23 @@ export default function PartenairesPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="flex rounded-lg border border-gray-300 overflow-hidden">
+        <div className="flex rounded-lg border border-adm-field overflow-hidden">
           {([["all", "Tous"], ["active", "Actifs"], ["inactive", "Inactifs"]] as const).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setActiveFilter(key)}
-              className={"min-h-[44px] px-4 text-sm font-medium " + (activeFilter === key ? "bg-primary-600 text-white" : "bg-white text-gray-600")}
+              className={"min-h-[44px] px-4 text-sm font-medium " + (activeFilter === key ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "bg-white text-adm-muted")}
             >
               {label}
             </button>
           ))}
         </div>
-        <div className="flex rounded-lg border border-gray-300 overflow-hidden">
+        <div className="flex rounded-lg border border-adm-field overflow-hidden">
           {([["all", "Tous"], ["B2B", "B2B"], ["B2C", "B2C"], ["PARTNER", "Partenaires"]] as const).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setTypeFilter(key)}
-              className={"min-h-[44px] px-4 text-sm font-medium " + (typeFilter === key ? "bg-primary-600 text-white" : "bg-white text-gray-600")}
+              className={"min-h-[44px] px-4 text-sm font-medium " + (typeFilter === key ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "bg-white text-adm-muted")}
             >
               {label}
             </button>
@@ -425,23 +425,23 @@ export default function PartenairesPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100 max-h-[70vh] overflow-y-auto">
+        <div className="rounded-tile border border-adm-line bg-adm-tile divide-y divide-adm-line max-h-[70vh] overflow-y-auto">
           {loading ? (
-            <div className="p-6 flex items-center gap-2 text-sm text-gray-500">
+            <div className="p-6 flex items-center gap-2 text-sm text-adm-muted">
               <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
             </div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-sm text-gray-500">Aucun client (B2B ou partenaire).</div>
+            <div className="p-6 text-sm text-adm-muted">Aucun client (B2B ou partenaire).</div>
           ) : (
             filtered.map((p) => (
               <button
                 key={p.id}
                 onClick={() => void loadDetail(p.id)}
-                className={"w-full text-left px-4 py-3 min-h-[56px] flex items-center justify-between gap-2 " + (selectedId === p.id ? "bg-primary-50" : "hover:bg-gray-50")}
+                className={"w-full text-left px-4 py-3 min-h-[56px] flex items-center justify-between gap-2 " + (selectedId === p.id ? "bg-adm-soft" : "hover:bg-adm-head")}
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-gray-900 truncate">{p.name}</span>
+                    <span className="text-sm font-medium text-adm-ink truncate">{p.name}</span>
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.type === "B2B" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>
                       {p.type}
                     </span>
@@ -449,11 +449,11 @@ export default function PartenairesPage() {
                       <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-100 text-amber-700">Partenaire</span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-500 truncate">
+                  <div className="text-xs text-adm-muted truncate">
                     {[p.companyName && p.companyName !== p.name ? p.companyName : null, p.phone, p.isPartner ? `Remise ${p.discountPercent}%` : null].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </div>
-                <span className={"shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium " + (p.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600")}>
+                <span className={"shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium " + (p.isActive ? "bg-green-100 text-green-700" : "bg-adm-head text-adm-muted")}>
                   {p.isActive ? "Actif" : "Inactif"}
                 </span>
               </button>
@@ -461,9 +461,9 @@ export default function PartenairesPage() {
           )}
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-4">
           {!selected ? (
-            <div className="text-sm text-gray-500 py-8 text-center">Sélectionnez un client pour afficher sa fiche.</div>
+            <div className="text-sm text-adm-muted py-8 text-center">Sélectionnez un client pour afficher sa fiche.</div>
           ) : (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
@@ -471,7 +471,7 @@ export default function PartenairesPage() {
                 {selected.isPartner && (
                   <span className="rounded-full px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">Partenaire</span>
                 )}
-                <span className="text-xs text-gray-500">Client unifié (remise &amp; prix spéciaux via ClientPrice)</span>
+                <span className="text-xs text-adm-muted">Client unifié (remise &amp; prix spéciaux via ClientPrice)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -536,8 +536,8 @@ export default function PartenairesPage() {
               )}
 
               <div>
-                <h3 className="text-sm font-semibold text-gray-900 mb-2">Remise partenaire</h3>
-                <p className="text-xs text-gray-500 mb-2">
+                <h3 className="text-sm font-semibold text-adm-ink mb-2">Remise partenaire</h3>
+                <p className="text-xs text-adm-muted mb-2">
                   Pourcentage appliqué aux prix publics (arrondi au multiple de 25 FCFA), sauf tarif préférentiel produit (ClientPrice) défini depuis l&apos;onglet Partenaires de la page Vente.
                 </p>
                 <div className="max-w-[160px]">
@@ -556,7 +556,7 @@ export default function PartenairesPage() {
               </div>
 
               {canEdit && (
-                <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-3">
+                <div className="flex flex-wrap gap-2 border-t border-adm-line pt-3">
                   <button onClick={toggleActive} disabled={saving} className={btnSecondary}>
                     {selected.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
                     {selected.isActive ? "Désactiver" : "Réactiver"}

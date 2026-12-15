@@ -107,28 +107,28 @@ export default function FichesProductionPage(){
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-blue-900">LA CONGOLAISE DES GLAÇONS – LCG</p>
-          <h1 className="text-2xl font-bold text-gray-900">FICHE DE PRODUCTION JOURNALIÈRE</h1>
-          <p className="text-sm text-gray-500">Tirée du registre des lots — choisir la date, compléter les cases blanches, imprimer et faire signer.</p>
+          <h1 className="text-2xl font-bold text-adm-ink">FICHE DE PRODUCTION JOURNALIÈRE</h1>
+          <p className="text-sm text-adm-muted">Tirée du registre des lots — choisir la date, compléter les cases blanches, imprimer et faire signer.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm" />
-          <button onClick={()=>setRefresh(n=>n+1)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" />Actualiser</button>
+          <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} className="rounded-lg border border-adm-line px-3 py-2 text-sm" />
+          <button onClick={()=>setRefresh(n=>n+1)} className="inline-flex items-center gap-2 rounded-lg border border-adm-line bg-white px-3 py-2 text-sm hover:bg-adm-head"><RefreshCw className="h-4 w-4" />Actualiser</button>
           <button onClick={save} disabled={saving||loading} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-60">{saving?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4" />}Enregistrer</button>
           <button onClick={exportPdf} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"><FileDown className="h-4 w-4" />Exporter PDF</button>
         </div>
       </div>
       {message && <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>}
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-      {loading ? <div className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">Chargement...</div> : (
+      {loading ? <div className="rounded-tile border border-adm-line bg-adm-tile p-8 text-center text-sm text-adm-muted">Chargement...</div> : (
         <>
-          <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
+          <section className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-5 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="text-sm"><span className="text-gray-500">Date de production</span><div className="mt-1 font-medium">{frDate}</div></div>
-              <div className="text-sm"><span className="text-gray-500">N° de fiche</span><div className="mt-1 font-semibold">{sheetNumber || "-"}</div></div>
-              <div className="text-sm"><span className="text-gray-500">Jour</span><div className="mt-1 font-medium">{dayLabel || "-"}</div></div>
-              <label className="text-sm"><span className="text-gray-600">Responsable</span><input className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={manager} onChange={(e)=>setManager(e.target.value)} /></label>
-              <label className="text-sm"><span className="text-gray-600">Contrôle qualité</span><input className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={qualityControl} onChange={(e)=>setQualityControl(e.target.value)} /></label>
-              <div className="text-sm"><span className="text-gray-500">Postes (d’après le registre)</span><div className="mt-1 font-medium">{shifts || "—"}</div></div>
+              <div className="text-sm"><span className="text-adm-muted">Date de production</span><div className="mt-1 font-medium">{frDate}</div></div>
+              <div className="text-sm"><span className="text-adm-muted">N° de fiche</span><div className="mt-1 font-semibold">{sheetNumber || "-"}</div></div>
+              <div className="text-sm"><span className="text-adm-muted">Jour</span><div className="mt-1 font-medium">{dayLabel || "-"}</div></div>
+              <label className="text-sm"><span className="text-adm-muted">Responsable</span><input className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={manager} onChange={(e)=>setManager(e.target.value)} /></label>
+              <label className="text-sm"><span className="text-adm-muted">Contrôle qualité</span><input className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={qualityControl} onChange={(e)=>setQualityControl(e.target.value)} /></label>
+              <div className="text-sm"><span className="text-adm-muted">Postes (d’après le registre)</span><div className="mt-1 font-medium">{shifts || "—"}</div></div>
             </div>
             {!entries.length && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
@@ -143,57 +143,57 @@ export default function FichesProductionPage(){
             )}
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-100">
+          <section className="rounded-tile border border-adm-line bg-adm-tile overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-adm-line">
               <h2 className="text-sm font-semibold text-blue-900">1. Production par produit</h2>
               <label className="flex items-center gap-2 text-sm">
-                <span className="text-gray-600">Afficher</span>
-                <select value={productFilter} onChange={(e)=>setProductFilter(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm">
+                <span className="text-adm-muted">Afficher</span>
+                <select value={productFilter} onChange={(e)=>setProductFilter(e.target.value)} className="rounded-lg border border-adm-line bg-white px-3 py-1.5 text-sm">
                   <option value="made">Produits fabriqués ce jour ({byProduct.filter((r)=>r.lots>0).length})</option>
                   <option value="all">Tous les produits ({byProduct.length})</option>
                   {byProduct.map((r)=>(<option key={r.code} value={r.code}>{r.name}{r.lots ? ` — ${r.lots} lot${r.lots>1?"s":""}` : ""}</option>))}
                 </select>
               </label>
             </div>
-            <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-sm"><thead className="bg-blue-50 text-left text-xs uppercase text-gray-700"><tr><th className="px-3 py-2">N°</th><th className="px-3 py-2">Produit</th><th className="px-3 py-2 text-right">Nb de lots</th><th className="px-3 py-2 text-right">Qté produite</th><th className="px-3 py-2 text-right">Rejeté</th><th className="px-3 py-2 text-right">Conforme</th><th className="px-3 py-2 text-right">Taux de rejet</th><th className="px-3 py-2 text-right">Objectif</th><th className="px-3 py-2 text-right">Réalisé</th><th className="px-3 py-2 text-right">Poids conforme (kg)</th></tr></thead>
-              <tbody className="divide-y divide-gray-100">
-                {!shownProducts.length && <tr><td colSpan={10} className="px-4 py-4 text-center text-gray-500">{productFilter==="made" ? "Aucun produit fabriqué à cette date." : "Aucun produit."}</td></tr>}
+            <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-sm"><thead className="bg-blue-50 text-left text-xs uppercase text-adm-ink/85"><tr><th className="px-3 py-2">N°</th><th className="px-3 py-2">Produit</th><th className="px-3 py-2 text-right">Nb de lots</th><th className="px-3 py-2 text-right">Qté produite</th><th className="px-3 py-2 text-right">Rejeté</th><th className="px-3 py-2 text-right">Conforme</th><th className="px-3 py-2 text-right">Taux de rejet</th><th className="px-3 py-2 text-right">Objectif</th><th className="px-3 py-2 text-right">Réalisé</th><th className="px-3 py-2 text-right">Poids conforme (kg)</th></tr></thead>
+              <tbody className="divide-y divide-adm-line">
+                {!shownProducts.length && <tr><td colSpan={10} className="px-4 py-4 text-center text-adm-muted">{productFilter==="made" ? "Aucun produit fabriqué à cette date." : "Aucun produit."}</td></tr>}
                 {shownProducts.map((r,i)=>{ const w=r.conform*(r.weightKg||0); return (<tr key={r.code}><td className="px-3 py-2">{i+1}</td><td className="px-3 py-2 font-medium">{r.name}</td><td className="px-3 py-2 text-right">{r.lots||""}</td><td className="px-3 py-2 text-right">{r.lots?r.produced:""}</td><td className="px-3 py-2 text-right text-red-700">{r.lots?r.rejected:""}</td><td className="px-3 py-2 text-right font-semibold text-green-700">{r.lots?r.conform:""}</td><td className="px-3 py-2 text-right">{pct(r.rejected,r.produced)}</td><td className="px-3 py-2 text-right">{r.objective||""}</td><td className="px-3 py-2 text-right">{r.objective && r.lots ? pct(r.conform, r.objective) : ""}</td><td className="px-3 py-2 text-right">{r.lots && w ? w.toLocaleString("fr-FR") : ""}</td></tr>) })}
-                <tr className="bg-gray-50 font-semibold"><td className="px-3 py-2"></td><td className="px-3 py-2">Total de la journée</td><td className="px-3 py-2 text-right">{totals.lots||"–"}</td><td className="px-3 py-2 text-right">{totals.produced||"–"}</td><td className="px-3 py-2 text-right text-red-700">{totals.rejected||"–"}</td><td className="px-3 py-2 text-right text-green-700">{totals.conform||"–"}</td><td className="px-3 py-2 text-right">{pct(totals.rejected,totals.produced)}</td><td className="px-3 py-2"></td><td className="px-3 py-2"></td><td className="px-3 py-2 text-right">{totalWeight?totalWeight.toLocaleString("fr-FR"):"–"}</td></tr>
+                <tr className="bg-adm-head font-semibold"><td className="px-3 py-2"></td><td className="px-3 py-2">Total de la journée</td><td className="px-3 py-2 text-right">{totals.lots||"–"}</td><td className="px-3 py-2 text-right">{totals.produced||"–"}</td><td className="px-3 py-2 text-right text-red-700">{totals.rejected||"–"}</td><td className="px-3 py-2 text-right text-green-700">{totals.conform||"–"}</td><td className="px-3 py-2 text-right">{pct(totals.rejected,totals.produced)}</td><td className="px-3 py-2"></td><td className="px-3 py-2"></td><td className="px-3 py-2 text-right">{totalWeight?totalWeight.toLocaleString("fr-FR"):"–"}</td></tr>
               </tbody></table></div>
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100"><h2 className="text-sm font-semibold text-blue-900">2. Détail des lots de la journée</h2></div>
-            <div className="overflow-x-auto"><table className="w-full min-w-[1040px] text-xs sm:text-sm"><thead className="bg-blue-50 text-left uppercase text-gray-700"><tr><th className="px-2 py-2">N°</th><th className="px-2 py-2">N° de lot</th><th className="px-2 py-2">Produit</th><th className="px-2 py-2">Poste</th><th className="px-2 py-2">Début</th><th className="px-2 py-2">Fin</th><th className="px-2 py-2">Ligne</th><th className="px-2 py-2 text-right">Qté produite</th><th className="px-2 py-2 text-right">Rejeté</th><th className="px-2 py-2 text-right">Conforme</th><th className="px-2 py-2">Contrôle qualité</th><th className="px-2 py-2">Stock</th></tr></thead>
-              <tbody className="divide-y divide-gray-100">
+          <section className="rounded-tile border border-adm-line bg-adm-tile overflow-hidden">
+            <div className="px-4 py-3 border-b border-adm-line"><h2 className="text-sm font-semibold text-blue-900">2. Détail des lots de la journée</h2></div>
+            <div className="overflow-x-auto"><table className="w-full min-w-[1040px] text-xs sm:text-sm"><thead className="bg-blue-50 text-left uppercase text-adm-ink/85"><tr><th className="px-2 py-2">N°</th><th className="px-2 py-2">N° de lot</th><th className="px-2 py-2">Produit</th><th className="px-2 py-2">Poste</th><th className="px-2 py-2">Début</th><th className="px-2 py-2">Fin</th><th className="px-2 py-2">Ligne</th><th className="px-2 py-2 text-right">Qté produite</th><th className="px-2 py-2 text-right">Rejeté</th><th className="px-2 py-2 text-right">Conforme</th><th className="px-2 py-2">Contrôle qualité</th><th className="px-2 py-2">Stock</th></tr></thead>
+              <tbody className="divide-y divide-adm-line">
                 {entries.map((e,i)=>(<tr key={e.id} className={e.isCancelled?"bg-red-50/40":""}><td className="px-2 py-2">{i+1}</td><td className="px-2 py-2 font-mono text-xs font-semibold whitespace-nowrap">{e.lotNumber}{e.isCancelled && <span className="ml-1 rounded bg-red-100 px-1 text-[10px] font-bold text-red-700">ANNULÉ</span>}</td><td className="px-2 py-2">{e.productName}</td><td className="px-2 py-2">{e.shift||""}</td><td className="px-2 py-2">{e.startTime||""}</td><td className="px-2 py-2">{e.endTime||""}</td><td className="px-2 py-2">{e.machine||""}</td><td className="px-2 py-2 text-right">{e.producedQty}</td><td className="px-2 py-2 text-right">{e.rejectedQty}</td><td className="px-2 py-2 text-right font-semibold text-green-700">{e.conformQty}</td><td className="px-2 py-2">{e.qualityStatus||""}</td><td className="px-2 py-2">{e.stockLotId ? <span className="rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-bold text-green-700">EN STOCK</span> : ""}</td></tr>))}
-                {!entries.length && <tr><td colSpan={12} className="px-4 py-6 text-center text-gray-500">Aucun lot enregistré pour cette date.</td></tr>}
+                {!entries.length && <tr><td colSpan={12} className="px-4 py-6 text-center text-adm-muted">Aucun lot enregistré pour cette date.</td></tr>}
               </tbody></table></div>
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
+          <section className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-5 space-y-4">
             <h2 className="text-sm font-semibold text-blue-900">3. Consommations et arrêts de la journée</h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-sm"><span className="text-gray-600">Sachets / sacs vides utilisés</span><input type="number" min="0" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={emptyPackaging} onChange={(e)=>setEmptyPackaging(e.target.value)} /></label>
-              <label className="text-sm"><span className="text-gray-600">Eau consommée (m³)</span><input type="number" min="0" step="0.01" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={waterM3} onChange={(e)=>setWaterM3(e.target.value)} /></label>
-              <label className="text-sm"><span className="text-gray-600">Électricité (kWh, compteur)</span><input type="number" min="0" step="0.01" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={electricityKwh} onChange={(e)=>setElectricityKwh(e.target.value)} /></label>
-              <label className="text-sm"><span className="text-gray-600">Gasoil groupe électrogène (litres)</span><input type="number" min="0" step="0.01" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={generatorLiters} onChange={(e)=>setGeneratorLiters(e.target.value)} /></label>
-              <label className="text-sm"><span className="text-gray-600">Durée des coupures de courant (minutes)</span><input type="number" min="0" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={outageMinutes} onChange={(e)=>setOutageMinutes(e.target.value)} /></label>
-              <label className="text-sm"><span className="text-gray-600">Durée des pannes machines (minutes)</span><input type="number" min="0" className="mt-1 w-full rounded border border-gray-200 px-2 py-2" value={machineDowntimeMinutes} onChange={(e)=>setMachineDowntimeMinutes(e.target.value)} /></label>
+              <label className="text-sm"><span className="text-adm-muted">Sachets / sacs vides utilisés</span><input type="number" min="0" className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={emptyPackaging} onChange={(e)=>setEmptyPackaging(e.target.value)} /></label>
+              <label className="text-sm"><span className="text-adm-muted">Eau consommée (m³)</span><input type="number" min="0" step="0.01" className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={waterM3} onChange={(e)=>setWaterM3(e.target.value)} /></label>
+              <label className="text-sm"><span className="text-adm-muted">Électricité (kWh, compteur)</span><input type="number" min="0" step="0.01" className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={electricityKwh} onChange={(e)=>setElectricityKwh(e.target.value)} /></label>
+              <label className="text-sm"><span className="text-adm-muted">Gasoil groupe électrogène (litres)</span><input type="number" min="0" step="0.01" className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={generatorLiters} onChange={(e)=>setGeneratorLiters(e.target.value)} /></label>
+              <label className="text-sm"><span className="text-adm-muted">Durée des coupures de courant (minutes)</span><input type="number" min="0" className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={outageMinutes} onChange={(e)=>setOutageMinutes(e.target.value)} /></label>
+              <label className="text-sm"><span className="text-adm-muted">Durée des pannes machines (minutes)</span><input type="number" min="0" className="mt-1 w-full rounded border border-adm-line px-2 py-2" value={machineDowntimeMinutes} onChange={(e)=>setMachineDowntimeMinutes(e.target.value)} /></label>
             </div>
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
+          <section className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-5 space-y-3">
             <h2 className="text-sm font-semibold text-blue-900">4. Incidents, lots non conformes et mesures prises</h2>
-            <textarea className="w-full min-h-[120px] rounded border border-gray-200 px-3 py-2 text-sm" value={incidents} onChange={(e)=>setIncidents(e.target.value)} placeholder="Décrivez les incidents, lots non conformes et mesures prises..." />
+            <textarea className="w-full min-h-[120px] rounded border border-adm-line px-3 py-2 text-sm" value={incidents} onChange={(e)=>setIncidents(e.target.value)} placeholder="Décrivez les incidents, lots non conformes et mesures prises..." />
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
+          <section className="rounded-tile border border-adm-line bg-adm-tile p-4 sm:p-5 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {signers.map(([role, name])=>(<div key={role} className="rounded border border-gray-200 p-3 text-sm text-gray-700"><p className="font-medium">{role}</p><p className="mt-3 text-xs text-gray-500">Nom : {name}</p><p className="mt-4 text-xs text-gray-500">Signature :</p></div>))}
+              {signers.map(([role, name])=>(<div key={role} className="rounded border border-adm-line p-3 text-sm text-adm-ink/85"><p className="font-medium">{role}</p><p className="mt-3 text-xs text-adm-muted">Nom : {name}</p><p className="mt-4 text-xs text-adm-muted">Signature :</p></div>))}
             </div>
-            <p className="text-xs italic text-gray-500">Remplir et signer la fiche à la fin de chaque journée, puis la classer avec les bons d’entrée en chambre froide. Les quantités conformes doivent correspondre aux entrées notées sur la fiche de stock de la chambre froide.</p>
+            <p className="text-xs italic text-adm-muted">Remplir et signer la fiche à la fin de chaque journée, puis la classer avec les bons d’entrée en chambre froide. Les quantités conformes doivent correspondre aux entrées notées sur la fiche de stock de la chambre froide.</p>
           </section>
         </>
       )}

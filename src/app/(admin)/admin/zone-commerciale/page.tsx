@@ -345,7 +345,7 @@ export default function ZoneCommercialePage() {
   )
 
   const inputCls =
-    "w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500"
+    "w-full px-3 py-2 text-sm border border-adm-field rounded-lg focus:outline-none focus:ring-2 focus:ring-adm-accent/30 focus:border-adm-accent"
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -357,17 +357,17 @@ export default function ZoneCommercialePage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-gray-900">
-            <MapIcon className="h-5 w-5 text-primary" />
+          <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-adm-ink">
+            <MapIcon className="h-5 w-5 text-adm-accent" />
             Zone commerciale
           </h1>
-          <p className="text-xs sm:text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-adm-muted">
             Clients dans la zone d&apos;opération du commercial
           </p>
         </div>
         {role === "ADMIN" && (
           <div className="relative">
-            <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-adm-muted/70" />
             <select
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
@@ -398,28 +398,28 @@ export default function ZoneCommercialePage() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-gray-400">
+        <div className="flex items-center justify-center py-12 text-adm-muted/70">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : !selectedId ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-500">
+        <div className="bg-adm-tile rounded-tile border border-adm-line p-8 text-center text-sm text-adm-muted">
           Aucun commercial sélectionné.
         </div>
       ) : (
         <>
           {/* Zone info + edit */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
+          <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                <Navigation className="h-4 w-4 text-primary" />
+              <h2 className="text-sm font-semibold text-adm-ink flex items-center gap-2">
+                <Navigation className="h-4 w-4 text-adm-accent" />
                 {zoneData?.zone.name || "Zone d'opération"}
-                <span className="text-xs font-normal text-gray-400">
+                <span className="text-xs font-normal text-adm-muted/70">
                   (rayon {zoneData?.zone.radiusKm ?? 10} km)
                 </span>
               </h2>
               <button
                 onClick={() => setEditingZone((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-adm-accent hover:underline"
               >
                 {editingZone ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
                 {editingZone ? "Fermer" : "Définir la zone"}
@@ -429,7 +429,7 @@ export default function ZoneCommercialePage() {
             {editingZone ? (
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-medium text-adm-muted mb-1">
                     Nom de la zone
                   </label>
                   <div className="flex gap-2">
@@ -443,7 +443,7 @@ export default function ZoneCommercialePage() {
                       type="button"
                       onClick={geocodeZone}
                       disabled={geocoding}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 border border-gray-300 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 border border-adm-field px-3 py-2 rounded-lg text-sm font-medium text-adm-ink/85 hover:bg-adm-head disabled:opacity-60"
                     >
                       {geocoding ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -453,13 +453,13 @@ export default function ZoneCommercialePage() {
                       Rechercher
                     </button>
                   </div>
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-1 text-xs text-adm-muted/70">
                     Le nom est converti en latitude / longitude. Vous pouvez aussi
                     cliquer directement sur la carte.
                   </p>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-medium text-adm-muted mb-1">
                     Latitude centre
                   </label>
                   <input
@@ -470,7 +470,7 @@ export default function ZoneCommercialePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-medium text-adm-muted mb-1">
                     Longitude centre
                   </label>
                   <input
@@ -481,7 +481,7 @@ export default function ZoneCommercialePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-medium text-adm-muted mb-1">
                     Rayon (km)
                   </label>
                   <input
@@ -495,7 +495,7 @@ export default function ZoneCommercialePage() {
                   <button
                     onClick={saveZone}
                     disabled={savingZone}
-                    className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 w-full"
+                    className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-60 w-full"
                   >
                     {savingZone && <Loader2 className="h-4 w-4 animate-spin" />}
                     <Save className="h-4 w-4" /> Enregistrer
@@ -503,7 +503,7 @@ export default function ZoneCommercialePage() {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-adm-muted">
                 {center
                   ? `Centre : ${zoneData?.zone.lat}, ${zoneData?.zone.lng} · ${zoneData?.clients.length} client(s) dans un rayon de ${zoneData?.zone.radiusKm} km.`
                   : "Zone non définie. Cliquez sur « Définir la zone » pour saisir le centre et le rayon."}
@@ -513,9 +513,9 @@ export default function ZoneCommercialePage() {
 
           {/* Bandeau de pose manuelle */}
           {picking && (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3">
-              <Crosshair className="h-4 w-4 shrink-0 text-primary" />
-              <p className="flex-1 text-sm text-gray-800">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-tile border border-adm-accent/30 bg-adm-soft px-4 py-3">
+              <Crosshair className="h-4 w-4 shrink-0 text-adm-accent" />
+              <p className="flex-1 text-sm text-adm-ink">
                 Cliquez sur la carte pour placer <strong>{picking.name}</strong>
                 {savingPin ? " — enregistrement…" : "."}
               </p>
@@ -523,7 +523,7 @@ export default function ZoneCommercialePage() {
                 type="button"
                 onClick={() => setPicking(null)}
                 disabled={savingPin}
-                className="inline-flex items-center gap-1.5 self-start rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 self-start rounded-lg border border-adm-field bg-white px-3 py-1.5 text-xs font-medium text-adm-ink/85 hover:bg-adm-head disabled:opacity-60"
               >
                 <X className="h-3.5 w-3.5" /> Annuler
               </button>
@@ -543,15 +543,15 @@ export default function ZoneCommercialePage() {
           />
 
           {/* Clients à pointer à la main */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
+          <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-              <h2 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                <LocateFixed className="h-4 w-4 text-primary" />
+              <h2 className="text-sm font-semibold text-adm-ink flex items-center gap-2">
+                <LocateFixed className="h-4 w-4 text-adm-accent" />
                 Clients sans coordonnées ({missing.length})
               </h2>
               <div className="flex items-center gap-2">
                 <div className="relative flex-1 sm:flex-none">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-adm-muted/70" />
                   <input
                     className={`${inputCls} pl-8 py-1.5 text-xs w-full sm:w-56`}
                     value={missingQuery}
@@ -562,7 +562,7 @@ export default function ZoneCommercialePage() {
                 <button
                   type="button"
                   onClick={() => setShowMissing((v) => !v)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-adm-field px-3 py-1.5 text-xs font-medium text-adm-ink/85 hover:bg-adm-head"
                 >
                   {showMissing ? <X className="h-3.5 w-3.5" /> : <MapPin className="h-3.5 w-3.5" />}
                   {showMissing ? "Masquer" : "Localiser"}
@@ -577,12 +577,12 @@ export default function ZoneCommercialePage() {
             )}
 
             {!showMissing ? (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-adm-muted">
                 Le géocodage automatique ne trouve pas ces commerces. Cliquez sur « Localiser »,
                 puis sur la carte, pour pointer leur emplacement.
               </p>
             ) : !filteredMissing.length ? (
-              <p className="py-4 text-center text-xs text-gray-500">
+              <p className="py-4 text-center text-xs text-adm-muted">
                 {missing.length
                   ? "Aucun client ne correspond à cette recherche."
                   : "Tous les clients actifs ont des coordonnées."}
@@ -594,11 +594,11 @@ export default function ZoneCommercialePage() {
                   return (
                     <div
                       key={`${c.type}-${c.id}`}
-                      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-lg border border-gray-100 p-3"
+                      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-lg border border-adm-line p-3"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <p className="truncate text-sm font-medium text-gray-900">{c.name}</p>
+                          <p className="truncate text-sm font-medium text-adm-ink">{c.name}</p>
                           <span
                             className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                               c.type === "B2B"
@@ -609,12 +609,12 @@ export default function ZoneCommercialePage() {
                             {c.type}
                           </span>
                           {c.category && (
-                            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+                            <span className="rounded-full bg-adm-head px-2 py-0.5 text-xs font-medium text-adm-muted">
                               {c.category}
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-adm-muted">
                           {c.phone && (
                             <span className="flex items-center gap-1">
                               <Phone className="h-3 w-3" /> {c.phone}
@@ -637,8 +637,8 @@ export default function ZoneCommercialePage() {
                         disabled={savingPin}
                         className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${
                           isTarget
-                            ? "bg-primary text-primary-foreground"
-                            : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                            ? "bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground"
+                            : "border border-adm-field text-adm-ink/85 hover:bg-adm-head"
                         }`}
                       >
                         <Crosshair className="h-3.5 w-3.5" />
@@ -652,13 +652,13 @@ export default function ZoneCommercialePage() {
           </div>
 
           {/* List */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
-            <h2 className="text-sm font-semibold text-gray-800 flex items-center gap-2 mb-3">
-              <Users className="h-4 w-4 text-primary" />
+          <div className="bg-adm-tile rounded-tile border border-adm-line p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-adm-ink flex items-center gap-2 mb-3">
+              <Users className="h-4 w-4 text-adm-accent" />
               Clients dans la zone ({zoneData?.clients.length ?? 0})
             </h2>
             {!zoneData?.clients.length ? (
-              <p className="text-xs text-gray-500 py-4 text-center">
+              <p className="text-xs text-adm-muted py-4 text-center">
                 Aucun client géolocalisé dans cette zone.
               </p>
             ) : (
@@ -666,11 +666,11 @@ export default function ZoneCommercialePage() {
                 {zoneData.clients.map((c) => (
                   <div
                     key={c.id}
-                    className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 border border-gray-100 rounded-lg p-3"
+                    className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 border border-adm-line rounded-lg p-3"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-medium text-gray-900 truncate">
+                        <p className="text-sm font-medium text-adm-ink truncate">
                           {displayName(c)}
                         </p>
                         <span
@@ -683,11 +683,11 @@ export default function ZoneCommercialePage() {
                           {c.type}
                         </span>
                         {c.category && (
-                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">
+                          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-adm-head text-adm-muted">
                             {c.category}
                           </span>
                         )}
-                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-primary-50 text-primary-700">
+                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-adm-soft text-adm-accent">
                           {c.distanceKm} km
                         </span>
                         {c.geoConfidence &&
@@ -701,7 +701,7 @@ export default function ZoneCommercialePage() {
                             </span>
                           )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 mt-0.5">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-adm-muted mt-0.5">
                         {c.email && (
                           <span className="flex items-center gap-1">
                             <Mail className="h-3 w-3" /> {c.email}
@@ -735,7 +735,7 @@ export default function ZoneCommercialePage() {
                       }
                       disabled={savingPin}
                       title="Re-pointer ce client sur la carte"
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-adm-field px-3 py-1.5 text-xs font-medium text-adm-ink/85 hover:bg-adm-head disabled:opacity-60"
                     >
                       <Crosshair className="h-3.5 w-3.5" /> Re-pointer
                     </button>

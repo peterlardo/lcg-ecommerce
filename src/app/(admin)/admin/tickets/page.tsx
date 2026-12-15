@@ -46,48 +46,48 @@ function TicketPreview({ ticket }: { ticket: Ticket }) {
     <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
       <div className="flex-1 space-y-2 sm:space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-sm">
-          <div className="rounded-lg bg-white border border-gray-200 p-2.5 sm:p-3">
-            <p className="text-xs font-medium text-gray-500">Numéro</p>
-            <p className="mt-1 font-bold text-gray-900 font-mono">{ticket.ticketNumber}</p>
+          <div className="rounded-lg bg-white border border-adm-line p-2.5 sm:p-3">
+            <p className="text-xs font-medium text-adm-muted">Numéro</p>
+            <p className="mt-1 font-bold text-adm-ink font-mono">{ticket.ticketNumber}</p>
           </div>
-          <div className="rounded-lg bg-white border border-gray-200 p-2.5 sm:p-3">
-            <p className="text-xs font-medium text-gray-500">Date & heure</p>
-            <p className="mt-1 font-semibold text-gray-900">{new Date(ticket.createdAt).toLocaleString("fr-FR")}</p>
+          <div className="rounded-lg bg-white border border-adm-line p-2.5 sm:p-3">
+            <p className="text-xs font-medium text-adm-muted">Date & heure</p>
+            <p className="mt-1 font-semibold text-adm-ink">{new Date(ticket.createdAt).toLocaleString("fr-FR")}</p>
           </div>
-          <div className="rounded-lg bg-white border border-gray-200 p-2.5 sm:p-3">
-            <p className="text-xs font-medium text-gray-500">Client</p>
-            <p className="mt-1 font-semibold text-gray-900">{ticket.customerName}</p>
+          <div className="rounded-lg bg-white border border-adm-line p-2.5 sm:p-3">
+            <p className="text-xs font-medium text-adm-muted">Client</p>
+            <p className="mt-1 font-semibold text-adm-ink">{ticket.customerName}</p>
           </div>
-          <div className="rounded-lg bg-white border border-gray-200 p-2.5 sm:p-3">
-            <p className="text-xs font-medium text-gray-500">Vendeur</p>
-            <p className="mt-1 font-semibold text-gray-900">{ticket.sellerName || "—"}</p>
+          <div className="rounded-lg bg-white border border-adm-line p-2.5 sm:p-3">
+            <p className="text-xs font-medium text-adm-muted">Vendeur</p>
+            <p className="mt-1 font-semibold text-adm-ink">{ticket.sellerName || "—"}</p>
           </div>
-          <div className="rounded-lg bg-white border border-gray-200 p-2.5 sm:p-3">
-            <p className="text-xs font-medium text-gray-500">Point de vente</p>
-            <p className="mt-1 font-semibold text-gray-900">{ticket.pointOfSale ? `${ticket.pointOfSale.name} (${ticket.pointOfSale.code})` : "Non affecté"}</p>
+          <div className="rounded-lg bg-white border border-adm-line p-2.5 sm:p-3">
+            <p className="text-xs font-medium text-adm-muted">Point de vente</p>
+            <p className="mt-1 font-semibold text-adm-ink">{ticket.pointOfSale ? `${ticket.pointOfSale.name} (${ticket.pointOfSale.code})` : "Non affecté"}</p>
           </div>
-          <div className="rounded-lg bg-white border border-gray-200 p-2.5 sm:p-3">
-            <p className="text-xs font-medium text-gray-500">Paiement</p>
-            <p className="mt-1 font-semibold text-gray-900">{paymentLabels[ticket.paymentMethod || ""] || ticket.paymentMethod || "-"}{ticket.paymentStatus ? ` · ${ticket.paymentStatus}` : ""}</p>
+          <div className="rounded-lg bg-white border border-adm-line p-2.5 sm:p-3">
+            <p className="text-xs font-medium text-adm-muted">Paiement</p>
+            <p className="mt-1 font-semibold text-adm-ink">{paymentLabels[ticket.paymentMethod || ""] || ticket.paymentMethod || "-"}{ticket.paymentStatus ? ` · ${ticket.paymentStatus}` : ""}</p>
           </div>
           <div className="rounded-lg bg-primary/5 border border-primary/20 p-2.5 sm:p-3">
-            <p className="text-xs font-medium text-primary-700">Total</p>
-            <p className="mt-1 text-lg font-bold text-primary">{formatPrice(ticket.total)}</p>
+            <p className="text-xs font-medium text-adm-accent">Total</p>
+            <p className="mt-1 text-lg font-bold text-adm-accent">{formatPrice(ticket.total)}</p>
           </div>
         </div>
 
-        <div className="rounded-lg bg-white border border-gray-200 p-2.5 sm:p-3">
-          <p className="text-xs font-medium text-gray-500 mb-2">Articles</p>
-          <div className="divide-y divide-gray-100">
+        <div className="rounded-lg bg-white border border-adm-line p-2.5 sm:p-3">
+          <p className="text-xs font-medium text-adm-muted mb-2">Articles</p>
+          <div className="divide-y divide-adm-line">
             {ticket.items.map((item) => (
               <div key={`${item.name}-${item.format}`} className="flex items-center justify-between gap-2 py-2 text-sm">
                 <div className="min-w-0">
-                  <span className="break-words font-medium text-gray-900">{item.name}</span>
-                  <span className="ml-1 break-words text-gray-500">{item.format}</span>
+                  <span className="break-words font-medium text-adm-ink">{item.name}</span>
+                  <span className="ml-1 break-words text-adm-muted">{item.format}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-gray-500">x{item.quantity}</span>
-                  <span className="font-semibold text-gray-900">{formatPrice(item.total)}</span>
+                  <span className="text-adm-muted">x{item.quantity}</span>
+                  <span className="font-semibold text-adm-ink">{formatPrice(item.total)}</span>
                 </div>
               </div>
             ))}
@@ -96,8 +96,8 @@ function TicketPreview({ ticket }: { ticket: Ticket }) {
       </div>
 
       <div className="flex flex-col items-center gap-3 lg:w-[320px] shrink-0">
-        <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Aperçu du ticket</p>
-        <div className="max-w-full rounded-xl border border-gray-200 shadow-lg overflow-hidden bg-white" style={{ width: 280 }}>
+        <p className="text-xs font-medium text-adm-muted uppercase tracking-wider">Aperçu du ticket</p>
+        <div className="max-w-full rounded-tile border border-adm-line shadow-lg overflow-hidden bg-white" style={{ width: 280 }}>
           <iframe
             ref={iframeRef}
             title={`Ticket ${ticket.ticketNumber}`}
@@ -199,11 +199,11 @@ export default function TicketsPage() {
   return <div className="space-y-4 sm:space-y-6">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-sm text-muted-foreground">Caisse</p>
-        <h1 className="mt-1 text-xl sm:text-2xl font-bold text-foreground">Tickets de vente</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Registre des ventes comptoir et réimpression des tickets.</p>
+        <p className="text-sm text-adm-muted">Caisse</p>
+        <h1 className="mt-1 text-xl sm:text-2xl font-bold text-adm-ink">Tickets de vente</h1>
+        <p className="mt-1 text-sm text-adm-muted">Registre des ventes comptoir et réimpression des tickets.</p>
       </div>
-      <p className="text-sm text-muted-foreground">{filtered.length} ticket(s)</p>
+      <p className="text-sm text-adm-muted">{filtered.length} ticket(s)</p>
     </div>
 
     {notice && (
@@ -214,13 +214,13 @@ export default function TicketsPage() {
 
     <div className="flex flex-col gap-2 sm:gap-3 sm:flex-row">
       <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input value={search} onChange={(event) => handleSearch(event.target.value)} placeholder="Rechercher un ticket, client ou point de vente..." className="w-full rounded-lg border border-input bg-background py-2.5 pl-9 pr-3 text-sm text-foreground" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted" />
+        <input value={search} onChange={(event) => handleSearch(event.target.value)} placeholder="Rechercher un ticket, client ou point de vente..." className="w-full rounded-lg border border-input bg-background py-2.5 pl-9 pr-3 text-sm text-adm-ink" />
       </div>
-      <input type="date" value={date} onChange={(event) => handleDate(event.target.value)} className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm text-foreground sm:w-auto" />
+      <input type="date" value={date} onChange={(event) => handleDate(event.target.value)} className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm text-adm-ink sm:w-auto" />
       <div className="relative">
-        <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <select value={posFilter} onChange={(event) => handlePos(event.target.value)} className="appearance-none rounded-lg border border-input bg-background py-2.5 pl-9 pr-8 text-sm text-foreground w-full sm:w-auto">
+        <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted" />
+        <select value={posFilter} onChange={(event) => handlePos(event.target.value)} className="appearance-none rounded-lg border border-input bg-background py-2.5 pl-9 pr-8 text-sm text-adm-ink w-full sm:w-auto">
           <option value="">Tous les points de vente</option>
           {pointsOfSale.map((pos) => <option key={pos.id} value={pos.name}>{pos.name} ({pos.code})</option>)}
         </select>
@@ -228,12 +228,12 @@ export default function TicketsPage() {
     </div>
 
     {loading ? (
-      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 text-center text-sm text-muted-foreground">Chargement des tickets...</div>
+      <div className="rounded-tile border border-adm-line bg-adm-tile p-6 sm:p-8 text-center text-sm text-adm-muted">Chargement des tickets...</div>
     ) : (
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card-soft">
+      <div className="overflow-hidden rounded-tile border border-adm-line bg-adm-tile">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[340px] sm:min-w-[600px] md:min-w-[760px] text-left text-sm">
-            <thead className="bg-muted/50 text-xs text-muted-foreground">
+            <thead className="bg-adm-head/50 text-xs text-adm-muted">
               <tr>
                 <th className="px-3 sm:px-5 py-3 whitespace-nowrap">Ticket</th>
                 <th className="px-3 sm:px-5 py-3 whitespace-nowrap hidden md:table-cell">Point de vente</th>
@@ -248,18 +248,18 @@ export default function TicketsPage() {
               {paged.map((ticket) => (
                 <Fragment key={ticket.id}>
                   <tr
-                    className={`cursor-pointer transition-colors ${expanded === ticket.id ? "bg-primary/5" : "hover:bg-muted/30"}`}
+                    className={`cursor-pointer transition-colors ${expanded === ticket.id ? "bg-primary/5" : "hover:bg-adm-head/30"}`}
                     onClick={() => setExpanded(expanded === ticket.id ? null : ticket.id)}
                   >
                     <td className="px-3 sm:px-5 py-3 sm:py-4">
-                      <p className="font-semibold text-foreground">{ticket.ticketNumber}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(ticket.createdAt).toLocaleString("fr-FR")}</p>
+                      <p className="font-semibold text-adm-ink">{ticket.ticketNumber}</p>
+                      <p className="text-xs text-adm-muted">{new Date(ticket.createdAt).toLocaleString("fr-FR")}</p>
                     </td>
-                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-muted-foreground hidden md:table-cell">{ticket.pointOfSale ? `${ticket.pointOfSale.name} (${ticket.pointOfSale.code})` : "Non affecté"}</td>
-                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-foreground">{ticket.customerName}</td>
-                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-muted-foreground hidden sm:table-cell">{ticket.sellerName || "—"}</td>
-                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-muted-foreground hidden sm:table-cell">{paymentLabels[ticket.paymentMethod || ""] || ticket.paymentMethod || "-"}</td>
-                    <td className="px-3 sm:px-5 py-3 sm:py-4 font-semibold text-foreground">{formatPrice(ticket.total)}</td>
+                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-adm-muted hidden md:table-cell">{ticket.pointOfSale ? `${ticket.pointOfSale.name} (${ticket.pointOfSale.code})` : "Non affecté"}</td>
+                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-adm-ink">{ticket.customerName}</td>
+                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-adm-muted hidden sm:table-cell">{ticket.sellerName || "—"}</td>
+                    <td className="px-3 sm:px-5 py-3 sm:py-4 text-adm-muted hidden sm:table-cell">{paymentLabels[ticket.paymentMethod || ""] || ticket.paymentMethod || "-"}</td>
+                    <td className="px-3 sm:px-5 py-3 sm:py-4 font-semibold text-adm-ink">{formatPrice(ticket.total)}</td>
                     <td className="px-3 sm:px-5 py-3 sm:py-4 text-right">
                       <div className="flex items-center justify-end gap-1">
                         {isAdmin && (
@@ -272,16 +272,16 @@ export default function TicketsPage() {
                             <Trash2 className="h-4 w-4" />
                           </button>
                         )}
-                        <button onClick={(e) => { e.stopPropagation(); printTicket(ticket) }} className="rounded-lg p-2 text-muted-foreground hover:bg-muted" title="Imprimer">
+                        <button onClick={(e) => { e.stopPropagation(); printTicket(ticket) }} className="rounded-lg p-2 text-adm-muted hover:bg-adm-head" title="Imprimer">
                           <Printer className="h-4 w-4" />
                         </button>
-                        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${expanded === ticket.id ? "rotate-180" : ""}`} />
+                        <ChevronDown className={`h-4 w-4 text-adm-muted transition-transform ${expanded === ticket.id ? "rotate-180" : ""}`} />
                       </div>
                     </td>
                   </tr>
                   {expanded === ticket.id && (
                     <tr key={`${ticket.id}-detail`}>
-                      <td colSpan={6} className="bg-muted/20 px-3 sm:px-5 py-4 sm:py-5">
+                      <td colSpan={6} className="bg-adm-head/20 px-3 sm:px-5 py-4 sm:py-5">
                         <TicketPreview ticket={ticket} />
                       </td>
                     </tr>
@@ -289,21 +289,21 @@ export default function TicketsPage() {
                 </Fragment>
               ))}
               {!loading && filtered.length === 0 && (
-                <tr><td colSpan={6} className="px-3 sm:px-5 py-6 sm:py-8 text-center text-sm text-muted-foreground"><ReceiptText className="mx-auto mb-2 h-9 w-9 text-muted-foreground/50" />Aucun ticket trouvé.</td></tr>
+                <tr><td colSpan={6} className="px-3 sm:px-5 py-6 sm:py-8 text-center text-sm text-adm-muted"><ReceiptText className="mx-auto mb-2 h-9 w-9 text-adm-muted/50" />Aucun ticket trouvé.</td></tr>
               )}
             </tbody>
           </table>
         </div>
 
         {!loading && filtered.length > 0 && (
-          <div className="flex items-center justify-between border-t border-border px-3 sm:px-4 py-2.5 sm:py-3">
-            <p className="text-xs text-muted-foreground">{filtered.length} résultat(s) · Page {currentPage}/{totalPages}</p>
+          <div className="flex items-center justify-between border-t border-adm-line px-3 sm:px-4 py-2.5 sm:py-3">
+            <p className="text-xs text-adm-muted">{filtered.length} résultat(s) · Page {currentPage}/{totalPages}</p>
             <div className="flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto sm:gap-1">
-              <button onClick={() => setPage(1)} disabled={currentPage <= 1} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
-              <button onClick={() => setPage(currentPage - 1)} disabled={currentPage <= 1} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1 sm:px-1.5 text-xs text-muted-foreground">…</span> : <button key={p} onClick={() => setPage(p)} className={`min-w-[24px] sm:min-w-[28px] rounded-md px-1.5 sm:px-2 py-1 sm:py-1.5 text-xs font-medium transition-colors ${p === currentPage ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}>{p}</button>)}
-              <button onClick={() => setPage(currentPage + 1)} disabled={currentPage >= totalPages} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
-              <button onClick={() => setPage(totalPages)} disabled={currentPage >= totalPages} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
+              <button onClick={() => setPage(1)} disabled={currentPage <= 1} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&laquo;</button>
+              <button onClick={() => setPage(currentPage - 1)} disabled={currentPage <= 1} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&lsaquo;</button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1).reduce<(number | string)[]>((acc, p, i, arr) => { if (i > 0 && typeof arr[i - 1] === "number" && p - (arr[i - 1] as number) > 1) acc.push("..."); acc.push(p); return acc; }, []).map((p, i) => typeof p === "string" ? <span key={`e${i}`} className="px-1 sm:px-1.5 text-xs text-adm-muted">…</span> : <button key={p} onClick={() => setPage(p)} className={`min-w-[24px] sm:min-w-[28px] rounded-md px-1.5 sm:px-2 py-1 sm:py-1.5 text-xs font-medium transition-colors ${p === currentPage ? "bg-linear-to-r from-adm-accent to-adm-deep text-primary-foreground" : "text-adm-muted hover:bg-adm-head"}`}>{p}</button>)}
+              <button onClick={() => setPage(currentPage + 1)} disabled={currentPage >= totalPages} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&rsaquo;</button>
+              <button onClick={() => setPage(totalPages)} disabled={currentPage >= totalPages} className="rounded-md px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-adm-muted hover:bg-adm-head disabled:opacity-30 disabled:cursor-not-allowed">&raquo;</button>
             </div>
           </div>
         )}

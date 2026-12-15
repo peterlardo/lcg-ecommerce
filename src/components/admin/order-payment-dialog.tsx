@@ -31,37 +31,37 @@ export function OrderPaymentDialog({ order, onClose, onDone }: { order: PayableO
     } catch { setError("Connexion au serveur impossible") } finally { setSubmitting(false) }
   }
 
-  const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+  const field = "mt-1 w-full rounded-lg border border-adm-field px-3 py-2.5 focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={(e) => { if (e.target === e.currentTarget && !submitting) onClose() }}>
-      <form onSubmit={submit} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-2xl sm:p-6">
+      <form onSubmit={submit} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-tile sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Encaisser {order.orderNumber}</h2>
-            <p className="text-sm text-gray-500">{order.clientName} — solde {formatPrice(order.balance)}</p>
+            <h2 className="text-lg font-bold text-adm-ink">Encaisser {order.orderNumber}</h2>
+            <p className="text-sm text-adm-muted">{order.clientName} — solde {formatPrice(order.balance)}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100"><X className="h-5 w-5" /></button>
+          <button type="button" onClick={onClose} aria-label="Fermer" className="rounded-lg p-2 text-adm-muted/70 hover:bg-adm-head"><X className="h-5 w-5" /></button>
         </div>
         <div className="space-y-3">
-          <label className="block text-sm font-medium text-gray-700">Montant encaisse (FCFA)
+          <label className="block text-sm font-medium text-adm-ink/85">Montant encaisse (FCFA)
             <input type="number" min={1} max={Math.ceil(order.balance)} step="1" required value={amount} onChange={(e) => setAmount(e.target.value)} className={field + " text-lg font-bold"} />
             {Number(amount) > 0 && Number(amount) < order.balance - 0.005 && (
               <span className="mt-1 block text-xs font-normal text-amber-700">Reglement partiel : il restera {formatPrice(order.balance - Number(amount))} (creance).</span>
             )}
           </label>
-          <label className="block text-sm font-medium text-gray-700">Moyen de reglement
+          <label className="block text-sm font-medium text-adm-ink/85">Moyen de reglement
             <select value={method} onChange={(e) => setMethod(e.target.value)} className={field + " bg-white"}>
               {METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-medium text-gray-700">Remarque (facultatif)
+          <label className="block text-sm font-medium text-adm-ink/85">Remarque (facultatif)
             <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="Ex. : solde vente comptoir" className={field} />
           </label>
           {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={submitting} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Annuler</button>
-          <button type="submit" disabled={submitting} className="min-h-11 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">{submitting ? "Enregistrement…" : "Encaisser"}</button>
+          <button type="button" onClick={onClose} disabled={submitting} className="min-h-11 rounded-lg border border-adm-field bg-white px-4 py-2.5 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">Annuler</button>
+          <button type="submit" disabled={submitting} className="min-h-11 rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">{submitting ? "Enregistrement…" : "Encaisser"}</button>
         </div>
       </form>
     </div>

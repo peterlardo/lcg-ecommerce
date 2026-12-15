@@ -144,13 +144,13 @@ const NEXT_CONFIRM: Partial<Record<DocType, string>> = {
 const dayPlus = (days: number) => new Date(Date.now() + days * 864e5).toLocaleDateString("fr-CA", { timeZone: "Africa/Brazzaville" })
 
 export const STATUS_LABEL: Record<string, { label: string; className: string }> = {
-  DRAFT: { label: "Brouillon", className: "bg-gray-100 text-gray-700" },
+  DRAFT: { label: "Brouillon", className: "bg-adm-head text-adm-ink/85" },
   SENT: { label: "Envoyé", className: "bg-blue-100 text-blue-700" },
   CONFIRMED: { label: "Confirmé", className: "bg-emerald-100 text-emerald-700" },
   REJECTED: { label: "Refusé", className: "bg-rose-100 text-rose-700" },
   DELIVERED: { label: "Livré", className: "bg-indigo-100 text-indigo-700" },
   INVOICED: { label: "Facturé", className: "bg-green-100 text-green-700" },
-  CANCELLED: { label: "Annulé", className: "bg-gray-100 text-gray-500" },
+  CANCELLED: { label: "Annulé", className: "bg-adm-head text-adm-muted" },
 }
 
 function formatDate(iso: string): string {
@@ -589,14 +589,14 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900 sm:text-2xl">
-            <FileText className="h-6 w-6 text-primary" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-adm-ink sm:text-2xl">
+            <FileText className="h-6 w-6 text-adm-accent" />
             {title}
           </h1>
-          <p className="mt-1 text-sm text-gray-500">{subtitle}</p>
+          <p className="mt-1 text-sm text-adm-muted">{subtitle}</p>
         </div>
         {creatable && canWrite && (
-          <button type="button" onClick={openCreate} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
+          <button type="button" onClick={openCreate} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
             <Plus className="h-4 w-4" /> Nouveau {TYPE_LABEL[creatable].one.toLowerCase()}
           </button>
         )}
@@ -610,66 +610,66 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
               type="button"
               onClick={() => changeType(t)}
               aria-pressed={type === t}
-              className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${type === t ? "bg-primary text-white" : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}
+              className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${type === t ? "bg-linear-to-r from-adm-accent to-adm-deep text-white" : "border border-adm-line bg-white text-adm-ink/85 hover:bg-adm-head"}`}
             >
               {TYPE_LABEL[t].many}
               {counts[t] !== undefined && (
-                <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold ${type === t ? "bg-white/25 text-white" : "bg-gray-100 text-gray-600"}`}>{counts[t]}</span>
+                <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold ${type === t ? "bg-white/25 text-white" : "bg-adm-head text-adm-muted"}`}>{counts[t]}</span>
               )}
             </button>
           ))}
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">
+      <div className="flex flex-col gap-3 rounded-tile border border-adm-line bg-adm-tile p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">
         <div className="relative w-full sm:min-w-[14rem] sm:flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted/70" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { setQuery(search.trim()); setPage(1) } }}
             placeholder="Référence ou client, puis Entrée"
-            className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-9 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+            className="w-full rounded-lg border border-adm-field py-2.5 pl-9 pr-9 text-sm focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30"
           />
           {search && (
-            <button type="button" aria-label="Effacer la recherche" onClick={() => { setSearch(""); setQuery(""); setPage(1) }} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+            <button type="button" aria-label="Effacer la recherche" onClick={() => { setSearch(""); setQuery(""); setPage(1) }} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-adm-muted/70 hover:bg-adm-head hover:text-adm-muted">
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
         {filterClients.length > 0 && (
-          <select value={clientIdFilter} onChange={(e) => { setClientIdFilter(e.target.value); setPage(1) }} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm" aria-label="Client">
+          <select value={clientIdFilter} onChange={(e) => { setClientIdFilter(e.target.value); setPage(1) }} className="rounded-lg border border-adm-field bg-white px-3 py-2.5 text-sm" aria-label="Client">
             <option value="">Tous les clients</option>
             {filterClients.map((c) => <option key={c.id} value={c.id}>{c.companyName || c.tradeName || c.contactName || "Client"}</option>)}
           </select>
         )}
         {STATUS_BY_TYPE[type].length > 0 && (
-          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm" aria-label="État">
+          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="rounded-lg border border-adm-field bg-white px-3 py-2.5 text-sm" aria-label="État">
             <option value="">Tous les états</option>
             {STATUS_BY_TYPE[type].map((key) => <option key={key} value={key}>{statusLabel(type, key)}</option>)}
           </select>
         )}
         {type === "FACTURE" && (
-          <select value={payment} onChange={(e) => { setPayment(e.target.value); setPage(1) }} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm" aria-label="Règlement">
+          <select value={payment} onChange={(e) => { setPayment(e.target.value); setPage(1) }} className="rounded-lg border border-adm-field bg-white px-3 py-2.5 text-sm" aria-label="Règlement">
             <option value="">Tous les règlements</option>
             {PAYMENT_OPTIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
           </select>
         )}
         <div className="flex items-center gap-1.5">
-          <input type="date" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1) }} max={toDate || undefined} aria-label="Du" className="rounded-lg border border-gray-300 px-2 py-2.5 text-sm" />
-          <span className="text-sm text-gray-400">au</span>
-          <input type="date" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1) }} min={fromDate || undefined} aria-label="Au" className="rounded-lg border border-gray-300 px-2 py-2.5 text-sm" />
+          <input type="date" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1) }} max={toDate || undefined} aria-label="Du" className="rounded-lg border border-adm-field px-2 py-2.5 text-sm" />
+          <span className="text-sm text-adm-muted/70">au</span>
+          <input type="date" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1) }} min={fromDate || undefined} aria-label="Au" className="rounded-lg border border-adm-field px-2 py-2.5 text-sm" />
         </div>
-        <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1) }} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm" aria-label="Tri">
+        <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1) }} className="rounded-lg border border-adm-field bg-white px-3 py-2.5 text-sm" aria-label="Tri">
           {SORT_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         {hasFilters && (
-          <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1.5 rounded-lg border border-adm-field px-3 py-2.5 text-sm font-medium text-adm-ink/85 hover:bg-adm-head">
             <RotateCcw className="h-4 w-4" /> Réinitialiser
           </button>
         )}
-        <p className="text-sm text-gray-500 sm:ml-auto">{total} {total > 1 ? TYPE_LABEL[type].many.toLowerCase() : TYPE_LABEL[type].one.toLowerCase()}</p>
+        <p className="text-sm text-adm-muted sm:ml-auto">{total} {total > 1 ? TYPE_LABEL[type].many.toLowerCase() : TYPE_LABEL[type].one.toLowerCase()}</p>
       </div>
 
       {message && (
@@ -684,11 +684,11 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        {loading && <p className="p-4 text-sm text-gray-500">Chargement...</p>}
-        {!loading && documents.length === 0 && <p className="p-8 text-center text-sm text-gray-500">{hasFilters ? "Aucun document pour ces critères." : "Aucun document pour l'instant."}</p>}
+      <div className="overflow-hidden rounded-tile border border-adm-line bg-adm-tile">
+        {loading && <p className="p-4 text-sm text-adm-muted">Chargement...</p>}
+        {!loading && documents.length === 0 && <p className="p-8 text-center text-sm text-adm-muted">{hasFilters ? "Aucun document pour ces critères." : "Aucun document pour l'instant."}</p>}
         {!loading && documents.length > 0 && (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-adm-line">
             {documents.map((doc, index) => {
               const next = nextInChain(doc)
               const credits = doc.children.filter((c) => c.type === "AVOIR")
@@ -696,7 +696,7 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
               const open = doc.status === "DRAFT" || doc.status === "SENT"
               const isInvoice = doc.type === "FACTURE" && doc.status === "INVOICED"
               const inv = invoiceState(doc)
-              const docLink = "font-mono text-primary underline-offset-2 hover:underline"
+              const docLink = "font-mono text-adm-accent underline-offset-2 hover:underline"
               return (
                 <li
                   key={doc.id}
@@ -705,27 +705,27 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/admin/bons-b2b/${doc.id}/document`} className="font-mono text-sm font-semibold text-gray-900 underline-offset-2 hover:underline">{doc.reference}</Link>
-                      {doc.id === highlightId && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">Nouveau</span>}
+                      <Link href={`/admin/bons-b2b/${doc.id}/document`} className="font-mono text-sm font-semibold text-adm-ink underline-offset-2 hover:underline">{doc.reference}</Link>
+                      {doc.id === highlightId && <span className="rounded-full bg-linear-to-r from-adm-accent to-adm-deep px-2 py-0.5 text-xs font-semibold text-white">Nouveau</span>}
                       {/* devis encore ouvert dont la date de validité est passée : à refaire ou à reconfirmer avec le client */}
                       {doc.type === "DEVIS" && open && !next && doc.validUntil && new Date(doc.validUntil).getTime() < loadedAt && (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Validité dépassée</span>
                       )}
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_LABEL[doc.status]?.className ?? "bg-gray-100 text-gray-700"}`}>{(doc.type === "AVOIR" || doc.type === "FACTURE") && doc.status === "INVOICED" ? "Émis" + (doc.type === "FACTURE" ? "e" : "") : STATUS_LABEL[doc.status]?.label ?? doc.status}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_LABEL[doc.status]?.className ?? "bg-adm-head text-adm-ink/85"}`}>{(doc.type === "AVOIR" || doc.type === "FACTURE") && doc.status === "INVOICED" ? "Émis" + (doc.type === "FACTURE" ? "e" : "") : STATUS_LABEL[doc.status]?.label ?? doc.status}</span>
                       {isInvoice && (() => {
                         // état du paiement : seuls les règlements validés comptent ; les avoirs réduisent le dû
                         const state =
-                          inv.cancelled ? { label: "Annulée par avoir", className: "bg-gray-100 text-gray-600" }
+                          inv.cancelled ? { label: "Annulée par avoir", className: "bg-adm-head text-adm-muted" }
                           : inv.paid ? { label: "Payée", className: "bg-green-100 text-green-700" }
                           : (doc.paid ?? 0) > 0 || (doc.credited ?? 0) > 0 ? { label: `Reste ${formatPrice(inv.rest)}`, className: "bg-amber-100 text-amber-800" }
                           : { label: "Non payée", className: "bg-rose-100 text-rose-700" }
                         return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${state.className}`}>{state.label}</span>
                       })()}
                     </div>
-                    <p className="mt-1 text-sm font-medium text-gray-800">{doc.clientName}</p>
+                    <p className="mt-1 text-sm font-medium text-adm-ink">{doc.clientName}</p>
                     {/* place dans la chaîne : document d'origine et document suivant, cliquables */}
                     {(doc.parent || next || credits.length > 0) && (
-                      <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-600">
+                      <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-adm-muted">
                         {doc.parent && (
                           <span>
                             {doc.type === "AVOIR" ? "Sur la facture" : `Issu ${({ DEVIS: "du devis", COMMANDE: "du bon de commande", FACTURE: "de la facture", LIVRAISON: "du bon de livraison", AVOIR: "de l'avoir" } as Record<DocType, string>)[doc.parent.type]}`}{" "}
@@ -742,7 +742,7 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
                         ))}
                       </p>
                     )}
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-adm-muted">
                       du {formatDate(doc.createdAt)} · {doc._count.items} article{doc._count.items > 1 ? "s" : ""}
                       {doc.type === "DEVIS" && doc.validUntil ? ` · valable jusqu'au ${formatDate(doc.validUntil)}` : ""}
                       {doc.requestedDeliveryDate && doc.type !== "FACTURE" ? ` · livraison souhaitée le ${formatDate(doc.requestedDeliveryDate)}` : ""}
@@ -750,17 +750,17 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                    <span className="mr-1 whitespace-nowrap text-base font-bold text-gray-900">{formatPrice(doc.total)}</span>
-                    <Link href={`/admin/bons-b2b/${doc.id}/document`} className={`${actionButton} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>
+                    <span className="mr-1 whitespace-nowrap text-base font-bold text-adm-ink">{formatPrice(doc.total)}</span>
+                    <Link href={`/admin/bons-b2b/${doc.id}/document`} className={`${actionButton} border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head`}>
                       <Printer className="h-4 w-4" /> Voir
                     </Link>
                     {canWrite && doc.status === "DRAFT" && doc.type === "DEVIS" && (
-                      <button type="button" onClick={() => openEdit(doc)} disabled={busy !== null} className={`${actionButton} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>
+                      <button type="button" onClick={() => openEdit(doc)} disabled={busy !== null} className={`${actionButton} border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head`}>
                         <Pencil className="h-4 w-4" /> {busy === `edit-${doc.id}` ? "Ouverture…" : "Modifier"}
                       </button>
                     )}
                     {canWrite && doc.status === "DRAFT" && doc.type === "DEVIS" && (
-                      <button type="button" onClick={() => act(doc, "send")} disabled={busy !== null} className={`${actionButton} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>
+                      <button type="button" onClick={() => act(doc, "send")} disabled={busy !== null} className={`${actionButton} border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head`}>
                         <Send className="h-4 w-4" /> Envoyé au client
                       </button>
                     )}
@@ -771,7 +771,7 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
                       </button>
                     )}
                     {canTransform && (
-                      <button type="button" onClick={() => act(doc, "transform")} disabled={busy !== null} className={`${actionButton} border-primary bg-primary text-white hover:opacity-90`}>
+                      <button type="button" onClick={() => act(doc, "transform")} disabled={busy !== null} className={`${actionButton} border-primary bg-linear-to-r from-adm-accent to-adm-deep text-white hover:opacity-90`}>
                         <ArrowRight className="h-4 w-4" /> {busy === `transform-${doc.id}` ? "Création…" : TYPE_LABEL[doc.type].next}
                       </button>
                     )}
@@ -788,7 +788,7 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
                       )
                     })()}
                     {canWrite && open && doc.type === "DEVIS" && (
-                      <button type="button" onClick={() => act(doc, "reject")} disabled={busy !== null} className={`${actionButton} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>
+                      <button type="button" onClick={() => act(doc, "reject")} disabled={busy !== null} className={`${actionButton} border-adm-field bg-white text-adm-ink/85 hover:bg-adm-head`}>
                         Refusé par le client
                       </button>
                     )}
@@ -811,24 +811,24 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
       </div>
 
       {!loading && total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-tile border border-adm-line bg-adm-tile px-3 py-2 sm:px-4">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-adm-muted">
               {(page - 1) * perPage + 1}–{Math.min(page * perPage, total)} sur {total} · Page <strong>{page}</strong>/{totalPages}
             </p>
-            <label className="flex items-center gap-2 text-sm text-gray-600">
+            <label className="flex items-center gap-2 text-sm text-adm-muted">
               Par page
-              <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1) }} className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm" aria-label="Documents par page">
+              <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1) }} className="min-h-11 rounded-lg border border-adm-field bg-white px-3 text-sm" aria-label="Documents par page">
                 {[5, 10, 20].map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
           </div>
           {totalPages > 1 && (
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 disabled:opacity-40">
+              <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-adm-field px-4 text-sm font-medium text-adm-ink/85 disabled:opacity-40">
                 <ChevronLeft className="h-4 w-4" /> Précédent
               </button>
-              <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 disabled:opacity-40">
+              <button type="button" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-adm-field px-4 text-sm font-medium text-adm-ink/85 disabled:opacity-40">
                 Suivant <ChevronRight className="h-4 w-4" />
               </button>
             </div>
@@ -846,22 +846,22 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
 
       {creating && creatable && (
         <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/40 sm:items-center sm:p-4">
-          <form onSubmit={submitCreate} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-3xl sm:rounded-2xl sm:p-6">
+          <form onSubmit={submitCreate} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-3xl sm:rounded-tile sm:p-6">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">
+                <h2 className="text-lg font-bold text-adm-ink">
                   {editing ? `Modifier ${TYPE_LABEL[editing.type].one.toLowerCase()} ${editing.reference}` : `Nouveau ${TYPE_LABEL[creatable].one.toLowerCase()}`}
                 </h2>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-adm-muted">
                   {editing ? "Brouillon : il reste modifiable tant qu'il n'est pas envoyé au client." : "Créé en brouillon : vous pourrez le vérifier et le modifier avant de l'envoyer."}
                 </p>
               </div>
-              <button type="button" onClick={() => setCreating(false)} aria-label="Fermer" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setCreating(false)} aria-label="Fermer" className="rounded-lg p-2 text-adm-muted/70 hover:bg-adm-head hover:text-adm-muted"><X className="h-5 w-5" /></button>
             </div>
 
             {/* modification : le client ne change pas */}
             {editing && (
-              <p className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+              <p className="mb-4 rounded-lg border border-adm-line bg-adm-head px-3 py-2 text-sm text-adm-ink/85">
                 Client : <span className="font-semibold">{clients.find((c) => c.id === clientId)?.companyName || documents.find((d) => d.id === editing.id)?.clientName || "—"}</span>
                 {editing.parentReference && <> · issu du devis <span className="font-mono">{editing.parentReference}</span></>}
               </p>
@@ -869,9 +869,9 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
 
             {!editing && (
               <>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-adm-ink/85">
                   Client B2B
-                  <select value={clientId} onChange={(e) => setClientId(e.target.value)} required className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5">
+                  <select value={clientId} onChange={(e) => setClientId(e.target.value)} required className="mt-1 w-full rounded-lg border border-adm-field bg-white px-3 py-2.5">
                     <option value="">Choisir un client…</option>
                     {clients.map((c) => <option key={c.id} value={c.id}>{c.companyName || c.tradeName || c.contactName || "Client"}</option>)}
                   </select>
@@ -897,11 +897,11 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
 
             <div className="mt-4">
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-sm font-medium text-gray-700">
+                <p className="text-sm font-medium text-adm-ink/85">
                   Articles
-                  {lines.length > 0 && <span className="font-normal text-gray-500"> ({lines.length})</span>}
+                  {lines.length > 0 && <span className="font-normal text-adm-muted"> ({lines.length})</span>}
                 </p>
-                <button type="button" onClick={() => setLines((current) => [...current, EMPTY_LINE])} className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-gray-50 disabled:opacity-40">
+                <button type="button" onClick={() => setLines((current) => [...current, EMPTY_LINE])} className="inline-flex items-center gap-1 rounded-lg border border-adm-field px-3 py-2 text-sm font-semibold text-adm-accent hover:bg-adm-head disabled:opacity-40">
                   <Plus className="h-4 w-4" /> Ajouter un article
                 </button>
               </div>
@@ -909,17 +909,17 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
                 {/* Une ligne par article à partir de 768 px ; en dessous, le produit prend toute la largeur
                     (sinon son nom était coupé). Les titres restent visibles une fois les cases remplies. */}
                 {lines.length === 0 && (
-                  <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500">
+                  <p className="rounded-lg border border-dashed border-adm-field p-4 text-center text-sm text-adm-muted">
                     Aucun article : ajoutez-en un.
                   </p>
                 )}
                 {lines.length > 0 && (
-                  <div aria-hidden="true" className="hidden gap-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500 md:grid md:grid-cols-[1fr_6rem_8rem_7rem_2.75rem]">
+                  <div aria-hidden="true" className="hidden gap-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-adm-muted md:grid md:grid-cols-[1fr_6rem_8rem_7rem_2.75rem]">
                     <span>Produit</span><span>Quantité</span><span>Prix unitaire</span><span>Total</span><span />
                   </div>
                 )}
                 {lines.map((line, index) => (
-                  <div key={index} className="grid grid-cols-2 gap-2 rounded-lg border border-gray-100 bg-gray-50 p-2.5 md:grid-cols-[1fr_6rem_8rem_7rem_2.75rem] md:items-center">
+                  <div key={index} className="grid grid-cols-2 gap-2 rounded-lg border border-adm-line bg-adm-head p-2.5 md:grid-cols-[1fr_6rem_8rem_7rem_2.75rem] md:items-center">
                     <select
                       value={line.variantId}
                       onChange={(e) => {
@@ -928,25 +928,25 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
                         updateLine(index, { variantId: e.target.value, unitPrice: variant ? String(activeContract?.prices.get(variant.id) ?? variant.price) : "" })
                       }}
                       aria-label="Produit"
-                      className="col-span-2 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 md:col-span-1"
+                      className="col-span-2 w-full min-w-0 rounded-lg border border-adm-field bg-white px-3 py-2.5 md:col-span-1"
                     >
                       <option value="">{productsState === "ready" ? (variants.length ? "Choisir un produit…" : "Aucun produit disponible") : productsState === "error" ? "Produits indisponibles…" : "Chargement des produits…"}</option>
                       {/* le prix figure dans la liste : celui du contrat du client s'il en a un, sinon le prix public */}
                       {variants.map((v) => <option key={v.id} value={v.id}>{`${v.label} · ${formatPrice(activeContract?.prices.get(v.id) ?? v.price)}${activeContract?.prices.has(v.id) ? " (contrat)" : ""}`}</option>)}
                     </select>
-                    <label className="text-xs font-medium text-gray-600 md:contents">
+                    <label className="text-xs font-medium text-adm-muted md:contents">
                       <span className="md:sr-only">Quantité</span>
-                      <input type="number" min={1} step={1} value={line.quantity} onChange={(e) => updateLine(index, { quantity: e.target.value })} placeholder="Qté" className="mt-1 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base font-normal text-gray-900 md:mt-0" />
+                      <input type="number" min={1} step={1} value={line.quantity} onChange={(e) => updateLine(index, { quantity: e.target.value })} placeholder="Qté" className="mt-1 w-full min-w-0 rounded-lg border border-adm-field bg-white px-3 py-2.5 text-base font-normal text-adm-ink md:mt-0" />
                     </label>
-                    <label className="text-xs font-medium text-gray-600 md:contents">
+                    <label className="text-xs font-medium text-adm-muted md:contents">
                       <span className="md:sr-only">Prix unitaire (FCFA)</span>
-                      <input type="number" min={0} step={1} value={line.unitPrice} onChange={(e) => updateLine(index, { unitPrice: e.target.value })} placeholder="Prix" className="mt-1 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base font-normal text-gray-900 md:mt-0" />
+                      <input type="number" min={0} step={1} value={line.unitPrice} onChange={(e) => updateLine(index, { unitPrice: e.target.value })} placeholder="Prix" className="mt-1 w-full min-w-0 rounded-lg border border-adm-field bg-white px-3 py-2.5 text-base font-normal text-adm-ink md:mt-0" />
                     </label>
-                    <p className="self-center whitespace-nowrap text-sm font-semibold text-gray-900">
-                      <span className="font-normal text-gray-600 md:hidden">Total : </span>
+                    <p className="self-center whitespace-nowrap text-sm font-semibold text-adm-ink">
+                      <span className="font-normal text-adm-muted md:hidden">Total : </span>
                       {formatPrice((Number(line.quantity) || 0) * (Number(line.unitPrice) || 0))}
                     </p>
-                    <button type="button" onClick={() => setLines((current) => current.filter((_, i) => i !== index))} disabled={lines.length === 1} aria-label="Retirer l'article" className="justify-self-end rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30">
+                    <button type="button" onClick={() => setLines((current) => current.filter((_, i) => i !== index))} disabled={lines.length === 1} aria-label="Retirer l'article" className="justify-self-end rounded-lg p-2 text-adm-muted/70 hover:bg-red-50 hover:text-red-600 disabled:opacity-30">
                       <Trash2 className="h-4 w-4" />
                     </button>
                     {activeContract?.prices.has(line.variantId) && (
@@ -961,32 +961,32 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Devis valable jusqu&apos;au
-                <input type="date" value={validUntil} min={today || undefined} onChange={(e) => setValidUntil(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
-                <span className="mt-1 block text-xs font-normal text-gray-500">30 jours par défaut. Passé cette date, le devis est signalé « validité dépassée ».</span>
+                <input type="date" value={validUntil} min={today || undefined} onChange={(e) => setValidUntil(e.target.value)} className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2.5" />
+                <span className="mt-1 block text-xs font-normal text-adm-muted">30 jours par défaut. Passé cette date, le devis est signalé « validité dépassée ».</span>
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Remise (FCFA)
-                <input type="number" min={0} step={1} value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder={autoDiscount > 0 ? String(autoDiscount) : "0"} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
+                <input type="number" min={0} step={1} value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder={autoDiscount > 0 ? String(autoDiscount) : "0"} className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2.5" />
                 {activeContract && activeContract.discountPercent > 0 && (
-                  <span className="mt-1 block text-xs font-normal text-gray-600">
+                  <span className="mt-1 block text-xs font-normal text-adm-muted">
                     {discount === ""
                       ? `Remise du contrat (${activeContract.discountPercent} %) appliquée automatiquement. Saisissez un montant pour la remplacer, 0 pour ne pas en faire.`
                       : `Remise saisie à la main. Videz le champ pour revenir à celle du contrat (${activeContract.discountPercent} %).`}
                   </span>
                 )}
               </label>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-adm-ink/85">
                 Remarques
-                <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="Conditions, délais…" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5" />
+                <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="Conditions, délais…" className="mt-1 w-full rounded-lg border border-adm-field px-3 py-2.5" />
               </label>
             </div>
 
-            <div className="mt-4 rounded-lg bg-gray-50 p-3 text-sm">
-              <p className="flex justify-between text-gray-600"><span>Sous-total</span><span>{formatPrice(subtotal)}</span></p>
-              {discountValue > 0 && <p className="flex justify-between text-gray-600"><span>{discount === "" ? `Remise du contrat (${activeContract?.discountPercent} %)` : "Remise"}</span><span>− {formatPrice(discountValue)}</span></p>}
-              <p className="mt-1 flex justify-between text-lg font-bold text-gray-900"><span>Total</span><span>{formatPrice(Math.max(0, subtotal - discountValue))}</span></p>
+            <div className="mt-4 rounded-lg bg-adm-head p-3 text-sm">
+              <p className="flex justify-between text-adm-muted"><span>Sous-total</span><span>{formatPrice(subtotal)}</span></p>
+              {discountValue > 0 && <p className="flex justify-between text-adm-muted"><span>{discount === "" ? `Remise du contrat (${activeContract?.discountPercent} %)` : "Remise"}</span><span>− {formatPrice(discountValue)}</span></p>}
+              <p className="mt-1 flex justify-between text-lg font-bold text-adm-ink"><span>Total</span><span>{formatPrice(Math.max(0, subtotal - discountValue))}</span></p>
             </div>
 
             {activeContract && activeContract.minOrderAmount > 0 && subtotal > 0 && subtotal - discountValue < activeContract.minOrderAmount && (
@@ -996,8 +996,8 @@ export function B2bDocumentsScreen({ title, subtitle, types, creatable }: { titl
             {formError && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setCreating(false)} disabled={submitting} className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Annuler</button>
-              <button type="submit" disabled={submitting} aria-busy={submitting} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
+              <button type="button" onClick={() => setCreating(false)} disabled={submitting} className="rounded-lg border border-adm-field bg-white px-4 py-2.5 text-sm font-semibold text-adm-ink/85 hover:bg-adm-head">Annuler</button>
+              <button type="submit" disabled={submitting} aria-busy={submitting} className="rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
                 {submitting ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Créer le brouillon"}
               </button>
             </div>

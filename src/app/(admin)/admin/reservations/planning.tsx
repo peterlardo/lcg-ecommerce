@@ -113,10 +113,10 @@ export function ReservationPlanning({ agents }: { agents: PlanningAgent[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-gray-700">
+        <p className="text-sm font-semibold text-adm-ink/85">
           Pré-commandes à venir : {rows.length}
         </p>
-        <button onClick={() => void load()} className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 hover:bg-gray-50">
+        <button onClick={() => void load()} className="rounded-lg border border-adm-line bg-white px-3 py-2 text-sm text-adm-muted hover:bg-adm-head">
           Actualiser
         </button>
       </div>
@@ -125,23 +125,23 @@ export function ReservationPlanning({ agents }: { agents: PlanningAgent[] }) {
       {notice && <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{notice}</div>}
 
       {loading ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">Chargement...</div>
+        <div className="rounded-tile border border-adm-line bg-adm-tile p-8 text-center text-sm text-adm-muted">Chargement...</div>
       ) : (
         days.length === 0 ? (
-          <div className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
+          <div className="rounded-tile border border-adm-line bg-adm-tile p-8 text-center text-sm text-adm-muted">
             Aucune pré-commande à venir.
           </div>
         ) : (
           days.map((day) => (
-            <section key={day.date} className="rounded-xl border border-gray-200 bg-white">
-              <h3 className="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-bold capitalize text-gray-900">
-                <CalendarClock className="h-4 w-4 text-gray-500" /> {dayLabel(day.date)}
-                <span className="text-xs font-normal normal-case text-gray-500">{day.count} pré-commande{day.count > 1 ? "s" : ""}</span>
+            <section key={day.date} className="rounded-tile border border-adm-line bg-adm-tile">
+              <h3 className="flex items-center gap-2 border-b border-adm-line bg-adm-head px-4 py-2.5 text-sm font-bold capitalize text-adm-ink">
+                <CalendarClock className="h-4 w-4 text-adm-muted" /> {dayLabel(day.date)}
+                <span className="text-xs font-normal normal-case text-adm-muted">{day.count} pré-commande{day.count > 1 ? "s" : ""}</span>
               </h3>
               {day.slots.map((slot) => (
                 <div key={slot.id || "none"}>
-                  <p className="border-b border-gray-100 px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-primary">{slot.label}</p>
-                  <ul className="divide-y divide-gray-100">
+                  <p className="border-b border-adm-line px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-adm-accent">{slot.label}</p>
+                  <ul className="divide-y divide-adm-line">
                 {slot.rows.map((r) => {
                   const delivery = r.order?.delivery
                   const total = r.items.reduce((s, i) => s + i.price * i.quantity, 0) + r.deliveryFee
@@ -151,18 +151,18 @@ export function ReservationPlanning({ agents }: { agents: PlanningAgent[] }) {
                     <li key={r.id} className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs text-gray-500">{r.ref}</span>
-                          <span className="text-sm font-semibold text-gray-900">{r.client}</span>
+                          <span className="font-mono text-xs text-adm-muted">{r.ref}</span>
+                          <span className="text-sm font-semibold text-adm-ink">{r.client}</span>
                           <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${st.className}`}>{st.label}</span>
-                          {r.order && <Link href={`/admin/commandes/${r.orderId}/facture`} className="text-xs text-primary hover:underline">{r.order.orderNumber}</Link>}
+                          {r.order && <Link href={`/admin/commandes/${r.orderId}/facture`} className="text-xs text-adm-accent hover:underline">{r.order.orderNumber}</Link>}
                         </div>
-                        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-adm-muted">
                           <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{r.telephone}</span>
                           <span className="inline-flex items-center gap-1">
                             {r.deliveryMode === "PICKUP" ? <><Store className="h-3 w-3" />Retrait sur place</> : <><Truck className="h-3 w-3" />{r.zoneName ?? "Zone ?"} · {r.address}</>}
                           </span>
                           <span>{r.items.map((i) => `${i.name} ${i.format} ×${i.quantity}`).join(", ")}</span>
-                          <span className="font-semibold text-gray-700">{formatPrice(total)}</span>
+                          <span className="font-semibold text-adm-ink/85">{formatPrice(total)}</span>
                         </p>
                         {delivery?.agent && delivery.status !== "DELIVERED" && (
                           <p className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${delivery.acceptedAt ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
@@ -180,7 +180,7 @@ export function ReservationPlanning({ agents }: { agents: PlanningAgent[] }) {
                             value={delivery.agentId ?? ""}
                             disabled={busy === r.id || !!locked}
                             onChange={(e) => void assignAgent(r, e.target.value)}
-                            className="rounded-lg border border-gray-300 px-2 py-1.5 text-xs disabled:bg-gray-50"
+                            className="rounded-lg border border-adm-field px-2 py-1.5 text-xs disabled:bg-adm-head"
                             aria-label="Livreur"
                           >
                             <option value="">Livreur…</option>
@@ -201,9 +201,9 @@ export function ReservationPlanning({ agents }: { agents: PlanningAgent[] }) {
                                   const slot = isSlotAvailable(date, moving.slot) ? moving.slot : DELIVERY_SLOTS.find((s) => isSlotAvailable(date, s.id))?.id ?? ""
                                   setMoving({ ...moving, date, slot })
                                 }}
-                                className="rounded-lg border border-gray-300 px-2 py-1 text-xs"
+                                className="rounded-lg border border-adm-field px-2 py-1 text-xs"
                               />
-                              <select value={moving.slot} onChange={(e) => setMoving({ ...moving, slot: e.target.value })} className="rounded-lg border border-gray-300 px-2 py-1 text-xs">
+                              <select value={moving.slot} onChange={(e) => setMoving({ ...moving, slot: e.target.value })} className="rounded-lg border border-adm-field px-2 py-1 text-xs">
                                 <option value="" disabled>Créneau…</option>
                                 {DELIVERY_SLOTS.map((s) => {
                                   const available = isSlotAvailable(moving.date, s.id)
@@ -211,13 +211,13 @@ export function ReservationPlanning({ agents }: { agents: PlanningAgent[] }) {
                                 })}
                               </select>
                               {noSlotLeft(moving.date) && <span className="text-xs text-red-600">Plus de créneau ce jour-là</span>}
-                              <button onClick={() => void reschedule()} disabled={busy === r.id} className="rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50">OK</button>
-                              <button onClick={() => setMoving(null)} className="rounded-lg px-2 py-1 text-xs text-gray-500 hover:bg-gray-100">Annuler</button>
+                              <button onClick={() => void reschedule()} disabled={busy === r.id} className="rounded-lg bg-linear-to-r from-adm-accent to-adm-deep px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50">OK</button>
+                              <button onClick={() => setMoving(null)} className="rounded-lg px-2 py-1 text-xs text-adm-muted hover:bg-adm-head">Annuler</button>
                             </span>
                           ) : (
                             <button
                               onClick={() => setMoving({ id: r.id, date: r.date, slot: DELIVERY_SLOTS.some((s) => s.id === r.slot) ? r.slot : DELIVERY_SLOTS[0].id })}
-                              className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                              className="rounded-lg border border-adm-line px-2.5 py-1.5 text-xs font-medium text-adm-ink/85 hover:bg-adm-head"
                             >
                               Replanifier
                             </button>
@@ -234,7 +234,7 @@ export function ReservationPlanning({ agents }: { agents: PlanningAgent[] }) {
           ))
         )
       )}
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-adm-muted">
         Le départ (« En route »), la livraison et l&apos;échec se marquent depuis la page Livraisons : le client est prévenu automatiquement à chaque étape.
       </p>
     </div>
