@@ -17,6 +17,7 @@ import {
   CircleDollarSign,
   ClipboardList,
   Factory,
+  MapPin,
   Package,
   Plus,
   Search,
@@ -99,6 +100,13 @@ function formatSaleTime(iso: string): string {
     return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
   }
   return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })
+}
+
+const roleLabels: Record<string, string> = {
+  ADMIN: "Administrateur",
+  STOCK_MANAGER: "Gestionnaire de stock",
+  DELIVERY_AGENT: "Agent de livraison",
+  CUSTOMER: "Client",
 }
 
 const SALES_PER_PAGE = 6
@@ -232,6 +240,8 @@ export default function DashboardPage() {
     // Profil « PRODUCTION ET QUALITE » : son tableau de bord est le tableau de bord production.
     else if (isProductionRole(role)) router.replace("/admin/tableau-production")
   }, [role, router])
+  const userPermissions = session?.user?.permissions ?? []
+  const visibleModules = isAdmin ? [] : userPermissions.filter((p) => p.canView).map((p) => p.module)
 
   const summary = report?.summary
   // Articles du jour : détail par produit des articles vendus aujourd'hui
@@ -367,6 +377,30 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      <section>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-adm-muted">Bonjour, {session?.user?.name || "Administrateur"}</p>
+            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-adm-ink sm:text-4xl">Tableau de bord{!isAdmin ? " personnel" : ""}</h1>
+            <p className="mt-2 text-sm text-adm-muted">Vue d&apos;ensemble</p>
+            {!isAdmin && role && (
+              <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full bg-adm-soft px-3 py-1 text-xs font-semibold text-adm-ink">
+                <MapPin className="h-3.5 w-3.5" />
+                {roleLabels[role] || role}
+                {visibleModules.length > 0 && <span>· {visibleModules.length} module(s)</span>}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-adm-muted">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-highlight px-3 py-1 text-xs font-bold text-adm-ink">
+              <span className="size-1.5 rounded-full bg-current" />
+              Auto-refresh 15s
+            </span>
+          </div>
+        </div>
+      </section>
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
         {stats.map((stat, index) => {
           const Icon = stat.icon
