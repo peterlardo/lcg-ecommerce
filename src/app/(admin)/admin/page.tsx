@@ -24,6 +24,7 @@ import {
   ShoppingCart,
   Truck,
 } from "lucide-react"
+import { LotsSituationCards } from "@/components/admin/lots-situation-cards"
 import { formatPrice } from "@/lib/utils"
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock-threshold"
 import { pollEconomically } from "@/lib/polling"
@@ -424,6 +425,8 @@ export default function DashboardPage() {
           )
         })}
       </div>
+
+      <LotsSituationCards />
 
       {/* Ventes du jour par caissière : payé ou livré, attribué à la caissière qui a encaissé */}
       {(() => {
