@@ -43,12 +43,15 @@ function checkedDate(value: unknown, label: string): Date | null {
 export function checkedLotDates(productionValue: unknown, expiryValue: unknown): { productionDate: Date; expiryDate: Date | null } {
   const productionDate = checkedDate(productionValue, "Date de production") ?? new Date()
   const expiryDate = checkedDate(expiryValue, "Date d'expiration")
-  if (expiryDate) {
-    const productionDay = new Date(productionDate)
-    productionDay.setHours(0, 0, 0, 0)
-    if (expiryDate.getTime() < productionDay.getTime()) {
-      throw new LotInputError("La date d'expiration ne peut pas preceder la date de production")
-    }
+  if (expiryDate && expiresBeforeProduction(expiryDate, productionDate)) {
+    throw new LotInputError("La date d'expiration ne peut pas preceder la date de production")
   }
   return { productionDate, expiryDate }
+}
+
+/** Vrai si la péremption tombe avant le jour de production (le jour même est accepté). */
+export function expiresBeforeProduction(expiryDate: Date, productionDate: Date): boolean {
+  const productionDay = new Date(productionDate)
+  productionDay.setHours(0, 0, 0, 0)
+  return expiryDate.getTime() < productionDay.getTime()
 }

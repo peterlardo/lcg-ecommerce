@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { getPrisma } from "@/lib/prisma";
 import { requireManagementAccess, saleMovementsFilter, isRestrictedOrder } from "@/lib/api-auth"
 import { auth } from "@/lib/auth"
-import { DISABLED_LOT_STATUS, LOT_STATUSES } from "@/lib/lot-input"
+import { DISABLED_LOT_STATUS, LOT_STATUSES, expiresBeforeProduction } from "@/lib/lot-input"
 import { logActivity } from "@/lib/activity"
 import { startOfToday } from "@/lib/lot-utils"
 import { removeExpiredLotsTx } from "@/lib/lot-expired"
@@ -100,6 +100,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const newExpiry = expiryDate !== undefined ? (expiryDate ? new Date(expiryDate) : null) : undefined
     if (newExpiry && Number.isNaN(newExpiry.getTime())) {
       return NextResponse.json({ error: "Date de péremption invalide" }, { status: 400 })
+    }
+    if (newExpiry && expiresBeforeProduction(newExpiry, lot.productionDate)) {
+      return NextResponse.json({ error: "La date de péremption ne peut pas précéder la date de production" }, { status: 400 })
     }
 
     // Désactiver / réactiver : seul un lot actif se désactive, seul un lot désactivé se réactive.
