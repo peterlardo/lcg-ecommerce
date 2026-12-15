@@ -671,6 +671,17 @@ export default function DashboardPage() {
                 </div>
               )
             })}
+            {loading && filteredSales.length === 0 && (
+              <div role="status" aria-live="polite" className="space-y-3 py-3">
+                <p className="text-center text-sm text-adm-muted">Chargement des dernières ventes…</p>
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="flex animate-pulse items-center justify-between gap-3">
+                    <div className="space-y-2"><div className="h-3 w-40 rounded-full bg-adm-head" /><div className="h-3 w-64 rounded-full bg-adm-head" /></div>
+                    <div className="h-8 w-24 rounded-full bg-adm-head" />
+                  </div>
+                ))}
+              </div>
+            )}
             {!loading && filteredSales.length === 0 && (
               <p className="py-8 text-center text-sm text-adm-muted">{emptySalesMessage}</p>
             )}
