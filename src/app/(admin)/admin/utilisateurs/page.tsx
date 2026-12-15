@@ -1,8 +1,10 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
-import { Camera, Check, Eye, EyeOff, LogOut, Plus, Save, ShieldCheck, UserPlus, X } from "lucide-react"
+import { Camera, Check, Eye, EyeOff, LogOut, Pencil, Plus, RotateCcw, Save, Search, ShieldCheck, Trash2, UserPlus, X } from "lucide-react"
+import { useSession } from "next-auth/react"
+import { FilterChips, Pill, StatTile, TileGrid } from "@/components/admin/ui"
 import Link from "next/link"
 import { isCommercialRole, PERMISSION_MODULES, PERMISSION_MODULE_LABELS } from "@/lib/permissions"
 
@@ -18,6 +20,7 @@ const empty = { name: "", email: "", phone: "", password: "", role: "STOCK_MANAG
 const emptyPermissions = () => modules.map((module) => ({ module, canView: false, canCreate: false, canEdit: false, canDelete: false }))
 
 export default function UtilisateursPage() {
+  const { data: session } = useSession()
   const [users, setUsers] = useState<User[]>([])
   const [pointsOfSale, setPointsOfSale] = useState<PointOfSale[]>([])
   const [roleProfiles, setRoleProfiles] = useState<RoleProfile[]>([])
@@ -240,6 +243,23 @@ export default function UtilisateursPage() {
   }
 
   // Une seule session ouverte par compte : l'administrateur peut la libérer (appareil éteint sans déconnexion…)
+  // « Supprimer » ne détruit rien : le compte passe Inactif (plus de connexion), son historique reste, il peut être réactivé
+  const setUserActive = async (user: User, isActive: boolean) => {
+    const who = user.name || user.email
+    const question = isActive
+      ? `Réactiver le compte de ${who} ?\n\nIl pourra de nouveau se connecter.`
+      : `Supprimer ${who} de l'équipe ?\n\nLe compte sera désactivé : il ne pourra plus se connecter. Ses ventes, encaissements et lots restent dans l'historique, et le compte peut être réactivé.`
+    if (!confirm(question)) return
+    setError("")
+    setMessage("")
+    const response = await fetch(`/api/utilisateurs/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive }) })
+    if (response.ok) {
+      setMessage(isActive ? `Compte de ${who} réactivé` : `Compte de ${who} désactivé`)
+      if (selected === user.id) setEditActive(isActive)
+      await load()
+    } else setError(isActive ? "Impossible de réactiver le compte" : "Impossible de désactiver le compte")
+  }
+
   const releaseSession = async (user: User) => {
     if (!confirm(`Libérer la session de ${user.name || user.email} ?\n\nL'appareil actuellement connecté sera déconnecté.`)) return
     setError("")
@@ -265,13 +285,26 @@ export default function UtilisateursPage() {
   const getRoleProfile = (key: string) => roleProfiles.find((r) => r.key === key)
   const activeRoles = roleProfiles.filter((r) => r.isActive)
   const selectedUser = selected ? users.find((u) => u.id === selected) : null
+  // affichage : recherche par nom ou e-mail et filtre par statut (le filtre ne change rien aux comptes)
+  const [query, setQuery] = useState("")
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all")
+  const visibleUsers = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return users.filter((u) =>
+      (statusFilter === "all" || (statusFilter === "active" ? u.isActive : !u.isActive)) &&
+      (!q || (u.name || "").toLowerCase().includes(q) || u.email.toLowerCase().includes(q)),
+    )
+  }, [users, query, statusFilter])
+  const activeCount = users.filter((u) => u.isActive).length
+  const adminCount = users.filter((u) => u.role === "ADMIN").length
+  const openSessionCount = users.filter((u) => u.openSession).length
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-adm-muted">Administration</p>
-          <h1 className="mt-1 text-xl sm:text-2xl font-bold text-adm-ink">Utilisateurs</h1>
+          <h1 className="mt-1 font-display text-xl font-extrabold text-adm-ink sm:text-2xl">Utilisateurs</h1>
           <p className="mt-1 text-sm text-adm-muted">Gérer les comptes, rôles, droits d&apos;accès et points de vente assignés.</p>
         </div>
         <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3">
@@ -283,6 +316,13 @@ export default function UtilisateursPage() {
           </button>
         </div>
       </div>
+
+      <TileGrid cols={4}>
+        <StatTile label="Comptes" value={users.length} />
+        <StatTile label="Actifs" value={activeCount} badge={users.length - activeCount > 0 ? { text: `${users.length - activeCount} inactif(s)`, tone: "neutral" } : undefined} />
+        <StatTile label="Administrateurs" value={adminCount} />
+        <StatTile label="Connectés en ce moment" value={openSessionCount} badge={openSessionCount > 0 ? { text: "session ouverte", tone: "ok" } : undefined} />
+      </TileGrid>
 
       {message && <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 flex items-center justify-between">{message}<button onClick={() => setMessage("")} className="text-green-500 hover:text-green-700"><X className="h-4 w-4" /></button></div>}
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between">{error}<button onClick={() => setError("")} className="text-red-500 hover:text-red-700"><X className="h-4 w-4" /></button></div>}
@@ -369,13 +409,32 @@ export default function UtilisateursPage() {
         </form>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-[330px_minmax(0,1fr)]">
-        <section className="space-y-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <label className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-muted" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher un nom ou un e-mail…" aria-label="Rechercher un utilisateur" className="w-full rounded-full border border-adm-field bg-adm-tile py-2.5 pl-9 pr-4 text-sm text-adm-ink focus:border-adm-accent focus:outline-none focus:ring-2 focus:ring-adm-accent/30" />
+        </label>
+        <FilterChips
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={[
+            { value: "all", label: "Tous", count: users.length },
+            { value: "active", label: "Actifs", count: activeCount },
+            { value: "inactive", label: "Inactifs", count: users.length - activeCount },
+          ]}
+        />
+      </div>
+
+      <div className={`grid grid-cols-1 gap-4 sm:gap-6 ${selected ? "xl:grid-cols-[330px_minmax(0,1fr)]" : ""}`}>
+        <section className={selected ? "space-y-3 xl:max-h-[calc(100vh-12rem)] xl:overflow-y-auto xl:pr-1" : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"}>
           {loading && <p className="text-sm text-adm-muted">Chargement...</p>}
-          {users.map((user) => {
+          {!loading && visibleUsers.length === 0 && <p className="text-sm text-adm-muted">Aucun utilisateur ne correspond.</p>}
+          {visibleUsers.map((user) => {
             const rp = getRoleProfile(user.role)
+            const isSelf = session?.user?.email === user.email
             return (
-              <button key={user.id} onClick={() => selectUser(user)} className={`w-full rounded-tile border bg-adm-tile p-4 text-left ${selected === user.id ? "border-primary ring-2 ring-primary/20" : "border-adm-line"}`}>
+              <div key={user.id} className="group relative">
+              <button onClick={() => selectUser(user)} className={`w-full rounded-tile border bg-adm-tile p-4 text-left transition-shadow hover:shadow-md ${selected === user.id ? "border-adm-accent ring-2 ring-adm-accent/20" : "border-adm-line"}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     {user.image ? (
@@ -388,7 +447,7 @@ export default function UtilisateursPage() {
                       <p className="truncate text-xs text-adm-muted">{user.email}</p>
                     </div>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${user.isActive ? "bg-green-100 text-green-700" : "bg-adm-head text-adm-muted"}`}>{user.isActive ? "Actif" : "Inactif"}</span>
+                  <Pill tone={user.isActive ? "ok" : "neutral"} className="shrink-0">{user.isActive ? "Actif" : "Inactif"}</Pill>
                 </div>
                 <div className="mt-3 flex items-center gap-2">
                   {rp ? (
@@ -407,7 +466,26 @@ export default function UtilisateursPage() {
                     ))}
                   </div>
                 )}
+                {/* place réservée aux boutons d'action (visibles au survol) */}
+                <div className="h-9" aria-hidden="true" />
               </button>
+              <div className="absolute bottom-3 right-3 flex gap-1.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                <button type="button" onClick={() => selectUser(user)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-adm-field bg-adm-tile px-3 text-xs font-semibold text-adm-ink hover:bg-adm-head">
+                  <Pencil className="h-3.5 w-3.5" /> Modifier
+                </button>
+                {user.isActive ? (
+                  !isSelf && (
+                    <button type="button" onClick={() => setUserActive(user, false)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-red-200 bg-adm-tile px-3 text-xs font-semibold text-adm-bad hover:bg-adm-bad-bg">
+                      <Trash2 className="h-3.5 w-3.5" /> Supprimer
+                    </button>
+                  )
+                ) : (
+                  <button type="button" onClick={() => setUserActive(user, true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-adm-field bg-adm-tile px-3 text-xs font-semibold text-adm-ok hover:bg-adm-ok-bg">
+                    <RotateCcw className="h-3.5 w-3.5" /> Réactiver
+                  </button>
+                )}
+              </div>
+              </div>
             )
           })}
         </section>
@@ -432,7 +510,9 @@ export default function UtilisateursPage() {
                   <p className="truncate text-sm text-adm-muted">{selectedUser.email}</p>
                 </div>
               </div>
-              <ShieldCheck className="h-6 w-6 shrink-0 text-adm-accent" />
+              <button type="button" onClick={() => setSelected(null)} aria-label="Fermer la fiche" title="Fermer la fiche" className="rounded-full p-2 text-adm-muted hover:bg-adm-head hover:text-adm-ink">
+                <X className="h-5 w-5" />
+              </button>
             </div>
 
             <div className="mt-5 border-t border-adm-line pt-4">

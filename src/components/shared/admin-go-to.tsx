@@ -56,8 +56,8 @@ export function AdminGoTo({ sections, compact = false }: { sections: NavSearchSe
         <Search className="h-4 w-4 shrink-0" />
         {!compact && (
           <>
-            <span className="hidden xl:inline">Aller à…</span>
-            <kbd className="hidden rounded-md border border-adm-line bg-white px-1.5 text-[11px] font-medium xl:inline">Ctrl K</kbd>
+            <span className="hidden 2xl:inline">Aller à…</span>
+            <kbd className="hidden rounded-md border border-adm-line bg-white px-1.5 text-[11px] font-medium 2xl:inline">Ctrl K</kbd>
           </>
         )}
       </button>

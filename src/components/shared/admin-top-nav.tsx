@@ -415,9 +415,9 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${activeClass}`}
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${activeClass}`}
                 >
-                  <Icon className="hidden h-5 w-5 shrink-0 xl:block" />
+                  <Icon className="hidden h-5 w-5 shrink-0 2xl:block" />
                   <span className="whitespace-nowrap">{link.label}</span>
                 </Link>
               )
@@ -438,9 +438,9 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                     setOpenSide(rect.left + 220 > window.innerWidth ? "right" : "left")
                     setOpenIndex(submenuIndex)
                   }}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${activeClass}`}
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${activeClass}`}
                 >
-                  <Icon className="hidden h-5 w-5 shrink-0 xl:block" />
+                  <Icon className="hidden h-5 w-5 shrink-0 2xl:block" />
                   <span className="whitespace-nowrap">{link.label}</span>
                   <ChevronDown
                     className={`h-4 w-4 shrink-0 transition-transform duration-200 ${openIndex === submenuIndex ? "rotate-180" : ""}`}
@@ -486,11 +486,11 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                 <Link
                   key={group.title}
                   href={link.href}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
                     isLinkActive(link.href) ? "bg-linear-to-r from-adm-accent to-adm-deep text-white shadow-sm" : "text-adm-muted hover:bg-adm-head hover:text-adm-ink"
                   }`}
                 >
-                  <Icon className="hidden h-5 w-5 shrink-0 xl:block" />
+                  <Icon className="hidden h-5 w-5 shrink-0 2xl:block" />
                   <span className="whitespace-nowrap">{link.label}</span>
                 </Link>
               )
@@ -513,11 +513,11 @@ export function AdminTopNav({ recent, newCount, plannedCount, onMarkAllRead, pos
                     setOpenSide(rect.left + 270 > window.innerWidth ? "right" : "left")
                     setOpenIndex(groupIndex)
                   }}
-                  className={`flex items-center gap-2 rounded-full px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
+                  className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
                     open || active ? "bg-linear-to-r from-adm-accent to-adm-deep text-white shadow-sm" : "text-adm-muted hover:bg-adm-head hover:text-adm-ink"
                   }`}
                 >
-                  <GroupIcon className="hidden h-5 w-5 shrink-0 xl:block" />
+                  <GroupIcon className="hidden h-5 w-5 shrink-0 2xl:block" />
                   <span className="whitespace-nowrap">{group.title}</span>
                   <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
                 </button>
